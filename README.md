@@ -44,18 +44,31 @@ The tab can update itself from this repo, HeishamonNR-ha-bridge pattern: the `Up
 
 Optional Admin API settings (env vars, never committed): `SOMFY_ADMIN_BASE` (default `http://127.0.0.1:1880`), `SOMFY_ADMIN_USER` / `SOMFY_ADMIN_PASS` (only if the Admin API requires login). `WPU_ADMIN_*` are honored as fallback.
 
-## Backlog (refactor candidates, one id-stable release each)
+## Backlog (prioritized; one id-stable release per item)
 
-Done in v0.2.0: genericization sweep (house-specific values → `${PLACEHOLDER}`, id-stable; see CHANGELOG).
-Done in v0.3.0: bridge-style self-update section ([Check for updates] / [Update from GitHub]); see CHANGELOG.
-Done in v0.4.0: 6x identical `Function up/down` consolidated into one topic-routed `Function up/down (all rooms)` (id `84a7abdf50f0331c` kept); see CHANGELOG.
-1. Move the Humidity Delta trio (ui_numeric `Humidity Delta` `49c3b978953fb95a`, function `Humidity delta setpoint` `8449feef0457e754`, `Load on boot` `7959359c92833e92`) to ClimateNR: it stores `Climate.Humidity.Delta`, which is consumed by the Climate tab's WTW ventilation control. This is the one set of nodes on the wrong tab (cross-tab audit 2026-12-02).
+### P0 — Drop-in replacement that preserves instance values (generalize the self-update)
+Today a GitHub self-update replaces the tab wholesale, so `${PLACEHOLDER}` fields reset on every update. Make updates true drop-in replacements for any installer:
+- preferred: resolve placeholders at runtime from env (e.g. a tiny helper before the Tahoma http nodes doing `env.get('TAHOMA_HOST')`), so the repo file always ships placeholders and updates never clobber live values;
+- alternative: in `somfyupd.brain`'s merge, for each downloaded node whose id exists locally, carry over locally-filled values for placeholder fields.
+- Verify: update from v0.4.0 keeps filled values; harness green.
+
+### P1 — Generalize remaining house-specific values
+- Tahoma device OIDs baked into the 5 request URLs (`io://…/14384853` lux sensor, `io://…/8684910` cover) → `${TAHOMA_DEVICE_LUX_OID}` / `${TAHOMA_DEVICE_COVER_OID}` placeholders, documented in "Deploy-time configuration".
+
+### P2 — Install-on-a-new-instance guide
+- README section: prerequisites (NR-Climate for the Wind link out `f0556cd2fb75c2e1` and `Climate.<Room>.Temperature` globals; MQTT broker; HA websocket server; Tahoma local API reachable), repointing the pinned config ids `92e5b2c.00a8b5` / `221b27c7aa8b6e72`, the placeholder checklist, one-time bootstrap import, then self-update from GitHub.
+
+### P3 — Flow refactors (from the 2026-12-02 cross-tab audit)
+1. Move the Humidity Delta trio (ui_numeric `Humidity Delta` `49c3b978953fb95a`, function `Humidity delta setpoint` `8449feef0457e754`, `Load on boot` `7959359c92833e92`) to NR-Climate: it stores `Climate.Humidity.Delta`, consumed by the Climate tab's WTW ventilation control (coordinate with the NR-Climate chat; NR-Climate lists this as its backlog item 4).
 2. Consolidate 10x `Load on boot` into a single boot inject loop.
-3. Consolidate 6x identical `Function up/down` into one config-driven function.
-4. Template-ize the 4x `Switchtemp <room>` numerics + per-room `Functie <room>` nodes.
-5. Split the shared `Zonneschermen` dashboard page (owned here) once the ClimateNR widgets get their own page.
-6. Subflow `Zonnescherm service` (`090dd6fdbc576709`) is dangling on the source instance (zero instances since the SubFlow Tahoma tab was removed); it is excluded from this repo. Delete or restore it on the instance.
-7. Bridge-style self-update section ([Check for updates] / [Update from GitHub]) per the HeishamonNR-ha-bridge pattern; generic updater/remover as updater v5.x backlog.
+3. Template-ize the 4x `Switchtemp <room>` numerics + per-room `Functie <room>` nodes (also shrinks the hardcoded `ROOMS` map in the up/down router).
+4. Split the shared `Zonneschermen` dashboard page (owned here) once NR-Climate gets its own page.
+5. Subflow `Zonnescherm service` (`090dd6fdbc576709`) is dangling on the source instance (zero instances since the SubFlow Tahoma tab was removed); keep it excluded here. Delete or restore it on the instance.
+
+### Done
+- v0.2.0: genericization sweep (house-specific values → `${PLACEHOLDER}`, id-stable; see CHANGELOG).
+- v0.3.0: bridge-style self-update section ([Check for updates] / [Update from GitHub]); see CHANGELOG.
+- v0.4.0: 6x identical `Function up/down` consolidated into one topic-routed `Function up/down (all rooms)` (id `84a7abdf50f0331c` kept); see CHANGELOG.
 
 ## Import / merge model
 This repo is the versioned source of the tab; merge into the running flow by node id. Node ids are unchanged from the source instance, so shared config nodes (MQTT broker, HA server) and link in/out contracts keep working. Since v0.2.0 house-specific values (Tahoma host, HA entity names, Z-Wave/MQTT topics) are `${PLACEHOLDER}`s — fill them in at deploy time, see "Deploy-time configuration".

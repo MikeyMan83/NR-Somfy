@@ -3,6 +3,11 @@
 All notable changes to the `Somfy Tahoma APIs` tab are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the tab version in `version.json` follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- README backlog reprioritized: P0 drop-in self-update that preserves instance values (placeholder resolution via env or merge carry-over), P1 generalize Tahoma device OIDs, P2 install-on-a-new-instance guide, P3 remaining flow refactors. Docs only; no flow change.
+
 ## [0.4.0] - 2026-12-02
 
 ### Changed
