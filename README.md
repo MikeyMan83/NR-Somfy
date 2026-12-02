@@ -29,6 +29,8 @@ Zonneschermen (Somfy Tahoma) Node-RED flow tab, extracted from a HeishaMoNR-base
 Since v0.2.0 the tab is genericized: house-specific values are placeholders, not literals. All node ids, wires and link contracts are unchanged (id-stable), so merging into the running flow by node id keeps every contract intact — but the placeholder values must be filled in at deploy time:
 
 - `${TAHOMA_HOST}` — Tahoma local API host (the `:8443` port is kept literal in the request URLs).
+- `${TAHOMA_DEVICE_LUX_OID}` — URL-encoded OID path segment of the Tahoma lux/light sensor device (`io%3A%2F%2F…`), used in `Get Lichtsensor State` / `Get Devices`.
+- `${TAHOMA_DEVICE_COVER_OID}` — URL-encoded OID path segment of the Tahoma cover device (`io%3A%2F%2F…`), used in both `Get Zonnescherm State` requests.
 - `${HA_COVER_SUNEA}` / `${HA_COVER_SUNEA_2}` — HA cover entities for the two Sunea screens.
 - `${HA_COVER_SUNILUS}` / `${HA_COVER_SUNILUS_2}` — HA cover entities for the two Sunilus screens.
 - `${HA_COVER_BALCONY_DOOR}` / `${HA_COVER_BALCONY_WINDOW}` — HA cover entities for the balcony door/window zonwering.
@@ -53,7 +55,7 @@ Today a GitHub self-update replaces the tab wholesale, so `${PLACEHOLDER}` field
 - Verify: update from v0.4.0 keeps filled values; harness green.
 
 ### P1 — Generalize remaining house-specific values
-- Tahoma device OIDs baked into the 5 request URLs (`io://…/14384853` lux sensor, `io://…/8684910` cover) → `${TAHOMA_DEVICE_LUX_OID}` / `${TAHOMA_DEVICE_COVER_OID}` placeholders, documented in "Deploy-time configuration".
+- Done in v0.5.0: Tahoma device OIDs → `${TAHOMA_DEVICE_LUX_OID}` / `${TAHOMA_DEVICE_COVER_OID}` (see CHANGELOG).
 
 ### P2 — Install-on-a-new-instance guide
 - README section: prerequisites (NR-Climate for the Wind link out `f0556cd2fb75c2e1` and `Climate.<Room>.Temperature` globals; MQTT broker; HA websocket server; Tahoma local API reachable), repointing the pinned config ids `92e5b2c.00a8b5` / `221b27c7aa8b6e72`, the placeholder checklist, one-time bootstrap import, then self-update from GitHub.
@@ -69,6 +71,7 @@ Today a GitHub self-update replaces the tab wholesale, so `${PLACEHOLDER}` field
 - v0.2.0: genericization sweep (house-specific values → `${PLACEHOLDER}`, id-stable; see CHANGELOG).
 - v0.3.0: bridge-style self-update section ([Check for updates] / [Update from GitHub]); see CHANGELOG.
 - v0.4.0: 6x identical `Function up/down` consolidated into one topic-routed `Function up/down (all rooms)` (id `84a7abdf50f0331c` kept); see CHANGELOG.
+- v0.5.0: Tahoma device OIDs → placeholders (P1); see CHANGELOG.
 
 ## Import / merge model
 This repo is the versioned source of the tab; merge into the running flow by node id. Node ids are unchanged from the source instance, so shared config nodes (MQTT broker, HA server) and link in/out contracts keep working. Since v0.2.0 house-specific values (Tahoma host, HA entity names, Z-Wave/MQTT topics) are `${PLACEHOLDER}`s — fill them in at deploy time, see "Deploy-time configuration".

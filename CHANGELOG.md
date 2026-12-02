@@ -3,6 +3,11 @@
 All notable changes to the `Somfy Tahoma APIs` tab are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the tab version in `version.json` follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-02
+
+### Changed
+- P1 generalize: Tahoma device OIDs in the 4 API request URLs replaced with `${TAHOMA_DEVICE_LUX_OID}` (×2) / `${TAHOMA_DEVICE_COVER_OID}` (×2) placeholders — the last house-specific literals in the tab. Id-stable, node count unchanged (167), harness 37/37.
+
 ## [Unreleased]
 
 ### Changed
