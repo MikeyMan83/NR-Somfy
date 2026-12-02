@@ -3,6 +3,15 @@
 All notable changes to the `Somfy Tahoma APIs` tab are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the tab version in `version.json` follows [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-02
+
+### Added
+- Bridge-style self-update section on the tab (HeishamonNR-ha-bridge pattern), in a new dashboard ui_group `Update` (`somfyupd.grp.update`): [Check for updates] / [Update from GitHub] buttons, updater function `NR-Somfy updater` (`somfyupd.brain`), one shared http-request node, catch, toast, and Version / Update status fields.
+  - Trust model: loopback-only Admin API (`SOMFY_ADMIN_BASE`, default `http://127.0.0.1:1880`), optional credentials via `SOMFY_ADMIN_USER` / `SOMFY_ADMIN_PASS` env vars, pinned `raw.githubusercontent.com/MikeyMan83/NR-Somfy/main/` URLs with cache-busters.
+  - The merge replaces only this tab's nodes (id-stable; link in `Wind` and config-id contracts untouched), refuses dashboard-framework switches, validates the downloaded file's tab `info` version marker against `version.json`, and rescues the pinned MQTT broker / HA server config ids if absent locally.
+- Tab node `info` now carries the version marker (`v0.3.0`) used by the updater's integrity check.
+- Harness: node counts updated (172 total / 165 on tab), `somfyupd.grp.update` added to owned ui_groups.
+
 ## [0.2.0] - 2026-12-02
 
 ### Security

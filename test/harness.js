@@ -10,12 +10,12 @@ const path = require('path');
 const CFG = {
   harnessName: 'SomfyNR harness',
   tabFile: 'zonneschermen-tab.json',
-  totalNodes: 161,
-  tabNodes: 155,               // flow nodes with z == tabId
+  totalNodes: 172,
+  tabNodes: 165,               // flow nodes with z == tabId
   tabId: '743a62898f598be4',
   tabLabel: 'Somfy Tahoma APIs',
   ownedUiTab: '21daaeaaf5421973',           // ui_tab "Zonneschermen"
-  ownedGroups: ['11b8876a7b7e5539', 'cdd6bc3a70d5012e', '85e909c93386b7a6', 'a2e65bc36447190d'],
+  ownedGroups: ['11b8876a7b7e5539', 'cdd6bc3a70d5012e', '85e909c93386b7a6', 'a2e65bc36447190d', 'somfyupd.grp.update'],
   allowedBrokers: ['92e5b2c.00a8b5'],
   allowedServers: ['221b27c7aa8b6e72'],
   requiredLinkIns: [

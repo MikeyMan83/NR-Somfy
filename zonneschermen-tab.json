@@ -4,7 +4,7 @@
     "type": "tab",
     "label": "Somfy Tahoma APIs",
     "disabled": false,
-    "info": "",
+    "info": "NR-Somfy (github.com/MikeyMan83/NR-Somfy) - Somfy Tahoma APIs tab, v0.3.0. Self-update via the Update group; see README.",
     "env": []
   },
   {
@@ -3887,6 +3887,199 @@
     "wires": [
       [
         "90914236891c77c7"
+      ]
+    ]
+  },
+  {
+    "id": "somfyupd.grp.update",
+    "type": "ui_group",
+    "name": "Update",
+    "tab": "21daaeaaf5421973",
+    "order": 2,
+    "width": 6
+  },
+  {
+    "id": "somfyupd.btn.check",
+    "type": "ui_button",
+    "z": "743a62898f598be4",
+    "name": "Check for updates",
+    "group": "somfyupd.grp.update",
+    "order": 1,
+    "width": 6,
+    "height": 1,
+    "label": "Check for updates",
+    "tooltip": "Fetches this repo's pinned version.json (cache-busted) and shows the result in the [Update status] field. Nothing changes; [Update from GitHub] applies the update when one is available.",
+    "payload": "check",
+    "payloadType": "str",
+    "topic": "habridge",
+    "x": 200,
+    "y": 460,
+    "wires": [
+      [
+        "somfyupd.brain"
+      ]
+    ]
+  },
+  {
+    "id": "somfyupd.btn.update",
+    "type": "ui_button",
+    "z": "743a62898f598be4",
+    "name": "Update from GitHub",
+    "group": "somfyupd.grp.update",
+    "order": 3,
+    "width": 6,
+    "height": 1,
+    "label": "Update from GitHub",
+    "tooltip": "Downloads the pinned zonneschermen-tab.json from this repo and deploys it via the local Node-RED Admin API, replacing only this tab's nodes (id-stable merge).",
+    "payload": "update",
+    "payloadType": "str",
+    "topic": "habridge",
+    "x": 200,
+    "y": 620,
+    "wires": [
+      [
+        "somfyupd.brain"
+      ]
+    ]
+  },
+  {
+    "id": "somfyupd.brain",
+    "type": "function",
+    "z": "743a62898f598be4",
+    "name": "NR-Somfy updater",
+    "func": "// NR-Somfy - GitHub self-updater (v0.3.0), after the HeishamonNR-ha-bridge trust model:\n// loopback-only Admin API, credentials via env vars, pinned raw URLs with\n// cache-busters, and a merge that replaces ONLY this tab's nodes.\n// All HTTP goes through one http-request node (method 'use', ret 'obj').\n// Phases: ver -> flow -> adminflows -> (token -> adminflows) -> deploy.\n\nconst REPO = 'MikeyMan83/NR-Somfy';\nconst RAW  = 'https://raw.githubusercontent.com/' + REPO + '/main/';\nconst VERSION = '0.3.0';\nconst TAB_ID = '743a62898f598be4';\nconst UI_TAB = '21daaeaaf5421973';\nconst FLOW_FILE = 'zonneschermen-tab.json';\nconst PINNED_BROKER = '92e5b2c.00a8b5';\nconst PINNED_SERVER = '221b27c7aa8b6e72';\n\nconst st = context.get('st') || {};\nconst saveSt = () => context.set('st', st);\n\nconst adminBase = env.get('SOMFY_ADMIN_BASE') || env.get('WPU_ADMIN_BASE') || 'http://127.0.0.1:1880';\nconst adminUser = env.get('SOMFY_ADMIN_USER') || env.get('WPU_ADMIN_USER') || '';\nconst adminPass = env.get('SOMFY_ADMIN_PASS') || env.get('WPU_ADMIN_PASS') || '';\n\nconst bust = Math.floor(Date.now() / 1000);\n\nfunction semverNewer(a, b) {  // is a newer than b ?\n    const A = String(a).split('.').map(Number), B = String(b).split('.').map(Number);\n    for (let i = 0; i < 3; i++) { const x = A[i] || 0, y = B[i] || 0; if (x > y) return true; if (x < y) return false; }\n    return false;\n}\nfunction body(p, what) {  // http node auto-parses JSON, so accept object or string\n    if (typeof p !== 'string') return p;\n    let o; try { o = JSON.parse(p); } catch (e) { throw new Error(what + ' is not valid JSON'); }\n    return o;\n}\nfunction req(method, url, payload, headers, phase) {\n    return { somfyPhase: phase, method: method, url: url,\n             payload: payload === undefined ? '' : payload, headers: headers || {} };\n}\nfunction fail(t) {\n    st.pending = null; saveSt();\n    return [null, { payload: 'Update failed: ' + t + '.', topic: 'NR-Somfy error' }, { payload: 'Update failed: ' + t + '.' }];\n}\n// a downloaded node belongs to this tab iff it sits on the tab, or is the tab /\n// its dashboard page / one of its ui_groups\nfunction owned(n) {\n    return n.id === TAB_ID || n.id === UI_TAB ||\n           n.z === TAB_ID || (n.type === 'ui_group' && n.tab === UI_TAB);\n}\n\n// ---- network errors arrive through the catch scope ----\nif (msg.error && msg.statusCode === undefined) {\n    return fail('network error (' + (msg.somfyPhase || '?') + '): ' + (msg.error.message || msg.error));\n}\n\n// ---- buttons ----\nif (msg.payload === 'check' || msg.payload === 'update') {\n    st.pending = msg.payload;\n    saveSt();\n    return [req('GET', RAW + 'version.json?t=' + bust, '', { 'Accept': 'application/json' }, 'ver'), null, null];\n}\n\n// ---- phase: version.json ----\nif (msg.somfyPhase === 'ver') {\n    if (msg.statusCode !== 200) return fail('version.json HTTP ' + msg.statusCode);\n    let v; try { v = body(msg.payload, 'version.json'); } catch (e) { return fail(e.message); }\n    if (!v.version) return fail('version.json has no version field');\n    let flowUrl = String(v.flowUrl || '');\n    if (flowUrl && flowUrl.indexOf(RAW) !== 0) return fail('flowUrl refused (not pinned to ' + REPO + ')');\n    if (!flowUrl) flowUrl = RAW + FLOW_FILE;\n    st.latest = { version: String(v.version), url: flowUrl, at: Date.now() };\n    saveSt();\n    const newer = semverNewer(st.latest.version, VERSION);\n    const result = newer\n        ? 'Tab update available: ' + st.latest.version + '. Press [Update from GitHub].'\n        : 'Up to date (' + st.latest.version + ').';\n    if (st.pending === 'check' || !newer) {\n        st.pending = null; saveSt();\n        return [null, { payload: result, topic: 'NR-Somfy' }, { payload: result }];\n    }\n    return [req('GET', st.latest.url + '?t=' + bust, '', { 'Accept': 'application/json' }, 'flow'), null, { payload: result }];\n}\n\n// ---- phase: flow download ----\nif (msg.somfyPhase === 'flow') {\n    if (msg.statusCode !== 200) return fail('flow download HTTP ' + msg.statusCode);\n    let arr; try { arr = body(msg.payload, 'downloaded file'); } catch (e) { return fail(e.message); }\n    if (!Array.isArray(arr)) return fail('downloaded file is not a flow array');\n    if (new Set(arr.map(n => n.id)).size !== arr.length) return fail('duplicate ids in downloaded file');\n    for (const n of arr) if (!owned(n)) return fail('node outside this tab in downloaded file: ' + n.id);\n    const tab = arr.find(n => n.id === TAB_ID);\n    if (!tab || tab.type !== 'tab') return fail('tab node missing in downloaded file');\n    const m = String(tab.info || '').match(/v(\\d+\\.\\d+\\.\\d+)/);\n    if (!m || m[1] !== st.latest.version) return fail('file version does not match version.json');\n    st.newFlow = arr; saveSt();\n    const h = { 'Accept': 'application/json' };\n    if (st.token) h['Authorization'] = 'Bearer ' + st.token;\n    return [req('GET', adminBase + '/flows', '', h, 'adminflows'), null,\n            { payload: 'Downloaded tab ' + st.latest.version + '. Deploying...' }];\n}\n\n// ---- phase: current flows ----\nif (msg.somfyPhase === 'adminflows') {\n    if (msg.statusCode === 401) {\n        if (!adminUser || !adminPass) {\n            return fail('Admin login required but no credentials (set SOMFY_ADMIN_USER / SOMFY_ADMIN_PASS env vars)');\n        }\n        return [req('POST', adminBase + '/auth/token',\n                    JSON.stringify({ client_id: 'node-red-admin', grant_type: 'password', username: adminUser, password: adminPass }),\n                    { 'Content-Type': 'application/json' }, 'token'), null, null];\n    }\n    if (msg.statusCode !== 200) return fail('GET /flows HTTP ' + msg.statusCode);\n    let current, rev;\n    try {\n        const o = body(msg.payload, 'current flows');\n        if (Array.isArray(o)) { current = o; }\n        else { current = o.flows; rev = o.rev; }\n    } catch (e) { return fail(e.message); }\n    if (!Array.isArray(current)) return fail('current flows not an array');\n\n    // dashboard-family guard: refuse an update that switches dashboard framework\n    // (DB1 ui_tab/ui_* vs DB2 ui-page/ui-*) - the tab would leave the current menu. Nothing changes.\n    const DB1_UI = ['ui_tab', 'ui_group', 'ui_button', 'ui_text', 'ui_text_input', 'ui_numeric', 'ui_dropdown', 'ui_switch', 'ui_slider', 'ui_form', 'ui_toast', 'ui_template', 'ui_ui_control', 'ui_chart', 'ui_gauge', 'ui_audio', 'ui_date_picker', 'ui_colour_picker'];\n    const DB2_UI = ['ui-base', 'ui-page', 'ui-group', 'ui-link', 'ui-theme', 'ui-button', 'ui-text', 'ui-text-input', 'ui-numeric-input', 'ui-dropdown', 'ui-switch', 'ui-slider', 'ui-form', 'ui-notification', 'ui-control', 'ui-template', 'ui-chart', 'ui-gauge'];\n    const dashFam = a => (a.some(n => DB2_UI.indexOf(n.type) !== -1) ? 'db2' : (a.some(n => DB1_UI.indexOf(n.type) !== -1) ? 'db1' : 'none'));\n    const curFam = dashFam(current.filter(owned));\n    const newFam = dashFam(st.newFlow);\n    if (curFam !== 'none' && newFam !== 'none' && curFam !== newFam) {\n        st.newFlow = null; saveSt();\n        return fail('dashboard framework change refused (' + curFam + ' -> ' + newFam + '): this update would move the tab out of the current dashboard menu. Import the file manually instead. Nothing changed.');\n    }\n\n    // merge: replace ONLY this tab's nodes, everything else untouched\n    const merged = current.filter(n => !owned(n)).concat(st.newFlow);\n\n    // config rescue: if the pinned broker/server config ids do not exist locally,\n    // point the tab's nodes at the locally most-used ones\n    const counts = {};\n    for (const n of current) {\n        if (typeof n.broker === 'string' && (n.type === 'mqtt in' || n.type === 'mqtt out')) counts[n.broker] = (counts[n.broker] || 0) + 1;\n    }\n    const localBroker = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];\n    const srvCounts = {};\n    for (const n of current) {\n        if (typeof n.server === 'string' && n.server) srvCounts[n.server] = (srvCounts[n.server] || 0) + 1;\n    }\n    const localServer = Object.keys(srvCounts).sort((a, b) => srvCounts[b] - srvCounts[a])[0];\n    if (!current.some(n => n.id === PINNED_BROKER && n.type === 'mqtt-broker') && localBroker) {\n        for (const n of st.newFlow) if (n.type === 'mqtt out' || n.type === 'mqtt in') n.broker = localBroker;\n    }\n    if (!current.some(n => n.id === PINNED_SERVER) && localServer) {\n        for (const n of st.newFlow) if (typeof n.server === 'string' && n.server === PINNED_SERVER) n.server = localServer;\n    }\n    st.newFlow = null; saveSt();\n    const h = { 'Content-Type': 'application/json' };\n    if (st.token) h['Authorization'] = 'Bearer ' + st.token;\n    let postBody;\n    if (rev !== undefined) { h['Node-RED-API-Version'] = 'v2'; postBody = JSON.stringify({ flows: merged, rev: rev }); }\n    else { postBody = JSON.stringify(merged); }\n    return [req('POST', adminBase + '/flows', postBody, h, 'deploy'), null,\n            { payload: 'Deploying tab ' + st.latest.version + '...' }];\n}\n\n// ---- phase: auth token ----\nif (msg.somfyPhase === 'token') {\n    if (msg.statusCode !== 200) return fail('admin login HTTP ' + msg.statusCode);\n    let t; try { t = body(msg.payload, 'token response'); } catch (e) { return fail(e.message); }\n    if (!t.access_token) return fail('no access_token in login response');\n    st.token = t.access_token; st.tokenAt = Date.now(); saveSt();\n    const h = { 'Accept': 'application/json', 'Authorization': 'Bearer ' + st.token };\n    return [req('GET', adminBase + '/flows', '', h, 'adminflows'), null, null];\n}\n\n// ---- phase: deploy result ----\nif (msg.somfyPhase === 'deploy') {\n    st.pending = null; saveSt();\n    if (msg.statusCode === 200 || msg.statusCode === 204) {\n        return [null,\n            { payload: 'Tab update succeeded: now running ' + st.latest.version + '. Fields refresh after the restart.', topic: 'NR-Somfy' },\n            { payload: 'Last update: ' + st.latest.version + ' (ok).' }];\n    }\n    if (msg.statusCode === 409) {\n        return [null,\n            { payload: 'Update failed: flows changed meanwhile (rev conflict). Press [Update from GitHub] again.', topic: 'NR-Somfy error' },\n            { payload: 'Update failed: flows changed meanwhile (rev conflict). Press [Update from GitHub] again.' }];\n    }\n    return fail('deploy HTTP ' + msg.statusCode);\n}\n\nreturn null;\n",
+    "outputs": 3,
+    "noerr": 0,
+    "x": 480,
+    "y": 540,
+    "wires": [
+      [
+        "somfyupd.http"
+      ],
+      [
+        "somfyupd.toast"
+      ],
+      [
+        "somfyupd.ui.github"
+      ]
+    ]
+  },
+  {
+    "id": "somfyupd.http",
+    "type": "http request",
+    "z": "743a62898f598be4",
+    "name": "HTTP (version / flow / Admin API)",
+    "method": "use",
+    "ret": "obj",
+    "url": "",
+    "persist": false,
+    "x": 760,
+    "y": 460,
+    "wires": [
+      [
+        "somfyupd.brain"
+      ]
+    ]
+  },
+  {
+    "id": "somfyupd.catch",
+    "type": "catch",
+    "z": "743a62898f598be4",
+    "name": "Catch: HTTP errors",
+    "scope": [
+      "habridge.http"
+    ],
+    "uncaught": false,
+    "x": 480,
+    "y": 400,
+    "wires": [
+      [
+        "somfyupd.brain"
+      ]
+    ]
+  },
+  {
+    "id": "somfyupd.toast",
+    "type": "ui_toast",
+    "z": "743a62898f598be4",
+    "position": "toast top-right",
+    "displayTime": "5",
+    "outputs": 0,
+    "name": "Toast",
+    "x": 960,
+    "y": 500,
+    "wires": []
+  },
+  {
+    "id": "somfyupd.ui.github",
+    "type": "ui_text",
+    "z": "743a62898f598be4",
+    "group": "somfyupd.grp.update",
+    "order": 2,
+    "width": 6,
+    "height": 2,
+    "name": "Update status",
+    "label": "Update status",
+    "format": "{{msg.payload}}",
+    "layout": "col-left",
+    "x": 760,
+    "y": 540,
+    "wires": []
+  },
+  {
+    "id": "somfyupd.ui.version",
+    "type": "ui_text",
+    "z": "743a62898f598be4",
+    "group": "somfyupd.grp.update",
+    "order": 1,
+    "width": 6,
+    "height": 2,
+    "name": "Version",
+    "label": "Version",
+    "format": "{{msg.payload}}",
+    "layout": "col-left",
+    "x": 660,
+    "y": 340,
+    "wires": []
+  },
+  {
+    "id": "somfyupd.boot",
+    "type": "inject",
+    "z": "743a62898f598be4",
+    "name": "Boot: refresh version field",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "8",
+    "topic": "",
+    "payload": "boot",
+    "payloadType": "str",
+    "x": 200,
+    "y": 340,
+    "wires": [
+      [
+        "somfyupd.verfn"
+      ]
+    ]
+  },
+  {
+    "id": "somfyupd.verfn",
+    "type": "function",
+    "z": "743a62898f598be4",
+    "name": "Version field",
+    "func": "// Shows the running tab version on the dashboard (fed by the boot inject).\n// After a self-update the flow restarts and the boot inject refreshes this field.\nconst VERSION = '0.3.0';\nmsg.payload = 'Running tab version ' + VERSION + '.';\nreturn msg;\n",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 420,
+    "y": 340,
+    "wires": [
+      [
+        "somfyupd.ui.version"
       ]
     ]
   }

@@ -11,6 +11,7 @@ Zonneschermen (Somfy Tahoma) Node-RED flow tab, extracted from a HeishaMoNR-base
 - Sun in/out logic: 6x per-room `Functie <room>` nodes decide up/down from indoor room temperature (globals `Climate.<Room>.Temperature`), light sensor and per-room setpoints.
 - Home Assistant integration: cover commands via `api-call-service`, plus `Process HA Blinds Command` for HA-driven control and state sync back to the dashboard.
 - Manual override via wall buttons (`function knopbediening`, `Sunscreen.ManualOverride`).
+- Self-update from GitHub via the dashboard `Update` group ([Check for updates] / [Update from GitHub]), HeishamonNR-ha-bridge pattern — see "Self-update from GitHub" below.
 - Wind alarm via link in `Wind`, fed by the Climate tab's link out `Wind` (ClimateNR).
 
 ## External dependencies (must exist on the target instance; local configs always win)
@@ -37,9 +38,16 @@ Since v0.2.0 the tab is genericized: house-specific values are placeholders, not
 
 Never commit real values back into this repo; keep them in the instance (environment variables, credentials, or a non-committed config file).
 
+## Self-update from GitHub (since v0.3.0)
+
+The tab can update itself from this repo, HeishamonNR-ha-bridge pattern: the `Update` dashboard group has [Check for updates] (fetches the pinned `version.json`, no changes) and [Update from GitHub] (downloads the pinned `zonneschermen-tab.json` and deploys it through the local Node-RED Admin API). The deploy merges by node id and replaces only this tab's nodes — link and config contracts with NR-Climate / HeishaMoNR stay intact. The downloaded file must carry the tab version in the tab node `info` and match `version.json`; a dashboard-framework switch is refused.
+
+Optional Admin API settings (env vars, never committed): `SOMFY_ADMIN_BASE` (default `http://127.0.0.1:1880`), `SOMFY_ADMIN_USER` / `SOMFY_ADMIN_PASS` (only if the Admin API requires login). `WPU_ADMIN_*` are honored as fallback.
+
 ## Backlog (refactor candidates, one id-stable release each)
 
 Done in v0.2.0: genericization sweep (house-specific values → `${PLACEHOLDER}`, id-stable; see CHANGELOG).
+Done in v0.3.0: bridge-style self-update section ([Check for updates] / [Update from GitHub]); see CHANGELOG.
 1. Move the Humidity Delta trio (ui_numeric `Humidity Delta` `49c3b978953fb95a`, function `Humidity delta setpoint` `8449feef0457e754`, `Load on boot` `7959359c92833e92`) to ClimateNR: it stores `Climate.Humidity.Delta`, which is consumed by the Climate tab's WTW ventilation control. This is the one set of nodes on the wrong tab (cross-tab audit 2026-12-02).
 2. Consolidate 10x `Load on boot` into a single boot inject loop.
 3. Consolidate 6x identical `Function up/down` into one config-driven function.
