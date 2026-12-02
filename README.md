@@ -1,4 +1,4 @@
-# SomfyNR
+# NR-Somfy
 
 Zonneschermen (Somfy Tahoma) Node-RED flow tab, extracted from a HeishaMoNR-based Node-RED instance (NR 5.0.1, dashboard DB1).
 
@@ -7,7 +7,7 @@ Zonneschermen (Somfy Tahoma) Node-RED flow tab, extracted from a HeishaMoNR-base
 
 ## Contents (what the tab does)
 - Per-screen dashboard controls: switches, Wind Woonkamer/Zipscreens setpoints, Lux Up/Down, Switchtemp x4 rooms, Humidity Delta.
-- Tahoma local API (10.0.0.161:8443): polling cover states and luminance.
+- Tahoma local API (`${TAHOMA_HOST}`:8443): polling cover states and luminance.
 - Sun in/out logic: 6x per-room `Functie <room>` nodes decide up/down from indoor room temperature (globals `Climate.<Room>.Temperature`), light sensor and per-room setpoints.
 - Home Assistant integration: cover commands via `api-call-service`, plus `Process HA Blinds Command` for HA-driven control and state sync back to the dashboard.
 - Manual override via wall buttons (`function knopbediening`, `Sunscreen.ManualOverride`).
@@ -18,12 +18,28 @@ Zonneschermen (Somfy Tahoma) Node-RED flow tab, extracted from a HeishaMoNR-base
 - Home Assistant websocket server config id `221b27c7aa8b6e72`.
 - Link in `Wind` (`c23caaad5005c3ce`), fed by ClimateNR link out `f0556cd2fb75c2e1`.
 - Global context reads: `Climate.<Room>.Temperature`, `Climate.Humidity.Delta` (written by ClimateNR sensors; the Delta input widget itself currently lives here, see backlog).
-- Tahoma local API reachable at 10.0.0.161:8443.
+- Tahoma local API reachable at `${TAHOMA_HOST}:8443` (deploy-time value, see "Deploy-time configuration").
 
 ## Global context written
 `Sunscreen.*`, `Tahoma.*` (Light_Up/Light_Down), `Climate.Humidity.Delta` (via the Humidity Delta trio, see backlog).
 
+## Deploy-time configuration
+
+Since v0.2.0 the tab is genericized: house-specific values are placeholders, not literals. All node ids, wires and link contracts are unchanged (id-stable), so merging into the running flow by node id keeps every contract intact — but the placeholder values must be filled in at deploy time:
+
+- `${TAHOMA_HOST}` — Tahoma local API host (the `:8443` port is kept literal in the request URLs).
+- `${HA_COVER_SUNEA}` / `${HA_COVER_SUNEA_2}` — HA cover entities for the two Sunea screens.
+- `${HA_COVER_SUNILUS}` / `${HA_COVER_SUNILUS_2}` — HA cover entities for the two Sunilus screens.
+- `${HA_COVER_BALCONY_DOOR}` / `${HA_COVER_BALCONY_WINDOW}` — HA cover entities for the balcony door/window zonwering.
+- `${HA_SENSOR_LUX}` — HA luminance sensor entity (rear light sensor).
+- `${ZW_NODE_LIVINGROOM}` / `${ZW_DEVICE_LIVINGROOM_BUTTONS}` — Z-Wave living-room 4-button wall switch (node/device segments of the scene topics).
+- `${MQTT_BLINDS_COMMAND_TOPIC}` / `${MQTT_BLINDS_STATE_TOPIC}` — MQTT topics for HA blinds automatic-control command/state.
+
+Never commit real values back into this repo; keep them in the instance (environment variables, credentials, or a non-committed config file).
+
 ## Backlog (refactor candidates, one id-stable release each)
+
+Done in v0.2.0: genericization sweep (house-specific values → `${PLACEHOLDER}`, id-stable; see CHANGELOG).
 1. Move the Humidity Delta trio (ui_numeric `Humidity Delta` `49c3b978953fb95a`, function `Humidity delta setpoint` `8449feef0457e754`, `Load on boot` `7959359c92833e92`) to ClimateNR: it stores `Climate.Humidity.Delta`, which is consumed by the Climate tab's WTW ventilation control. This is the one set of nodes on the wrong tab (cross-tab audit 2026-12-02).
 2. Consolidate 10x `Load on boot` into a single boot inject loop.
 3. Consolidate 6x identical `Function up/down` into one config-driven function.
@@ -33,7 +49,7 @@ Zonneschermen (Somfy Tahoma) Node-RED flow tab, extracted from a HeishaMoNR-base
 7. Bridge-style self-update section ([Check for updates] / [Update from GitHub]) per the HeishamonNR-ha-bridge pattern; generic updater/remover as updater v5.x backlog.
 
 ## Import / merge model
-This repo is the versioned source of the tab; merge into the running flow by node id. Node ids are unchanged from the source instance, so shared config nodes (MQTT broker, HA server) and link in/out contracts keep working. House-specific values still baked in (entity names, Dutch labels, 10.0.0.161): genericize before wider sharing.
+This repo is the versioned source of the tab; merge into the running flow by node id. Node ids are unchanged from the source instance, so shared config nodes (MQTT broker, HA server) and link in/out contracts keep working. Since v0.2.0 house-specific values (Tahoma host, HA entity names, Z-Wave/MQTT topics) are `${PLACEHOLDER}`s — fill them in at deploy time, see "Deploy-time configuration".
 
 ## Test
 `node test/harness.js` - structural assertions: tab node id/label, unique ids, wires stay in-tab, link contracts, config-id allowlists, owned ui_groups, no subflow instances, version.json semver.

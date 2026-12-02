@@ -1487,7 +1487,7 @@
     "method": "GET",
     "ret": "txt",
     "paytoqs": "ignore",
-    "url": "https://10.0.0.161:8443/enduser-mobile-web/1/enduserAPI/apiVersion",
+    "url": "https://${TAHOMA_HOST}:8443/enduser-mobile-web/1/enduserAPI/apiVersion",
     "tls": "930fdadf3d5bf745",
     "persist": false,
     "proxy": "",
@@ -2459,7 +2459,7 @@
     "method": "GET",
     "ret": "txt",
     "paytoqs": "ignore",
-    "url": "https://10.0.0.161:8443/enduser-mobile-web/1/enduserAPI/setup/devices/io%3A%2F%2F2017-8871-5701%2F14384853/states/core%3ALuminanceState",
+    "url": "https://${TAHOMA_HOST}:8443/enduser-mobile-web/1/enduserAPI/setup/devices/io%3A%2F%2F2017-8871-5701%2F14384853/states/core%3ALuminanceState",
     "tls": "930fdadf3d5bf745",
     "persist": false,
     "proxy": "",
@@ -2485,7 +2485,7 @@
     "method": "GET",
     "ret": "txt",
     "paytoqs": "ignore",
-    "url": "https://10.0.0.161:8443/enduser-mobile-web/1/enduserAPI/setup/devices/io%3A%2F%2F2017-8871-5701%2F8684910/states/",
+    "url": "https://${TAHOMA_HOST}:8443/enduser-mobile-web/1/enduserAPI/setup/devices/io%3A%2F%2F2017-8871-5701%2F8684910/states/",
     "tls": "930fdadf3d5bf745",
     "persist": false,
     "proxy": "",
@@ -2611,7 +2611,7 @@
     "method": "GET",
     "ret": "txt",
     "paytoqs": "body",
-    "url": "https://10.0.0.161:8443/enduser-mobile-web/1/enduserAPI/setup/devices/io%3A%2F%2F2017-8871-5701%2F8684910/states/core%3ATargetClosureState",
+    "url": "https://${TAHOMA_HOST}:8443/enduser-mobile-web/1/enduserAPI/setup/devices/io%3A%2F%2F2017-8871-5701%2F8684910/states/core%3ATargetClosureState",
     "tls": "930fdadf3d5bf745",
     "persist": false,
     "proxy": "",
@@ -2734,7 +2734,7 @@
     "z": "743a62898f598be4",
     "g": "c8d703f331c6071d",
     "name": "Knop aan",
-    "topic": "zwave/Woonkamer/4_Knops_Schakelaar/91/0/scene/003",
+    "topic": "zwave/${ZW_NODE_LIVINGROOM}/${ZW_DEVICE_LIVINGROOM_BUTTONS}/91/0/scene/003",
     "qos": "2",
     "datatype": "auto-detect",
     "broker": "92e5b2c.00a8b5",
@@ -2773,7 +2773,7 @@
     "z": "743a62898f598be4",
     "g": "c8d703f331c6071d",
     "name": "Knop uit",
-    "topic": "zwave/Woonkamer/4_Knops_Schakelaar/91/0/scene/004",
+    "topic": "zwave/${ZW_NODE_LIVINGROOM}/${ZW_DEVICE_LIVINGROOM_BUTTONS}/91/0/scene/004",
     "qos": "2",
     "datatype": "auto-detect",
     "broker": "92e5b2c.00a8b5",
@@ -3198,12 +3198,12 @@
     "exposeAsEntityConfig": "",
     "entities": {
       "entity": [
-        "cover.sunea_io_2",
-        "cover.sunea_io",
-        "cover.sunilus_io_2",
-        "cover.sunilus_io",
-        "cover.zonwering_balkonraam",
-        "cover.zonwering_balkondeur"
+        "${HA_COVER_SUNEA_2}",
+        "${HA_COVER_SUNEA}",
+        "${HA_COVER_SUNILUS_2}",
+        "${HA_COVER_SUNILUS}",
+        "${HA_COVER_BALCONY_WINDOW}",
+        "${HA_COVER_BALCONY_DOOR}"
       ],
       "substring": [],
       "regex": []
@@ -3255,7 +3255,7 @@
     "type": "function",
     "z": "743a62898f598be4",
     "name": "Sync cover state to dashboard toggles",
-    "func": "const entityId = msg?.data?.entity_id;\nconst state = String(msg.payload || \"\").toLowerCase();\n\nif (!entityId) {\n    return [null, null, null, null, null, null];\n}\n\nconst isLivingOrKitchen = entityId === \"cover.sunea_io_2\" || entityId === \"cover.sunea_io\";\n\n// Livingroom/Kitchen awnings use open/opening as deployed (down).\n// Other screens use closed/closing as deployed (down).\nlet isDown = null;\nif (isLivingOrKitchen) {\n    if (state === \"open\" || state === \"opening\") {\n        isDown = true;\n    } else if (state === \"closed\" || state === \"closing\") {\n        isDown = false;\n    }\n} else {\n    if (state === \"closed\" || state === \"closing\") {\n        isDown = true;\n    } else if (state === \"open\" || state === \"opening\") {\n        isDown = false;\n    }\n}\n\nif (isDown === null) {\n    return [null, null, null, null, null, null];\n}\n\n// Woonkamer/Keuken switches are inverted (onvalue=false, offvalue=true).\nconst toggleValue = isLivingOrKitchen ? !isDown : isDown;\nconst msgOut = { payload: toggleValue, _uiSync: true };\n\nswitch (entityId) {\n    case \"cover.sunea_io_2\":\n        return [msgOut, null, null, null, null, null];\n    case \"cover.sunea_io\":\n        return [null, msgOut, null, null, null, null];\n    case \"cover.sunilus_io_2\":\n        return [null, null, msgOut, null, null, null];\n    case \"cover.sunilus_io\":\n        return [null, null, null, msgOut, null, null];\n    case \"cover.zonwering_balkonraam\":\n        return [null, null, null, null, msgOut, null];\n    case \"cover.zonwering_balkondeur\":\n        return [null, null, null, null, null, msgOut];\n    default:\n        return [null, null, null, null, null, null];\n}",
+    "func": "const entityId = msg?.data?.entity_id;\nconst state = String(msg.payload || \"\").toLowerCase();\n\nif (!entityId) {\n    return [null, null, null, null, null, null];\n}\n\nconst isLivingOrKitchen = entityId === \"${HA_COVER_SUNEA_2}\" || entityId === \"${HA_COVER_SUNEA}\";\n\n// Livingroom/Kitchen awnings use open/opening as deployed (down).\n// Other screens use closed/closing as deployed (down).\nlet isDown = null;\nif (isLivingOrKitchen) {\n    if (state === \"open\" || state === \"opening\") {\n        isDown = true;\n    } else if (state === \"closed\" || state === \"closing\") {\n        isDown = false;\n    }\n} else {\n    if (state === \"closed\" || state === \"closing\") {\n        isDown = true;\n    } else if (state === \"open\" || state === \"opening\") {\n        isDown = false;\n    }\n}\n\nif (isDown === null) {\n    return [null, null, null, null, null, null];\n}\n\n// Woonkamer/Keuken switches are inverted (onvalue=false, offvalue=true).\nconst toggleValue = isLivingOrKitchen ? !isDown : isDown;\nconst msgOut = { payload: toggleValue, _uiSync: true };\n\nswitch (entityId) {\n    case \"${HA_COVER_SUNEA_2}\":\n        return [msgOut, null, null, null, null, null];\n    case \"${HA_COVER_SUNEA}\":\n        return [null, msgOut, null, null, null, null];\n    case \"${HA_COVER_SUNILUS_2}\":\n        return [null, null, msgOut, null, null, null];\n    case \"${HA_COVER_SUNILUS}\":\n        return [null, null, null, msgOut, null, null];\n    case \"${HA_COVER_BALCONY_WINDOW}\":\n        return [null, null, null, null, msgOut, null];\n    case \"${HA_COVER_BALCONY_DOOR}\":\n        return [null, null, null, null, null, msgOut];\n    default:\n        return [null, null, null, null, null, null];\n}",
     "outputs": 6,
     "timeout": "",
     "noerr": 0,
@@ -3315,7 +3315,7 @@
     "areaId": [],
     "deviceId": [],
     "entityId": [
-      "cover.zonwering_balkonraam"
+      "${HA_COVER_BALCONY_WINDOW}"
     ],
     "labelId": [],
     "data": "",
@@ -3349,7 +3349,7 @@
     "areaId": [],
     "deviceId": [],
     "entityId": [
-      "cover.zonwering_balkondeur"
+      "${HA_COVER_BALCONY_DOOR}"
     ],
     "labelId": [],
     "data": "",
@@ -3383,7 +3383,7 @@
     "areaId": [],
     "deviceId": [],
     "entityId": [
-      "cover.sunilus_io"
+      "${HA_COVER_SUNILUS}"
     ],
     "labelId": [],
     "data": "",
@@ -3417,7 +3417,7 @@
     "areaId": [],
     "deviceId": [],
     "entityId": [
-      "cover.sunilus_io_2"
+      "${HA_COVER_SUNILUS_2}"
     ],
     "labelId": [],
     "data": "",
@@ -3451,7 +3451,7 @@
     "areaId": [],
     "deviceId": [],
     "entityId": [
-      "cover.sunea_io"
+      "${HA_COVER_SUNEA}"
     ],
     "labelId": [],
     "data": "",
@@ -3485,7 +3485,7 @@
     "areaId": [],
     "deviceId": [],
     "entityId": [
-      "cover.sunea_io_2"
+      "${HA_COVER_SUNEA_2}"
     ],
     "labelId": [],
     "data": "",
@@ -3517,7 +3517,7 @@
     "exposeAsEntityConfig": "",
     "entities": {
       "entity": [
-        "sensor.verlichtingssensor_achterkant_luminance"
+        "${HA_SENSOR_LUX}"
       ],
       "substring": [],
       "regex": []
@@ -3587,7 +3587,7 @@
     "method": "GET",
     "ret": "txt",
     "paytoqs": "ignore",
-    "url": "https://10.0.0.161:8443/enduser-mobile-web/1/enduserAPI/setup/devices/io%3A%2F%2F2017-8871-5701%2F14384853/states/core%3ALuminanceState",
+    "url": "https://${TAHOMA_HOST}:8443/enduser-mobile-web/1/enduserAPI/setup/devices/io%3A%2F%2F2017-8871-5701%2F14384853/states/core%3ALuminanceState",
     "tls": "930fdadf3d5bf745",
     "persist": false,
     "proxy": "",
@@ -3698,7 +3698,7 @@
     "z": "743a62898f598be4",
     "g": "c8d703f331c6071d",
     "name": "Publish HA Blinds Auto State",
-    "topic": "home/blinds/automatic_control/state",
+    "topic": "${MQTT_BLINDS_STATE_TOPIC}",
     "qos": "0",
     "retain": "true",
     "respTopic": "",
@@ -3717,7 +3717,7 @@
     "z": "743a62898f598be4",
     "g": "c8d703f331c6071d",
     "name": "HA Command In",
-    "topic": "home/blinds/automatic_control/command",
+    "topic": "${MQTT_BLINDS_COMMAND_TOPIC}",
     "qos": "0",
     "datatype": "auto-detect",
     "broker": "92e5b2c.00a8b5",
@@ -3763,7 +3763,7 @@
     "z": "743a62898f598be4",
     "g": "c8d703f331c6071d",
     "name": "Publish Confirmed HA State",
-    "topic": "home/blinds/automatic_control/state",
+    "topic": "${MQTT_BLINDS_STATE_TOPIC}",
     "qos": "0",
     "retain": "true",
     "respTopic": "",
@@ -3814,7 +3814,7 @@
     "halt_if": "",
     "halt_if_type": "str",
     "halt_if_compare": "is",
-    "entity_id": "sensor.verlichtingssensor_achterkant_luminance",
+    "entity_id": "${HA_SENSOR_LUX}",
     "state_type": "num",
     "blockInputOverrides": false,
     "outputProperties": [
