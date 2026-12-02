@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 - README backlog reprioritized: P0 drop-in self-update that preserves instance values (placeholder resolution via env or merge carry-over), P1 generalize Tahoma device OIDs, P2 install-on-a-new-instance guide, P3 remaining flow refactors. Docs only; no flow change.
+- README gained an "Install on a new instance" guide (P2): prerequisites, config-id repointing, placeholder checklist, bootstrap import, self-update.
 
 ## [0.4.0] - 2026-12-02
 

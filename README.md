@@ -40,6 +40,14 @@ Since v0.2.0 the tab is genericized: house-specific values are placeholders, not
 
 Never commit real values back into this repo; keep them in the instance (environment variables, credentials, or a non-committed config file).
 
+## Install on a new instance (P2)
+
+1. Prerequisites on the target Node-RED instance: an MQTT broker config, a Home Assistant websocket server config, the Tahoma local API reachable (`${TAHOMA_HOST}:8443`, login via the Tahoma app flow), and — for the automatic sun/wind logic — NR-Climate installed (its link out `f0556cd2fb75c2e1` feeds this tab's link in `Wind`, and it writes the `Climate.<Room>.Temperature` globals the `Functie <room>` nodes read).
+2. Import `zonneschermen-tab.json` (menu → Import). The merge is by node id; on a fresh instance the pinned config ids `92e5b2c.00a8b5` (MQTT broker) and `221b27c7aa8b6e72` (HA server) will not exist — re-point those two references to your local config nodes (or let the self-updater's rescue do it on first update).
+3. Fill in every `${PLACEHOLDER}` from "Deploy-time configuration" (Tahoma host + device OIDs, HA cover/sensor entities, Z-Wave button topics, MQTT blinds topics). Keep real values out of this repo.
+4. Deploy. The tab now shows the `Update` group — from here on, [Check for updates] / [Update from GitHub] keep the tab current from this repo.
+5. Verify structure any time with `node test/harness.js` from this repo.
+
 ## Self-update from GitHub (since v0.3.0)
 
 The tab can update itself from this repo, HeishamonNR-ha-bridge pattern: the `Update` dashboard group has [Check for updates] (fetches the pinned `version.json`, no changes) and [Update from GitHub] (downloads the pinned `zonneschermen-tab.json` and deploys it through the local Node-RED Admin API). The deploy merges by node id and replaces only this tab's nodes — link and config contracts with NR-Climate / HeishaMoNR stay intact. The downloaded file must carry the tab version in the tab node `info` and match `version.json`; a dashboard-framework switch is refused.
@@ -58,7 +66,7 @@ Today a GitHub self-update replaces the tab wholesale, so `${PLACEHOLDER}` field
 - Done in v0.5.0: Tahoma device OIDs → `${TAHOMA_DEVICE_LUX_OID}` / `${TAHOMA_DEVICE_COVER_OID}` (see CHANGELOG).
 
 ### P2 — Install-on-a-new-instance guide
-- README section: prerequisites (NR-Climate for the Wind link out `f0556cd2fb75c2e1` and `Climate.<Room>.Temperature` globals; MQTT broker; HA websocket server; Tahoma local API reachable), repointing the pinned config ids `92e5b2c.00a8b5` / `221b27c7aa8b6e72`, the placeholder checklist, one-time bootstrap import, then self-update from GitHub.
+- Done: README "Install on a new instance" section (prerequisites, config-id repointing, placeholder checklist, bootstrap import, then self-update).
 
 ### P3 — Flow refactors (from the 2026-12-02 cross-tab audit)
 1. Move the Humidity Delta trio (ui_numeric `Humidity Delta` `49c3b978953fb95a`, function `Humidity delta setpoint` `8449feef0457e754`, `Load on boot` `7959359c92833e92`) to NR-Climate: it stores `Climate.Humidity.Delta`, consumed by the Climate tab's WTW ventilation control (coordinate with the NR-Climate chat; NR-Climate lists this as its backlog item 4).
@@ -72,6 +80,7 @@ Today a GitHub self-update replaces the tab wholesale, so `${PLACEHOLDER}` field
 - v0.3.0: bridge-style self-update section ([Check for updates] / [Update from GitHub]); see CHANGELOG.
 - v0.4.0: 6x identical `Function up/down` consolidated into one topic-routed `Function up/down (all rooms)` (id `84a7abdf50f0331c` kept); see CHANGELOG.
 - v0.5.0: Tahoma device OIDs → placeholders (P1); see CHANGELOG.
+- Docs: install-on-a-new-instance guide (P2).
 
 ## Import / merge model
 This repo is the versioned source of the tab; merge into the running flow by node id. Node ids are unchanged from the source instance, so shared config nodes (MQTT broker, HA server) and link in/out contracts keep working. Since v0.2.0 house-specific values (Tahoma host, HA entity names, Z-Wave/MQTT topics) are `${PLACEHOLDER}`s — fill them in at deploy time, see "Deploy-time configuration".
