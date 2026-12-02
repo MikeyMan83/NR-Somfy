@@ -2,7 +2,38 @@
 
 Zonneschermen (Somfy Tahoma) Node-RED flow tab, extracted from a HeishaMoNR-based Node-RED instance (NR 5.0.1, dashboard DB1).
 
-- `zonneschermen-tab.json` - complete flow tab `Somfy Tahoma APIs` (163 nodes + tab node + `Zonneschermen` dashboard ui_tab): per-screen dashboard switches, the x6 identical `Function up/down` nodes feeding HA `api-call-service` cover nodes, Tahoma local-API status polling, MQTT in/out, wind-alarm link-in.
+- `zonneschermen-tab.json` - complete flow tab `Somfy Tahoma APIs`: 161 nodes = 155 flow nodes + tab node + dashboard ui_tab `Zonneschermen` + 4 ui_groups (Input, Current State, Chart, Control). Baseline v0.1.0, extracted from the flows export of 2026-12-02 and byte-verified against the source instance.
 - `version.json` - tab version; bump on every change (same protocol as HeishamonNR-update-tab).
 
-Model: repo is the versioned source of the tab; merge into the running flow by node id (shared config - mqtt-broker, HA server - always stays local). House-specific values still baked in (entity names, Dutch labels, 10.0.0.161): genericize before wider sharing. Backlog: consolidate 6x up/down to 1, template-ize the 4x Switch / 4x setpoint / 12x Load-on-boot.
+## Contents (what the tab does)
+- Per-screen dashboard controls: switches, Wind Woonkamer/Zipscreens setpoints, Lux Up/Down, Switchtemp x4 rooms, Humidity Delta.
+- Tahoma local API (10.0.0.161:8443): polling cover states and luminance.
+- Sun in/out logic: 6x per-room `Functie <room>` nodes decide up/down from indoor room temperature (globals `Climate.<Room>.Temperature`), light sensor and per-room setpoints.
+- Home Assistant integration: cover commands via `api-call-service`, plus `Process HA Blinds Command` for HA-driven control and state sync back to the dashboard.
+- Manual override via wall buttons (`function knopbediening`, `Sunscreen.ManualOverride`).
+- Wind alarm via link in `Wind`, fed by the Climate tab's link out `Wind` (ClimateNR).
+
+## External dependencies (must exist on the target instance; local configs always win)
+- MQTT broker config id `92e5b2c.00a8b5`.
+- Home Assistant websocket server config id `221b27c7aa8b6e72`.
+- Link in `Wind` (`c23caaad5005c3ce`), fed by ClimateNR link out `f0556cd2fb75c2e1`.
+- Global context reads: `Climate.<Room>.Temperature`, `Climate.Humidity.Delta` (written by ClimateNR sensors; the Delta input widget itself currently lives here, see backlog).
+- Tahoma local API reachable at 10.0.0.161:8443.
+
+## Global context written
+`Sunscreen.*`, `Tahoma.*` (Light_Up/Light_Down), `Climate.Humidity.Delta` (via the Humidity Delta trio, see backlog).
+
+## Backlog (refactor candidates, one id-stable release each)
+1. Move the Humidity Delta trio (ui_numeric `Humidity Delta` `49c3b978953fb95a`, function `Humidity delta setpoint` `8449feef0457e754`, `Load on boot` `7959359c92833e92`) to ClimateNR: it stores `Climate.Humidity.Delta`, which is consumed by the Climate tab's WTW ventilation control. This is the one set of nodes on the wrong tab (cross-tab audit 2026-12-02).
+2. Consolidate 10x `Load on boot` into a single boot inject loop.
+3. Consolidate 6x identical `Function up/down` into one config-driven function.
+4. Template-ize the 4x `Switchtemp <room>` numerics + per-room `Functie <room>` nodes.
+5. Split the shared `Zonneschermen` dashboard page (owned here) once the ClimateNR widgets get their own page.
+6. Subflow `Zonnescherm service` (`090dd6fdbc576709`) is dangling on the source instance (zero instances since the SubFlow Tahoma tab was removed); it is excluded from this repo. Delete or restore it on the instance.
+7. Bridge-style self-update section ([Check for updates] / [Update from GitHub]) per the HeishamonNR-ha-bridge pattern; generic updater/remover as updater v5.x backlog.
+
+## Import / merge model
+This repo is the versioned source of the tab; merge into the running flow by node id. Node ids are unchanged from the source instance, so shared config nodes (MQTT broker, HA server) and link in/out contracts keep working. House-specific values still baked in (entity names, Dutch labels, 10.0.0.161): genericize before wider sharing.
+
+## Test
+`node test/harness.js` - structural assertions: tab node id/label, unique ids, wires stay in-tab, link contracts, config-id allowlists, owned ui_groups, no subflow instances, version.json semver.
