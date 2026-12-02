@@ -48,6 +48,7 @@ Optional Admin API settings (env vars, never committed): `SOMFY_ADMIN_BASE` (def
 
 Done in v0.2.0: genericization sweep (house-specific values → `${PLACEHOLDER}`, id-stable; see CHANGELOG).
 Done in v0.3.0: bridge-style self-update section ([Check for updates] / [Update from GitHub]); see CHANGELOG.
+Done in v0.4.0: 6x identical `Function up/down` consolidated into one topic-routed `Function up/down (all rooms)` (id `84a7abdf50f0331c` kept); see CHANGELOG.
 1. Move the Humidity Delta trio (ui_numeric `Humidity Delta` `49c3b978953fb95a`, function `Humidity delta setpoint` `8449feef0457e754`, `Load on boot` `7959359c92833e92`) to ClimateNR: it stores `Climate.Humidity.Delta`, which is consumed by the Climate tab's WTW ventilation control. This is the one set of nodes on the wrong tab (cross-tab audit 2026-12-02).
 2. Consolidate 10x `Load on boot` into a single boot inject loop.
 3. Consolidate 6x identical `Function up/down` into one config-driven function.

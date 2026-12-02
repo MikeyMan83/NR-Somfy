@@ -3,6 +3,13 @@
 All notable changes to the `Somfy Tahoma APIs` tab are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the tab version in `version.json` follows [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-02
+
+### Changed
+- Consolidated the 6x identical `Function up/down` nodes into one config-driven router `Function up/down (all rooms)` (`84a7abdf50f0331c`, id kept): 6 outputs, one per room's `Sunscreen <room>` node, routed by `msg.topic` via a ROOMS map; same `close_cover`/`open_cover` logic and `_uiSync` guard, unknown topics drive nothing.
+  - The 6 per-room ui_switches now carry their room as `topic` (`woonkamer`, `kitchen`, `balkondeur`, `balkonraam`, `gym`, `slaapkamer`); `Functie Woonkamer` output 1 tags its direct Kitchen path with `topic: 'kitchen'` (its Woonkamer path still goes through the Woonkamer switch, which re-emits with its own topic).
+  - Removed duplicate nodes: `f3b1a9e2c6d74b58`, `f598774a90835f0e`, `d2d6f0940241b9ae`, `a146402c0d678e74`, `097084ecc724f3dc`. Node count 172 -> 167 (on-tab 165 -> 160); all surviving ids, wires and link contracts unchanged (harness green).
+
 ## [0.3.0] - 2026-12-02
 
 ### Added

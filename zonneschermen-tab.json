@@ -392,7 +392,7 @@
     "z": "743a62898f598be4",
     "g": "c8d703f331c6071d",
     "name": "Functie Woonkamer",
-    "func": "var Lichtsensor = msg.payload;\nLichtsensor = parseFloat(Lichtsensor.toFixed(0));\nvar Woonkamer_PV = global.get('Climate.Livingroom.Temperature', \"file\");\nvar Woonkamer_PVdec = parseFloat(Woonkamer_PV).toFixed(1);\nvar Woonkamer_SP = global.get('Sunscreen.Livingroom.Temp_setpoint', \"file\");\nvar Woonkamer_SPdec = parseFloat(Woonkamer_SP).toFixed(1);\nlet LuxDown = global.get('Sunscreen.Light_Down', \"file\");\nlet LuxUp = global.get('Sunscreen.Light_Up', \"file\");\n\nvar Switch = global.get('Sunscreen.Livingroom.Temp_setpoint', \"file\");\nvar SwitchOpen = Switch - 1;\nvar Switchdec = parseFloat(Switch).toFixed(1);\nlet OnOff = global.get('TahomaSwitch', \"file\");\nlet Wind_PV = global.get('Sunscreen.Wind_PV', \"file\");\nlet Wind_SP = global.get('Sunscreen.Wind_Setpoint.Awning', \"file\");\n\n// Only declare these ONCE, and start them as null\nlet msg1 = null;\nlet msg2 = null;\nlet msg3 = { payload: Woonkamer_PV }; // Always set msg3 for chart\n\nif (OnOff == true) {\n    if (Lichtsensor > LuxDown && Woonkamer_PV >= Switch && Wind_PV < Wind_SP) {\n        msg1 = { payload: false }; // Overwrite the whole object, don't use .payload\n        msg2 = { payload: \"🔼 \" + Woonkamer_PVdec + \"°→\" + Switchdec + \"° | 💨\" + Wind_PV + \"/\" + Wind_SP };\n    }\n\n    else if (Lichtsensor > LuxDown && Woonkamer_PV >= SwitchOpen && Woonkamer_PV < Switch) {\n        msg1 = null;\n        msg2 = { payload: \"⏸ \" + Woonkamer_PVdec + \"°→\" + Switchdec + \"° | 💨\" + Wind_PV + \"/\" + Wind_SP };\n    }\n\n    else if (Lichtsensor > LuxDown && Woonkamer_PV < SwitchOpen) {\n        msg1 = { payload: true };\n        msg2 = { payload: \"🔽 \" + Woonkamer_PVdec + \"°→\" + Switchdec + \"° | 💨\" + Wind_PV + \"/\" + Wind_SP };\n    }\n\n    else if (Lichtsensor < LuxUp) {\n        msg1 = { payload: true };\n        msg2 = { payload: \"🔽 \" + Woonkamer_PVdec + \"°→\" + Switchdec + \"° | 💨\" + Wind_PV + \"/\" + Wind_SP };\n    }\n\n    else {\n        msg1 = null;\n        msg2 = { payload: \"⏸ \" + Woonkamer_PVdec + \"°→\" + Switchdec + \"° | 💨\" + Wind_PV + \"/\" + Wind_SP };\n    }\n}\n\nreturn [msg1, msg2, msg3];",
+    "func": "var Lichtsensor = msg.payload;\nLichtsensor = parseFloat(Lichtsensor.toFixed(0));\nvar Woonkamer_PV = global.get('Climate.Livingroom.Temperature', \"file\");\nvar Woonkamer_PVdec = parseFloat(Woonkamer_PV).toFixed(1);\nvar Woonkamer_SP = global.get('Sunscreen.Livingroom.Temp_setpoint', \"file\");\nvar Woonkamer_SPdec = parseFloat(Woonkamer_SP).toFixed(1);\nlet LuxDown = global.get('Sunscreen.Light_Down', \"file\");\nlet LuxUp = global.get('Sunscreen.Light_Up', \"file\");\n\nvar Switch = global.get('Sunscreen.Livingroom.Temp_setpoint', \"file\");\nvar SwitchOpen = Switch - 1;\nvar Switchdec = parseFloat(Switch).toFixed(1);\nlet OnOff = global.get('TahomaSwitch', \"file\");\nlet Wind_PV = global.get('Sunscreen.Wind_PV', \"file\");\nlet Wind_SP = global.get('Sunscreen.Wind_Setpoint.Awning', \"file\");\n\n// Only declare these ONCE, and start them as null\nlet msg1 = null;\nlet msg2 = null;\nlet msg3 = { payload: Woonkamer_PV }; // Always set msg3 for chart\n\nif (OnOff == true) {\n    if (Lichtsensor > LuxDown && Woonkamer_PV >= Switch && Wind_PV < Wind_SP) {\n        msg1 = { payload: false, topic: 'kitchen' }; // Overwrite the whole object, don't use .payload\n        msg2 = { payload: \"🔼 \" + Woonkamer_PVdec + \"°→\" + Switchdec + \"° | 💨\" + Wind_PV + \"/\" + Wind_SP };\n    }\n\n    else if (Lichtsensor > LuxDown && Woonkamer_PV >= SwitchOpen && Woonkamer_PV < Switch) {\n        msg1 = null;\n        msg2 = { payload: \"⏸ \" + Woonkamer_PVdec + \"°→\" + Switchdec + \"° | 💨\" + Wind_PV + \"/\" + Wind_SP };\n    }\n\n    else if (Lichtsensor > LuxDown && Woonkamer_PV < SwitchOpen) {\n        msg1 = { payload: true, topic: 'kitchen' };\n        msg2 = { payload: \"🔽 \" + Woonkamer_PVdec + \"°→\" + Switchdec + \"° | 💨\" + Wind_PV + \"/\" + Wind_SP };\n    }\n\n    else if (Lichtsensor < LuxUp) {\n        msg1 = { payload: true, topic: 'kitchen' };\n        msg2 = { payload: \"🔽 \" + Woonkamer_PVdec + \"°→\" + Switchdec + \"° | 💨\" + Wind_PV + \"/\" + Wind_SP };\n    }\n\n    else {\n        msg1 = null;\n        msg2 = { payload: \"⏸ \" + Woonkamer_PVdec + \"°→\" + Switchdec + \"° | 💨\" + Wind_PV + \"/\" + Wind_SP };\n    }\n}\n\nreturn [msg1, msg2, msg3];",
     "outputs": 3,
     "timeout": "",
     "noerr": 0,
@@ -405,7 +405,7 @@
       [
         "017a08c0a582c90c",
         "717b777781762550",
-        "f3b1a9e2c6d74b58"
+        "84a7abdf50f0331c"
       ],
       [
         "12235a4e62659c4c",
@@ -1551,7 +1551,7 @@
     "height": 0,
     "passthru": true,
     "decouple": "false",
-    "topic": "topic",
+    "topic": "woonkamer",
     "topicType": "msg",
     "style": "",
     "onvalue": "false",
@@ -1586,7 +1586,7 @@
     "height": 0,
     "passthru": true,
     "decouple": "false",
-    "topic": "topic",
+    "topic": "slaapkamer",
     "topicType": "msg",
     "style": "",
     "onvalue": "true",
@@ -1603,7 +1603,7 @@
     "y": 600,
     "wires": [
       [
-        "097084ecc724f3dc"
+        "84a7abdf50f0331c"
       ]
     ]
   },
@@ -1621,7 +1621,7 @@
     "height": 0,
     "passthru": true,
     "decouple": "false",
-    "topic": "topic",
+    "topic": "gym",
     "topicType": "msg",
     "style": "",
     "onvalue": "true",
@@ -1638,7 +1638,7 @@
     "y": 640,
     "wires": [
       [
-        "a146402c0d678e74"
+        "84a7abdf50f0331c"
       ]
     ]
   },
@@ -1656,7 +1656,7 @@
     "height": 0,
     "passthru": true,
     "decouple": "false",
-    "topic": "topic",
+    "topic": "balkonraam",
     "topicType": "msg",
     "style": "",
     "onvalue": "true",
@@ -1673,7 +1673,7 @@
     "y": 680,
     "wires": [
       [
-        "d2d6f0940241b9ae"
+        "84a7abdf50f0331c"
       ]
     ]
   },
@@ -1691,7 +1691,7 @@
     "height": 0,
     "passthru": true,
     "decouple": "false",
-    "topic": "topic",
+    "topic": "balkondeur",
     "topicType": "msg",
     "style": "",
     "onvalue": "true",
@@ -1708,7 +1708,7 @@
     "y": 720,
     "wires": [
       [
-        "f598774a90835f0e"
+        "84a7abdf50f0331c"
       ]
     ]
   },
@@ -1717,9 +1717,9 @@
     "type": "function",
     "z": "743a62898f598be4",
     "g": "b9165108149b5efc",
-    "name": "Function up/down",
-    "func": "if (msg._uiSync === true)\n    return null;\n\nif (msg.payload === true)\n    msg.service = \"close_cover\";\n\nif (msg.payload === false)\n    msg.service = \"open_cover\";\n\nreturn msg;",
-    "outputs": 1,
+    "name": "Function up/down (all rooms)",
+    "func": "// Consolidated up/down router for all sunscreens (replaces 6 identical copies).\n// ROOMS maps the sender's msg.topic to the output wired to that room's Sunscreen node.\nconst ROOMS = {\"woonkamer\":0,\"kitchen\":1,\"balkondeur\":2,\"balkonraam\":3,\"gym\":4,\"slaapkamer\":5};\n\nif (msg._uiSync === true)\n    return null;\n\nif (msg.payload === true)\n    msg.service = \"close_cover\";\n\nif (msg.payload === false)\n    msg.service = \"open_cover\";\n\nconst out = [null, null, null, null, null, null];\nconst i = ROOMS[msg.topic];\nif (i === undefined)\n    return null; // unknown sender: do not drive any cover\nout[i] = msg;\nreturn out;\n",
+    "outputs": 6,
     "timeout": "",
     "noerr": 0,
     "initialize": "",
@@ -1730,6 +1730,21 @@
     "wires": [
       [
         "91ec5918551f2b5d"
+      ],
+      [
+        "ce89e665584694dd"
+      ],
+      [
+        "ae7c0ab73747ec81"
+      ],
+      [
+        "8582d0291f0dd351"
+      ],
+      [
+        "d0a34ba0b9fb4d71"
+      ],
+      [
+        "9fed284e18ba3733"
       ]
     ]
   },
@@ -1747,7 +1762,7 @@
     "height": 0,
     "passthru": true,
     "decouple": "false",
-    "topic": "topic",
+    "topic": "kitchen",
     "topicType": "msg",
     "style": "",
     "onvalue": "false",
@@ -1764,112 +1779,7 @@
     "y": 560,
     "wires": [
       [
-        "f3b1a9e2c6d74b58"
-      ]
-    ]
-  },
-  {
-    "id": "f3b1a9e2c6d74b58",
-    "type": "function",
-    "z": "743a62898f598be4",
-    "g": "b9165108149b5efc",
-    "name": "Function up/down",
-    "func": "if (msg._uiSync === true)\n    return null;\n\nif (msg.payload === true)\n    msg.service = \"close_cover\";\n\nif (msg.payload === false)\n    msg.service = \"open_cover\";\n\nreturn msg;",
-    "outputs": 1,
-    "timeout": "",
-    "noerr": 0,
-    "initialize": "",
-    "finalize": "",
-    "libs": [],
-    "x": 3370,
-    "y": 560,
-    "wires": [
-      [
-        "ce89e665584694dd"
-      ]
-    ]
-  },
-  {
-    "id": "f598774a90835f0e",
-    "type": "function",
-    "z": "743a62898f598be4",
-    "g": "b9165108149b5efc",
-    "name": "Function up/down",
-    "func": "if (msg._uiSync === true)\n    return null;\n\nif (msg.payload === true)\n    msg.service = \"close_cover\";\n\nif (msg.payload === false)\n    msg.service = \"open_cover\";\n\nreturn msg;",
-    "outputs": 1,
-    "timeout": "",
-    "noerr": 0,
-    "initialize": "",
-    "finalize": "",
-    "libs": [],
-    "x": 3370,
-    "y": 720,
-    "wires": [
-      [
-        "ae7c0ab73747ec81"
-      ]
-    ]
-  },
-  {
-    "id": "d2d6f0940241b9ae",
-    "type": "function",
-    "z": "743a62898f598be4",
-    "g": "b9165108149b5efc",
-    "name": "Function up/down",
-    "func": "if (msg._uiSync === true)\n    return null;\n\nif (msg.payload === true)\n    msg.service = \"close_cover\";\n\nif (msg.payload === false)\n    msg.service = \"open_cover\";\n\nreturn msg;",
-    "outputs": 1,
-    "timeout": "",
-    "noerr": 0,
-    "initialize": "",
-    "finalize": "",
-    "libs": [],
-    "x": 3370,
-    "y": 680,
-    "wires": [
-      [
-        "8582d0291f0dd351"
-      ]
-    ]
-  },
-  {
-    "id": "a146402c0d678e74",
-    "type": "function",
-    "z": "743a62898f598be4",
-    "g": "b9165108149b5efc",
-    "name": "Function up/down",
-    "func": "if (msg._uiSync === true)\n    return null;\n\nif (msg.payload === true)\n    msg.service = \"close_cover\";\n\nif (msg.payload === false)\n    msg.service = \"open_cover\";\n\nreturn msg;",
-    "outputs": 1,
-    "timeout": "",
-    "noerr": 0,
-    "initialize": "",
-    "finalize": "",
-    "libs": [],
-    "x": 3370,
-    "y": 640,
-    "wires": [
-      [
-        "d0a34ba0b9fb4d71"
-      ]
-    ]
-  },
-  {
-    "id": "097084ecc724f3dc",
-    "type": "function",
-    "z": "743a62898f598be4",
-    "g": "b9165108149b5efc",
-    "name": "Function up/down",
-    "func": "if (msg._uiSync === true)\n    return null;\n\nif (msg.payload === true)\n    msg.service = \"close_cover\";\n\nif (msg.payload === false)\n    msg.service = \"open_cover\";\n\nreturn msg;",
-    "outputs": 1,
-    "timeout": "",
-    "noerr": 0,
-    "initialize": "",
-    "finalize": "",
-    "libs": [],
-    "x": 3370,
-    "y": 600,
-    "wires": [
-      [
-        "9fed284e18ba3733"
+        "84a7abdf50f0331c"
       ]
     ]
   },
