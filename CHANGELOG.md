@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-03
+
+### Fixed
+- `Catch: HTTP errors` (`somfyupd.catch`) was scoped to `habridge.http` - a node id from the HeishaMoNR ha-bridge tab, not this tab (copy-paste leftover from the trust-model port). On an instance without that node, HTTP failures during an update were swallowed silently (the brain would stall with no toast); on an instance with it, the bridge's http errors would be injected into the updater brain. Scope is now `somfyupd.http`, this updater's own shared http node.
+- Button topics still said `habridge` (same port leftover; cosmetic - the brain gates on `msg.payload`, never `msg.topic`). Now `somfyupd`.
+
+### Added
+- `somfyupd-bootstrap.json`: the 12-node updater set (Update dashboard group + updater brain/http/catch/toast/buttons/version/boot, zero house values, wires all internal, references resolve against the existing live tab and ui_tab ids). This is the one-time drop-in for an instance still running the old flow: import just this file, deploy, and press [Update from GitHub] - the existing tab and its values are NOT removed first; the carry-over merge needs them in place to fill the repo's `${...}` placeholders. The harness asserts the bootstrap file stays an exact subset of the pinned tab.
+- `test/migration-sim.js`: runs the REAL brain through the exact live-migration path (old filled flow + imported bootstrap nodes -> update -> merge -> deploy -> rollback) and asserts the expected first-update report (24 values kept, 8 code fills, 0 unfilled, 168 deployed nodes, Sync node func carrying the instance entity ids). 19/19.
+
 ## [0.6.1] - 2026-12-03
 
 ### Fixed

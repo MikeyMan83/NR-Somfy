@@ -10,6 +10,10 @@
  * values are substituted into repo func code, conflicts are refused, orphans are
  * reported, and the E2E deploy carries the Sync node's entity ids while the
  * updater's own code stays untouched.
+ * v0.6.2: also asserts the catch node is scoped to this updater's own http node
+ * (was habridge.http, a bridge leftover), button topics say somfyupd, and the
+ * somfyupd-bootstrap.json one-time migration file stays an exact, placeholder-
+ * free, internally-wired subset of the pinned tab.
  */
 const fs = require('fs');
 const path = require('path');
@@ -136,6 +140,54 @@ if (rb) {
   check(rb.group === 'somfyupd.grp.update', 'rollback button not in the Update group');
   check(rb.payload === 'rollback', `rollback button payload "${rb.payload}" != "rollback"`);
   check(JSON.stringify(rb.wires || []) === JSON.stringify([['somfyupd.brain']]), 'rollback button not wired to somfyupd.brain');
+}
+
+// --- updater: catch node (v0.6.2: must catch THIS updater's http node) ---
+const cn = byId.get('somfyupd.catch');
+check(!!cn && cn.type === 'catch', 'somfyupd.catch missing or wrong type');
+if (cn) {
+  check(JSON.stringify(cn.scope) === JSON.stringify(['somfyupd.http']),
+    `catch scope ${JSON.stringify(cn.scope)} != ["somfyupd.http"]`);
+  check(JSON.stringify(cn.wires || []) === JSON.stringify([['somfyupd.brain']]), 'catch node not wired to somfyupd.brain');
+}
+for (const bid of ['somfyupd.btn.check', 'somfyupd.btn.update', 'somfyupd.btn.rollback']) {
+  const bn2 = byId.get(bid);
+  check(bn2 && bn2.topic === 'somfyupd', `button ${bid} topic "${bn2 && bn2.topic}" != "somfyupd"`);
+}
+
+// --- bootstrap file (v0.6.2): one-time drop-in for an old-flow instance ---
+const bootPath = path.join(root, 'somfyupd-bootstrap.json');
+check(fs.existsSync(bootPath), 'somfyupd-bootstrap.json missing');
+if (fs.existsSync(bootPath)) {
+  const bootNodes = JSON.parse(fs.readFileSync(bootPath, 'utf8'));
+  check(Array.isArray(bootNodes), 'bootstrap file is not a JSON array');
+  const tabUpd = nodes.filter(n => (n.id || '').startsWith('somfyupd.'));
+  check(bootNodes.length === tabUpd.length,
+    `bootstrap node count ${bootNodes.length} != updater set ${tabUpd.length}`);
+  check(bootNodes.every(n => (n.id || '').startsWith('somfyupd.')), 'bootstrap file contains non-somfyupd nodes');
+  for (const bnode of bootNodes) {
+    const tnode = byId.get(bnode.id);
+    check(!!tnode, `bootstrap node ${bnode.id} not in the pinned tab`);
+    if (tnode) check(JSON.stringify(tnode) === JSON.stringify(bnode), `bootstrap node ${bnode.id} differs from the tab node`);
+  }
+  const bIds = new Set(bootNodes.map(n => n.id));
+  const bootPhRe = /\$\{[^}]*\}/;
+  const bootSkip = { func: 1, info: 1, template: 1, wires: 1 };
+  const bootPhCount = (o) => Object.keys(o).reduce((a, k) => {
+    if (bootSkip[k]) return a;
+    const v = o[k];
+    if (typeof v === 'string' && bootPhRe.test(v)) return a + 1;
+    if (v && typeof v === 'object') return a + bootPhCount(v);
+    return a;
+  }, 0);
+  for (const bnode of bootNodes) {
+    for (const w of (bnode.wires || [])) for (const tgt of w) {
+      check(bIds.has(tgt), `bootstrap wire ${bnode.id} -> ${tgt} leaves the updater set`);
+    }
+    if (bnode.z) check(bnode.z === CFG.tabId, `bootstrap node ${bnode.id} z != live tab id`);
+    if (bnode.type === 'ui_group') check(bnode.tab === CFG.ownedUiTab, `bootstrap ui_group ${bnode.id} tab != live ui_tab`);
+    check(bootPhCount(bnode) === 0, `bootstrap node ${bnode.id} ships a field placeholder`);
+  }
 }
 
 // --- repo hygiene ---

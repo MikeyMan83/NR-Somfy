@@ -49,6 +49,19 @@ Never commit real values back into this repo; keep them in the instance (environ
 4. Deploy. The tab now shows the `Update` group — from here on, [Check for updates] / [Update from GitHub] keep the tab current from this repo.
 5. Verify structure any time with `node test/harness.js` from this repo.
 
+## Bootstrap the self-updater on a live old-flow instance (one-time migration)
+
+For an instance still running the old (pre-repo) flow, the migration is **additive — do NOT delete the old tab first**. The repo tab ships `${...}` placeholders, not values; the values that fill them live in the old tab's nodes, and the updater's carry-over merge reads them from there. Removing the old tab before updating would destroy exactly the values the merge needs and leave 24 field values + 8 code values to refill by hand.
+
+1. Download `somfyupd-bootstrap.json` (12 nodes: the Update dashboard group, updater brain, http/catch/toast, three buttons, version/boot). It contains zero house values; its wires are all internal; its `z`/group/tab references point at the ids the old flow already has.
+2. Node-RED menu → Import → select the file → Import. The nodes land on the existing `Somfy Tahoma APIs` tab and the `Update` group appears on the existing `Zonneschermen` dashboard page. Nothing existing is modified or removed.
+3. Deploy. You now have the [Check for updates] / [Update from GitHub] / [Rollback last update] buttons.
+4. Press [Update from GitHub]. The brain downloads the pinned tab, validates the version marker, carries your 24 local field values over, fills the 8 code placeholders in the Sync node from those same values, checks the palette, and deploys the merged flow atomically. Expected toast: "24 local value(s) kept. 8 value(s) filled into code."
+5. Verify: Tahoma polling (Current State widgets update), a screen command, the dashboard toggles following HA state. Anything off → [Rollback last update] re-deploys the pre-update snapshot.
+6. The merge replaces the whole tab's nodes, so nodes deleted from the repo (the five old duplicate `Function up/down` ids) disappear from the flow and are listed in the dropped report. The dangling `Zonnescherm service` subflow (if present on the instance) is outside the tab's scope — delete it by hand if it still exists.
+
+`node test/migration-sim.js` from this repo simulates this exact path (old filled flow + imported bootstrap → update → rollback) against the real brain code.
+
 ## Self-update from GitHub (since v0.3.0)
 
 The tab can update itself from this repo, HeishamonNR-ha-bridge pattern: the `Update` dashboard group has [Check for updates] (fetches the pinned `version.json`, no changes), [Update from GitHub] (downloads the pinned `zonneschermen-tab.json` and deploys it through the local Node-RED Admin API) and, since v0.6.0, [Rollback last update]. The deploy merges by node id and replaces only this tab's nodes — link and config contracts with NR-Climate / HeishaMoNR stay intact. The downloaded file must carry the tab version in the tab node `info` and match `version.json`; a dashboard-framework switch is refused.
@@ -90,10 +103,13 @@ Optional Admin API settings (env vars, never committed): `SOMFY_ADMIN_BASE` (def
 - v0.5.0: Tahoma device OIDs → placeholders (P1); see CHANGELOG.
 - v0.6.0: drop-in carry-over + palette pre-flight + snapshot/rollback + version-sync fix (P0); see CHANGELOG.
 - v0.6.1: carry-over fills `${...}` placeholders inside repo `func` code (P0 gap found in the settings audit — without it the first update would have broken the dashboard toggle sync silently); see CHANGELOG.
+- v0.6.2: catch node re-scoped to this updater's own http node (was `habridge.http`, a bridge leftover), button topics fixed, `somfyupd-bootstrap.json` one-time migration file added; see CHANGELOG.
 - Docs: install-on-a-new-instance guide (P2).
 
 ## Import / merge model
 This repo is the versioned source of the tab; merge into the running flow by node id. Node ids are unchanged from the source instance, so shared config nodes (MQTT broker, HA server) and link in/out contracts keep working. Since v0.2.0 house-specific values (Tahoma host, HA entity names, Z-Wave/MQTT topics) are `${PLACEHOLDER}`s — fill them in at deploy time, see "Deploy-time configuration".
 
 ## Test
-`node test/harness.js` - structural assertions: tab node id/label, unique ids, wires stay in-tab, link contracts, config-id allowlists, owned ui_groups, no subflow instances, version.json semver. Plus updater fixtures since v0.6.0: version sync (version.json == tab info marker == brain VERSION == verfn VERSION), rollback wiring, the REAL carry-over and palette code executed against a filled-instance bootstrap fixture, and a full phase-by-phase brain simulation (update -> download -> merge -> palette -> deploy -> rollback). Since v0.6.1: func-placeholder fixtures (substitution, conflict refusal, orphan reporting) and E2E assertions that the deployed Sync node carries the instance entity ids while updater code deploys untouched, 105/105.
+`node test/harness.js` - structural assertions: tab node id/label, unique ids, wires stay in-tab, link contracts, config-id allowlists, owned ui_groups, no subflow instances, version.json semver. Plus updater fixtures since v0.6.0: version sync (version.json == tab info marker == brain VERSION == verfn VERSION), rollback wiring, the REAL carry-over and palette code executed against a filled-instance bootstrap fixture, and a full phase-by-phase brain simulation (update -> download -> merge -> palette -> deploy -> rollback). Since v0.6.1: func-placeholder fixtures (substitution, conflict refusal, orphan reporting) and E2E assertions that the deployed Sync node carries the instance entity ids while updater code deploys untouched. Since v0.6.2: catch-scope + button-topic assertions and `somfyupd-bootstrap.json` subset checks (exact copy of the tab's updater nodes, internally wired, placeholder-free), 173/173.
+
+`node test/migration-sim.js` - simulates the one-time live migration path (old filled flow + imported `somfyupd-bootstrap.json` → [Update from GitHub] → deploy → rollback) with the REAL brain code and asserts the first-update report (24 values kept, 8 code fills, 0 unfilled), 19/19.

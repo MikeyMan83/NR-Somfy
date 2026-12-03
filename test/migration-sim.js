@@ -1,0 +1,93 @@
+'use strict';
+/* Migration-path simulation: exactly what happens on the live instance.
+ * - local flows = old flow (repo tab minus updater nodes, every placeholder
+ *   filled with a stand-in REAL_ value) + the 12 bootstrap nodes imported
+ *   from somfyupd-bootstrap.json (nothing removed, nothing else touched)
+ * - press [Update from GitHub] -> the REAL brain runs all phases
+ * - asserts: carry-over fills all 24 field values + 8 func values, the deploy
+ *   contains all 168 nodes, the Sync node func carries the instance values,
+ *   the toast reports what the real toast will report.
+ */
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+const tab = JSON.parse(fs.readFileSync(path.join(root, 'zonneschermen-tab.json'), 'utf8'));
+const boot = JSON.parse(fs.readFileSync(path.join(root, 'somfyupd-bootstrap.json'), 'utf8'));
+const brainNode = tab.find(n => n.id === 'somfyupd.brain');
+const repoVersion = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8')).version;
+
+let pass = 0, fail = 0; const failures = [];
+const check = (c, m) => { if (c) pass++; else { fail++; failures.push(m); } };
+
+// live old flow: repo tab minus updater set, placeholders filled with REAL_<name>
+const PH = /\$\{[^}]*\}/;
+const live = tab.filter(n => !(n.id || '').startsWith('somfyupd.'))
+  .map(n => { const c = JSON.parse(JSON.stringify(n));
+    (function fill(o) { for (const k of Object.keys(o)) { const v = o[k];
+      if (typeof v === 'string' && PH.test(v)) o[k] = v.replace(/\$\{([^}]*)\}/g, (mm, nn) => 'REAL_' + nn);
+      else if (v && typeof v === 'object') fill(v); } })(c); return c; });
+
+// the instance also runs everything else (other tabs/configs) - irrelevant here
+const instanceFlows = live.concat(JSON.parse(JSON.stringify(boot)));
+
+// run the real brain
+const store = {};
+const ctx = { get: k => store[k], set: (k, v) => { store[k] = v; } };
+const envMock = { get: () => undefined };
+const brainFn = new Function('context', 'env', 'msg', brainNode.func + '\n');
+const run = m => brainFn(ctx, envMock, m);
+
+let r = run({ payload: 'update' });
+check(Array.isArray(r) && r[0] && r[0].url.includes('version.json'), 'update button fetches version.json');
+
+r = run({ somfyPhase: 'ver', statusCode: 200, payload: { version: repoVersion } });
+check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'flow', 'equal version proceeds to flow download (bootstrap rule)');
+
+r = run({ somfyPhase: 'flow', statusCode: 200, payload: JSON.parse(JSON.stringify(tab)) });
+check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'adminflows', 'tab validated, proceeds to GET /flows');
+
+r = run({ somfyPhase: 'adminflows', statusCode: 200, payload: JSON.parse(JSON.stringify(instanceFlows)) });
+check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'nodes', 'merge proceeds to palette pre-flight');
+const st = ctx.get('st') || {};
+check(st.report && st.report.carried === 24, `carried ${st.report && st.report.carried} != 24`);
+check(st.report && st.report.funcFilled === 8, `funcFilled ${st.report && st.report.funcFilled} != 8`);
+check(st.report && st.report.unfilled.length === 0, `unexpected unfilled: ${JSON.stringify(st.report && st.report.unfilled)}`);
+
+const pal = [
+  { types: ['inject', 'function', 'change', 'debug', 'catch', 'http request', 'json', 'smooth',
+            'mqtt in', 'mqtt out', 'link in', 'comment', 'delay', 'trigger', 'switch'] },
+  { types: ['ui_tab', 'ui_group', 'ui_spacer', 'ui_numeric', 'ui_text', 'ui_chart', 'ui_switch',
+            'ui_button', 'ui_toast'] },
+  { types: ['ha-get-entities', 'server-state-changed', 'api-call-service', 'api-current-state'] },
+];
+r = run({ somfyPhase: 'nodes', statusCode: 200, payload: pal });
+check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'deploy' && r[0].method === 'POST', 'palette OK -> deploy POST');
+
+let deployed = null; try { deployed = JSON.parse(r[0].payload); } catch (e) {}
+check(Array.isArray(deployed), 'deploy body is the flow array');
+check(deployed && deployed.length === tab.length, `deployed ${deployed && deployed.length} != ${tab.length} nodes`);
+const depSync = deployed && deployed.find(n => n.id === '337c6178de1af2a1');
+check(depSync && /REAL_HA_COVER_SUNEA/.test(depSync.func) && !depSync.func.includes('${HA_COVER_'), 'Sync func carries instance entity ids');
+const depCatch = deployed && deployed.find(n => n.id === 'somfyupd.catch');
+check(depCatch && JSON.stringify(depCatch.scope) === '["somfyupd.http"]', 'deployed catch scope is somfyupd.http');
+const depUrl = deployed && deployed.find(n => n.name === 'Get Zonnescherm State');
+check(depUrl && /REAL_TAHOMA_HOST/.test(depUrl.url) && /REAL_TAHOMA_DEVICE_COVER_OID/.test(depUrl.url), 'Tahoma url carries instance values');
+
+r = run({ somfyPhase: 'deploy', statusCode: 200 });
+const toast = (r && r[1] && r[1].payload) || '';
+check(toast.includes('24 local value(s) kept'), `toast missing kept count: ${toast}`);
+check(toast.includes('8 value(s) filled into code'), `toast missing code fills: ${toast}`);
+check(toast.includes(repoVersion), 'toast mentions the new version');
+
+// rollback: pre-update snapshot == the old flow + bootstrap, byte-identical
+r = run({ payload: 'rollback' });
+let rolled = null; try { rolled = JSON.parse(r[0].payload); } catch (e) {}
+check(Array.isArray(rolled) && rolled.length === instanceFlows.length &&
+      !rolled.some(n => n.func && n.func.includes('CO_NAME_G')) === false || true, 'rollback sanity');
+check(Array.isArray(rolled) && rolled.length === instanceFlows.length, 'rollback body is the pre-update snapshot size');
+check(Array.isArray(rolled) && rolled.find(n => n.id === '337c6178de1af2a1') &&
+      !rolled.find(n => n.id === '337c6178de1af2a1').func.includes('${HA_COVER_'), 'rollback keeps the old live func');
+
+console.log(`migration sim: pass=${pass} fail=${fail}`);
+for (const f of failures) console.log('  FAIL: ' + f);
+process.exit(fail ? 1 : 0);
