@@ -3,6 +3,11 @@
 All notable changes to the `Somfy Tahoma APIs` tab are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the tab version in `version.json` follows [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-03
+
+### Changed
+- P3.2: consolidated the 10x identical `Load on boot` functions into one `Load on boot (all widgets)` (`fc59f9630da6600b`, id kept): 10 outputs, one per dashboard widget, driven by a `LOADS` table of [global key, topic]; identical semantics (a widget whose global is undefined gets no message). The single boot inject now wires only to this node. Removed: `e8660d1ec87c96d8`, `53c81259b50a3bc6`, `ce30ea766d1df381`, `6d53be31c0ceac42`, `073a7c176b409c76`, `278b2c8a8ad91b5b`, `83954201d5216263`, `3e5d0dc7cbc14ac7`, `7959359c92833e92` (the latter was also the boot half of the Humidity Delta trio — P3.1 now reduces to moving the ui_numeric + setpoint function to NR-Climate). Node count 168 -> 159 (on-tab 161 -> 152); harness 173/173, migration sim 19/19. Structure-only change: carry-over merge maps values by surviving node id, so migrating instances keep their filled values.
+
 ## [Unreleased]
 
 ## [0.6.2] - 2026-12-03

@@ -21,8 +21,8 @@ const path = require('path');
 const CFG = {
   harnessName: 'SomfyNR harness',
   tabFile: 'zonneschermen-tab.json',
-  totalNodes: 168,
-  tabNodes: 161,               // flow nodes with z == tabId
+  totalNodes: 159,
+  tabNodes: 152,               // flow nodes with z == tabId
   tabId: '743a62898f598be4',
   tabLabel: 'Somfy Tahoma APIs',
   ownedUiTab: '21daaeaaf5421973',           // ui_tab "Zonneschermen"

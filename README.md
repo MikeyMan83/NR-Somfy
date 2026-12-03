@@ -91,7 +91,7 @@ Optional Admin API settings (env vars, never committed): `SOMFY_ADMIN_BASE` (def
 
 ### P3 — Flow refactors (from the 2026-12-02 cross-tab audit)
 1. Move the Humidity Delta trio (ui_numeric `Humidity Delta` `49c3b978953fb95a`, function `Humidity delta setpoint` `8449feef0457e754`, `Load on boot` `7959359c92833e92`) to NR-Climate: it stores `Climate.Humidity.Delta`, consumed by the Climate tab's WTW ventilation control (coordinate with the NR-Climate chat; NR-Climate lists this as its backlog item 4).
-2. Consolidate 10x `Load on boot` into a single boot inject loop.
+2. Done in v0.7.0: 10x `Load on boot` consolidated into one `Load on boot (all widgets)` with a per-output `LOADS` table (id `fc59f9630da6600b` kept).
 3. Template-ize the 4x `Switchtemp <room>` numerics + per-room `Functie <room>` nodes (also shrinks the hardcoded `ROOMS` map in the up/down router).
 4. Split the shared `Zonneschermen` dashboard page (owned here) once NR-Climate gets its own page.
 5. Subflow `Zonnescherm service` (`090dd6fdbc576709`) is dangling on the source instance (zero instances since the SubFlow Tahoma tab was removed); keep it excluded here. Delete or restore it on the instance.
@@ -105,6 +105,7 @@ Optional Admin API settings (env vars, never committed): `SOMFY_ADMIN_BASE` (def
 - v0.6.1: carry-over fills `${...}` placeholders inside repo `func` code (P0 gap found in the settings audit — without it the first update would have broken the dashboard toggle sync silently); see CHANGELOG.
 - v0.6.2: catch node re-scoped to this updater's own http node (was `habridge.http`, a bridge leftover), button topics fixed, `somfyupd-bootstrap.json` one-time migration file added; see CHANGELOG.
 - Docs: install-on-a-new-instance guide (P2).
+- v0.7.0: 10x `Load on boot` consolidated into one boot loader (P3.2); see CHANGELOG.
 
 ## Import / merge model
 This repo is the versioned source of the tab; merge into the running flow by node id. Node ids are unchanged from the source instance, so shared config nodes (MQTT broker, HA server) and link in/out contracts keep working. Since v0.2.0 house-specific values (Tahoma host, HA entity names, Z-Wave/MQTT topics) are `${PLACEHOLDER}`s — fill them in at deploy time, see "Deploy-time configuration".
