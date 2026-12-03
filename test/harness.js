@@ -3,6 +3,9 @@
 /* SomfyNR structural harness.
  * Asserts the invariants of the zonneschermen-tab.json flow export before release.
  * Run from the repo root: node test/harness.js
+ * v0.6.0: also asserts the updater's version sync (version.json == tab info marker
+ * == brain VERSION == verfn VERSION) and exercises the REAL carry-over and
+ * palette-pre-flight code from somfyupd.brain against fixtures.
  */
 const fs = require('fs');
 const path = require('path');
@@ -10,8 +13,8 @@ const path = require('path');
 const CFG = {
   harnessName: 'SomfyNR harness',
   tabFile: 'zonneschermen-tab.json',
-  totalNodes: 167,
-  tabNodes: 160,               // flow nodes with z == tabId
+  totalNodes: 168,
+  tabNodes: 161,               // flow nodes with z == tabId
   tabId: '743a62898f598be4',
   tabLabel: 'Somfy Tahoma APIs',
   ownedUiTab: '21daaeaaf5421973',           // ui_tab "Zonneschermen"
@@ -107,15 +110,283 @@ for (const ln of [...linkIns, ...linkOuts]) {
   }
 }
 
+// --- updater: version sync (all four markers must agree per release) ---
+const versionFile = path.join(root, 'version.json');
+const repoVersion = fs.existsSync(versionFile)
+  ? JSON.parse(fs.readFileSync(versionFile, 'utf8')).version : null;
+check(!!repoVersion, 'version.json unreadable');
+const infoMarker = ((tabNode && tabNode.info || '').match(/v(\d+\.\d+\.\d+)/) || [])[1];
+check(infoMarker === repoVersion, `tab info marker "${infoMarker}" != version.json "${repoVersion}"`);
+const brainNode = byId.get('somfyupd.brain');
+check(!!brainNode && brainNode.type === 'function', 'somfyupd.brain missing');
+const brainVersion = brainNode ? ((brainNode.func || '').match(/const VERSION = '([^']+)'/) || [])[1] : null;
+check(brainVersion === repoVersion, `brain VERSION "${brainVersion}" != version.json "${repoVersion}"`);
+const verfnNode = byId.get('somfyupd.verfn');
+const verfnVersion = verfnNode ? ((verfnNode.func || '').match(/const VERSION = '([^']+)'/) || [])[1] : null;
+check(verfnVersion === repoVersion, `verfn VERSION "${verfnVersion}" != version.json "${repoVersion}"`);
+
+// --- updater: rollback button ---
+const rb = byId.get('somfyupd.btn.rollback');
+check(!!rb && rb.type === 'ui_button', 'somfyupd.btn.rollback missing or wrong type');
+if (rb) {
+  check(rb.group === 'somfyupd.grp.update', 'rollback button not in the Update group');
+  check(rb.payload === 'rollback', `rollback button payload "${rb.payload}" != "rollback"`);
+  check(JSON.stringify(rb.wires || []) === JSON.stringify([['somfyupd.brain']]), 'rollback button not wired to somfyupd.brain');
+}
+
 // --- repo hygiene ---
 check(fs.existsSync(path.join(root, 'README.md')), 'README.md missing');
 check(fs.existsSync(path.join(root, 'CHANGELOG.md')), 'CHANGELOG.md missing');
-const versionFile = path.join(root, 'version.json');
 check(fs.existsSync(versionFile), 'version.json missing');
-if (fs.existsSync(versionFile)) {
-  const v = JSON.parse(fs.readFileSync(versionFile, 'utf8')).version;
-  check(/^\d+\.\d+\.\d+(-[A-Za-z0-9.]+)?$/.test(v || ''), `version "${v}" is not semver`);
+if (repoVersion) {
+  check(/^\d+\.\d+\.\d+(-[A-Za-z0-9.]+)?$/.test(repoVersion), `version "${repoVersion}" is not semver`);
 }
+
+// --- updater fixtures: exercise the REAL carry-over code from the brain ---
+function extractBlock(func, tag) {
+  const re = new RegExp('// \\[' + tag + ':begin\\]([\\s\\S]*?)// \\[' + tag + ':end\\]');
+  const m = (func || '').match(re);
+  check(!!m, `missing [${tag}] block in somfyupd.brain`);
+  return m ? m[1] : '';
+}
+const coApi = (() => {
+  try {
+    const code = extractBlock(brainNode && brainNode.func, 'carryOver');
+    return new Function(code + '\nreturn { carryOverNode: carryOverNode, carryOverTab: carryOverTab };')();
+  } catch (e) { failures.push('carryOver block does not eval: ' + e.message); fail++; return null; }
+})();
+const palApi = (() => {
+  try {
+    const code = extractBlock(brainNode && brainNode.func, 'paletteCheck');
+    return new Function(code + '\nreturn { paletteCheck: paletteCheck };')();
+  } catch (e) { failures.push('paletteCheck block does not eval: ' + e.message); fail++; return null; }
+})();
+
+const own = (n) => n.id === CFG.tabId || n.id === CFG.ownedUiTab ||
+  n.z === CFG.tabId || (n.type === 'ui_group' && n.tab === CFG.ownedUiTab);
+const PH = /\$\{[^}]*\}/;
+const SKIP = { func: 1, info: 1, template: 1 };
+function countPlaceholders(o) {
+  let c = 0;
+  for (const k of Object.keys(o)) {
+    if (SKIP[k]) continue;
+    const v = o[k];
+    if (typeof v === 'string' && PH.test(v)) c++;
+    else if (v && typeof v === 'object') c += countPlaceholders(v);
+  }
+  return c;
+}
+function anyPlaceholder(o) {
+  for (const k of Object.keys(o)) {
+    if (SKIP[k]) continue;
+    const v = o[k];
+    if (typeof v === 'string' && PH.test(v)) return k;
+    if (v && typeof v === 'object') { const r = anyPlaceholder(v); if (r) return k + '.' + r; }
+  }
+  return null;
+}
+
+if (coApi) {
+  const repoPhCount = nodes.reduce((a, n) => a + countPlaceholders(n), 0);
+  check(repoPhCount > 0, 'fixture expects the repo tab to ship placeholders');
+
+  // Fixture 1 - THE BOOTSTRAP: live instance = real values, no updater nodes yet.
+  const live = JSON.parse(JSON.stringify(nodes))
+    .filter(n => !(n.id || '').startsWith('somfyupd.'))     // live baseline has no updater
+    .map(n => { const c = JSON.parse(JSON.stringify(n));
+      (function fill(o) { for (const k of Object.keys(o)) { const v = o[k];
+        if (typeof v === 'string' && PH.test(v)) o[k] = v.replace(/\$\{([^}]*)\}/g, function (mm, nn) { return 'REAL_' + nn; });
+        else if (v && typeof v === 'object') fill(v); } })(c); return c; });
+  const livePh = live.reduce((a, n) => a + countPlaceholders(n), 0);
+  check(livePh === 0, 'fixture: live tab still contains placeholders after fill');
+
+  const downloaded = JSON.parse(JSON.stringify(nodes));
+  const report = coApi.carryOverTab(downloaded, live, own);
+  check(report.carried === repoPhCount,
+    `bootstrap carry-over: carried ${report.carried} != ${repoPhCount} placeholders in the repo tab`);
+  check(report.unfilled.length === 0,
+    `bootstrap carry-over: unexpected unfilled: ${report.unfilled.map(u => u.id + ':' + u.fields.join(',')).join('; ')}`);
+  check(report.dropped.length === 0,
+    `bootstrap carry-over: unexpected dropped: ${report.dropped.join(', ')}`);
+  const leftover = [];
+  for (const n of downloaded) { const r = anyPlaceholder(n); if (r) leftover.push(n.id + '.' + r); }
+  check(leftover.length === 0, `bootstrap carry-over: placeholders survived: ${leftover.join(', ')}`);
+  const urlNode = downloaded.find(n => n.name === 'Get Zonnescherm State');
+  check(!!urlNode, 'fixture: Get Zonnescherm State node not found');
+  check(urlNode && /REAL_TAHOMA_HOST/.test(urlNode.url || ''), 'carry-over did not restore the Tahoma host url');
+  check(urlNode && /REAL_TAHOMA_DEVICE_COVER_OID/.test(urlNode.url || ''), 'carry-over did not restore the Tahoma cover OID');
+
+  // Fixture 2 - a NEW node shipping a placeholder with no local counterpart:
+  // stays a placeholder and is reported unfilled (never silently empty).
+  const live2 = JSON.parse(JSON.stringify(live));
+  const down2 = JSON.parse(JSON.stringify(nodes));
+  const extra = { id: 'fixture.new.node', type: 'http request', z: CFG.tabId, name: 'Fixture new',
+                  url: 'https://${TAHOMA_HOST}:8443/new', wires: [] };
+  down2.push(extra);
+  const r2 = coApi.carryOverTab(down2, live2, own);
+  check(r2.unfilled.length === 1 && r2.unfilled[0].id === 'fixture.new.node',
+    `new-node fixture: expected exactly fixture.new.node unfilled, got ${JSON.stringify(r2.unfilled)}`);
+  check(PH.test(extra.url), 'new-node fixture: placeholder must survive untouched');
+
+  // Fixture 3 - local value is itself a placeholder: reported, not carried.
+  const live3 = [{ id: 'fixture.ph.node', type: 'http request', z: CFG.tabId, name: 'Fixture ph',
+                   url: 'https://${STILL_A_PLACEHOLDER}:8443/', wires: [] }];
+  const down3 = [{ id: 'fixture.ph.node', type: 'http request', z: CFG.tabId, name: 'Fixture ph',
+                   url: 'https://${TAHOMA_HOST}:8443/', wires: [] }];
+  const r3 = coApi.carryOverTab(down3, live3, own);
+  check(r3.carried === 0, 'placeholder-local fixture: nothing should be carried');
+  check(r3.unfilled.length === 1 && r3.unfilled[0].id === 'fixture.ph.node',
+    `placeholder-local fixture: expected unfilled report, got ${JSON.stringify(r3.unfilled)}`);
+
+  // Fixture 4 - local-only owned node is dropped by the replace-all merge: reported.
+  const live4 = JSON.parse(JSON.stringify(live));
+  live4.push({ id: 'fixture.local.only', type: 'debug', z: CFG.tabId, name: 'Local drift', wires: [] });
+  const r4 = coApi.carryOverTab(JSON.parse(JSON.stringify(nodes)), live4, own);
+  check(r4.dropped.includes('Local drift'),
+    `dropped-node fixture: expected "Local drift" in dropped, got ${JSON.stringify(r4.dropped)}`);
+
+  // Fixture 5 - nested values (inject props[].v) are carried too.
+  const live5 = [{ id: 'fixture.nested', type: 'inject', z: CFG.tabId, name: 'Nested',
+                   props: [{ p: 'payload', v: 'cover.real_entity', vt: 'str' }], wires: [] }];
+  const down5 = [{ id: 'fixture.nested', type: 'inject', z: CFG.tabId, name: 'Nested',
+                   props: [{ p: 'payload', v: '${HA_COVER_SUNEA}', vt: 'str' }], wires: [] }];
+  const r5 = coApi.carryOverTab(down5, live5, own);
+  check(r5.carried === 1 && down5[0].props[0].v === 'cover.real_entity',
+    `nested fixture: props[].v not carried (carried=${r5.carried})`);
+
+  // Fixture 6 - code fields are never carried: the repo func always wins
+  // (the brain's own ${} regex must not trigger carry-over or unfilled reports).
+  const live6 = [{ id: 'fixture.code', type: 'function', z: CFG.tabId, name: 'Code',
+                   func: "const local = 'still ${SOME_PATTERN} here';", wires: [] }];
+  const down6 = [{ id: 'fixture.code', type: 'function', z: CFG.tabId, name: 'Code',
+                   func: "const repo = /\\$\\{[^}]*\\}/;", wires: [] }];
+  const r6 = coApi.carryOverTab(down6, live6, own);
+  check(r6.carried === 0, 'code fixture: func fields must never be carried');
+  check(down6[0].func.indexOf('repo') !== -1, 'code fixture: repo func must win over local func');
+}
+
+if (palApi) {
+  // Realistic GET /nodes fixture for the live Synology palette (core + DB1
+  // dashboard + HA websocket). 'tab' and 'group' are editor constructs and are
+  // never in the palette - paletteCheck must exempt them.
+  const pal = [
+    { types: ['inject', 'function', 'change', 'debug', 'catch', 'http request', 'json', 'smooth',
+              'mqtt in', 'mqtt out', 'link in', 'comment', 'delay', 'trigger', 'switch'] },
+    { types: ['ui_tab', 'ui_group', 'ui_spacer', 'ui_numeric', 'ui_text', 'ui_chart', 'ui_switch',
+              'ui_button', 'ui_toast'] },
+    { types: ['ha-get-entities', 'server-state-changed', 'api-call-service', 'api-current-state'] },
+  ];
+  const missing = palApi.paletteCheck(nodes, pal);
+  check(missing.length === 0, `palette fixture: unexpected missing types: ${missing.join(', ')}`);
+  const missingNoHa = palApi.paletteCheck(nodes, pal.slice(0, 2));
+  check(missingNoHa.length === 10,
+    `palette fixture: expected 10 missing HA node instances, got ${missingNoHa.length}`);
+  check(missingNoHa.every(m => /^(ha-get-entities|server-state-changed|api-call-service|api-current-state) /.test(m)),
+    'palette fixture: missing list should only contain the 4 HA types (per node instance)');
+  // module-with-nodes shape (defensive alternative GET /nodes response)
+  const palModules = [{ nodes: [{ types: ['inject'] }, { types: ['function'] }] }];
+  const mm = palApi.paletteCheck([{ id: 'x', type: 'inject', wires: [] }, { id: 'y', type: 'function', wires: [] },
+                                  { id: 't', type: 'tab' }, { id: 'g', type: 'group' }], palModules);
+  check(mm.length === 0, `palette fixture (module shape): unexpected missing: ${mm.join(', ')}`);
+}
+
+// --- updater E2E simulation: run the REAL brain through all phases ---
+// Simulates the bootstrap scenario against fixtures: live instance = the repo
+// tab with real values filled in (no updater nodes), repo = this file.
+// Exercises phase wiring, state, headers, request bodies and messages - the
+// same code path [Update from GitHub] takes on a real instance.
+(function brainSimulation() {
+  const store = {};
+  const ctx = { get: (k) => store[k], set: (k, v) => { store[k] = v; } };
+  const envMock = { get: () => undefined };
+  let brainFn;
+  try {
+    brainFn = new Function('context', 'env', 'msg', brainNode.func + '\n');
+  } catch (e) {
+    check(false, 'brain does not parse as a function body: ' + e.message);
+    return;
+  }
+  const run = (m) => brainFn(ctx, envMock, m);
+
+  const live = JSON.parse(JSON.stringify(nodes))
+    .filter(n => !(n.id || '').startsWith('somfyupd.'))
+    .map(n => { const c = JSON.parse(JSON.stringify(n));
+      (function fill(o) { for (const k of Object.keys(o)) { const v = o[k];
+        if (typeof v === 'string' && PH.test(v)) o[k] = v.replace(/\$\{([^}]*)\}/g, function (mm, nn) { return 'REAL_' + nn; });
+        else if (v && typeof v === 'object') fill(v); } })(c); return c; });
+
+  // press [Update from GitHub] while already on the repo version (bootstrap):
+  // must NOT be gated on "newer available"
+  let r = run({ payload: 'update' });
+  check(Array.isArray(r) && r[0] && r[0].url.indexOf('version.json') !== -1,
+    'sim: update button should fetch version.json');
+
+  r = run({ somfyPhase: 'ver', statusCode: 200, payload: { version: repoVersion } });
+  check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'flow',
+    'sim: equal version must still proceed to download (bootstrap rule)');
+
+  r = run({ somfyPhase: 'flow', statusCode: 200, payload: JSON.parse(JSON.stringify(nodes)) });
+  check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'adminflows',
+    'sim: tab download + validation should proceed to GET /flows');
+
+  r = run({ somfyPhase: 'adminflows', statusCode: 200, payload: live });
+  check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'nodes',
+    'sim: merge should proceed to palette pre-flight');
+  const stNow = ctx.get('st') || {};
+  check(stNow.report && stNow.report.carried === repoPhCountSim(),
+    'sim: brain state should carry all placeholders');
+  check(stNow.snapshot && Array.isArray(stNow.snapshot.flows) && stNow.snapshot.flows === live,
+    'sim: pre-update snapshot not kept');
+  check(stNow.merged && stNow.merged.length === live.length - live.filter(own).length + nodes.length,
+    'sim: merged flow size wrong');
+
+  const pal = [
+    { types: ['inject', 'function', 'change', 'debug', 'catch', 'http request', 'json', 'smooth',
+              'mqtt in', 'mqtt out', 'link in', 'comment', 'delay', 'trigger', 'switch'] },
+    { types: ['ui_tab', 'ui_group', 'ui_spacer', 'ui_numeric', 'ui_text', 'ui_chart', 'ui_switch',
+              'ui_button', 'ui_toast'] },
+    { types: ['ha-get-entities', 'server-state-changed', 'api-call-service', 'api-current-state'] },
+  ];
+  r = run({ somfyPhase: 'nodes', statusCode: 200, payload: pal });
+  check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'deploy' && r[0].method === 'POST',
+    'sim: palette OK should produce the deploy POST');
+  let deployed = null;
+  try { deployed = JSON.parse(r[0].payload); } catch (e) {}
+  check(Array.isArray(deployed), 'sim: deploy body should be the flow array (v1 API)');
+  const depTah = deployed.find(n => n.name === 'Get Zonnescherm State');
+  check(depTah && /REAL_TAHOMA_HOST/.test(depTah.url || '') && /REAL_TAHOMA_DEVICE_COVER_OID/.test(depTah.url || ''),
+    'sim: deployed Tahoma url must carry the instance value, not the placeholder');
+  const depPh = deployed.filter(own).reduce((a, n) => a + countPlaceholders(n), 0);
+  check(depPh === 0, `sim: deployed tab still contains ${depPh} placeholder(s)`);
+  check(deployed.some(n => n.id === 'somfyupd.brain') && deployed.some(n => n.id === 'somfyupd.btn.rollback'),
+    'sim: deployed tab must include the updater + rollback button');
+
+  r = run({ somfyPhase: 'deploy', statusCode: 200 });
+  check(Array.isArray(r) && r[1] && r[1].payload.indexOf('kept') !== -1,
+    'sim: success toast should report carried values');
+  check(String((r[2] || {}).payload).indexOf(String(stNow.report.carried)) !== -1,
+    'sim: status field should mention the carried count');
+
+  // rollback re-deploys the snapshot byte-identically
+  r = run({ payload: 'rollback' });
+  check(Array.isArray(r) && r[0] && r[0].method === 'POST', 'sim: rollback should POST the snapshot');
+  let rolled = null;
+  try { rolled = JSON.parse(r[0].payload); } catch (e) {}
+  check(Array.isArray(rolled) && rolled.length === live.length &&
+        !rolled.some(n => (n.id || '').startsWith('somfyupd.')),
+    'sim: rollback body should be the pre-update snapshot');
+  r = run({ somfyPhase: 'deploy', statusCode: 200 });
+  check(String((r[1] || {}).payload).indexOf('Rollback') !== -1, 'sim: rollback deploy toast wrong');
+
+  // refusal path: unknown palette type blocks the deploy, nothing changes
+  store.st = { pending: 'update', latest: { version: repoVersion, url: 'x' }, newFlow: JSON.parse(JSON.stringify(nodes)), merged: JSON.parse(JSON.stringify(nodes)) };
+  store.st.newFlow = JSON.parse(JSON.stringify(nodes));
+  r = run({ somfyPhase: 'nodes', statusCode: 200, payload: [{ types: ['inject'] }] });
+  check(Array.isArray(r) && r[1] && String(r[1].payload).indexOf('refused') !== -1,
+    'sim: missing palette types must refuse');
+})();
+
+function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(n), 0); }
 
 console.log(`${CFG.harnessName}: pass=${pass} fail=${fail}`);
 for (const f of failures) console.log(`  FAIL: ${f}`);

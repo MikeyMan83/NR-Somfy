@@ -2,7 +2,7 @@
 
 Zonneschermen (Somfy Tahoma) Node-RED flow tab, extracted from a HeishaMoNR-based Node-RED instance (NR 5.0.1, dashboard DB1).
 
-- `zonneschermen-tab.json` - complete flow tab `Somfy Tahoma APIs`: 161 nodes = 155 flow nodes + tab node + dashboard ui_tab `Zonneschermen` + 4 ui_groups (Input, Current State, Chart, Control). Baseline v0.1.0, extracted from the flows export of 2026-12-02 and byte-verified against the source instance.
+- `zonneschermen-tab.json` - complete flow tab `Somfy Tahoma APIs`: 168 nodes = 161 flow nodes + tab node + dashboard ui_tab `Zonneschermen` + 5 ui_groups (Input, Current State, Chart, Control, Update). Baseline v0.1.0, extracted from the flows export of 2026-12-02 and byte-verified against the source instance.
 - `version.json` - tab version; bump on every change (same protocol as HeishamonNR-update-tab).
 
 ## Contents (what the tab does)
@@ -50,17 +50,24 @@ Never commit real values back into this repo; keep them in the instance (environ
 
 ## Self-update from GitHub (since v0.3.0)
 
-The tab can update itself from this repo, HeishamonNR-ha-bridge pattern: the `Update` dashboard group has [Check for updates] (fetches the pinned `version.json`, no changes) and [Update from GitHub] (downloads the pinned `zonneschermen-tab.json` and deploys it through the local Node-RED Admin API). The deploy merges by node id and replaces only this tab's nodes — link and config contracts with NR-Climate / HeishaMoNR stay intact. The downloaded file must carry the tab version in the tab node `info` and match `version.json`; a dashboard-framework switch is refused.
+The tab can update itself from this repo, HeishamonNR-ha-bridge pattern: the `Update` dashboard group has [Check for updates] (fetches the pinned `version.json`, no changes), [Update from GitHub] (downloads the pinned `zonneschermen-tab.json` and deploys it through the local Node-RED Admin API) and, since v0.6.0, [Rollback last update]. The deploy merges by node id and replaces only this tab's nodes — link and config contracts with NR-Climate / HeishaMoNR stay intact. The downloaded file must carry the tab version in the tab node `info` and match `version.json`; a dashboard-framework switch is refused.
+
+### Drop-in model (since v0.6.0): the instance owns the values, the repo owns the structure
+
+- **Carry-over:** when a downloaded node's id exists locally, every field the repo ships as a `${...}` placeholder keeps the locally-filled value. Code fields (`func`, `info`, `template`) are never carried — they always come from the repo. A GitHub update therefore never resets filled placeholders (the v0.4.0-woe, P0 in the old backlog).
+- **Unfilled report:** nodes that ship placeholders with no local counterpart (new nodes) are listed in the post-update toast and status field, so nothing fails silently.
+- **Dropped report:** local-only nodes on this tab that the replace-all merge removes are listed too (drift visibility).
+- **Explicit command:** [Update from GitHub] always applies the pinned version, even when the local version already matches — that is what makes the bootstrap (import updater nodes only, then press update) converge a filled instance onto the repo structure. Safety comes from validation, carry-over and rollback, not from version gating.
+- **Palette pre-flight:** every deploy is preceded by `GET /nodes`; the update is refused if the new tab uses node types not installed on the instance (`tab`/`group` are editor constructs and exempt).
+- **Snapshot + [Rollback last update]:** the pre-update flows are kept in the updater's memory context (survives deploys, gone after a Node-RED restart) and the rollback button re-deploys them through the same atomic `POST /flows` path.
+- **Version sync rule (harness-enforced):** `version.json` == tab node `info` marker == brain `VERSION` == Version-field `VERSION`. All four must be bumped together per release — v0.4.0/v0.5.0 shipped with the marker stuck at v0.3.0, which made the updater's integrity check refuse every self-update (fixed in v0.6.0, see CHANGELOG).
 
 Optional Admin API settings (env vars, never committed): `SOMFY_ADMIN_BASE` (default `http://127.0.0.1:1880`), `SOMFY_ADMIN_USER` / `SOMFY_ADMIN_PASS` (only if the Admin API requires login). `WPU_ADMIN_*` are honored as fallback.
 
 ## Backlog (prioritized; one id-stable release per item)
 
-### P0 — Drop-in replacement that preserves instance values (generalize the self-update)
-Today a GitHub self-update replaces the tab wholesale, so `${PLACEHOLDER}` fields reset on every update. Make updates true drop-in replacements for any installer:
-- preferred: resolve placeholders at runtime from env (e.g. a tiny helper before the Tahoma http nodes doing `env.get('TAHOMA_HOST')`), so the repo file always ships placeholders and updates never clobber live values;
-- alternative: in `somfyupd.brain`'s merge, for each downloaded node whose id exists locally, carry over locally-filled values for placeholder fields.
-- Verify: update from v0.4.0 keeps filled values; harness green.
+### P0 — Drop-in replacement that preserves instance values
+- Done in v0.6.0: merge carry-over in `somfyupd.brain` (see "Drop-in model"); future option remains runtime env resolution (`env.get('TAHOMA_HOST')` helper nodes) if the instance should carry no values at all.
 
 ### P1 — Generalize remaining house-specific values
 - Done in v0.5.0: Tahoma device OIDs → `${TAHOMA_DEVICE_LUX_OID}` / `${TAHOMA_DEVICE_COVER_OID}` (see CHANGELOG).
@@ -80,10 +87,11 @@ Today a GitHub self-update replaces the tab wholesale, so `${PLACEHOLDER}` field
 - v0.3.0: bridge-style self-update section ([Check for updates] / [Update from GitHub]); see CHANGELOG.
 - v0.4.0: 6x identical `Function up/down` consolidated into one topic-routed `Function up/down (all rooms)` (id `84a7abdf50f0331c` kept); see CHANGELOG.
 - v0.5.0: Tahoma device OIDs → placeholders (P1); see CHANGELOG.
+- v0.6.0: drop-in carry-over + palette pre-flight + snapshot/rollback + version-sync fix (P0); see CHANGELOG.
 - Docs: install-on-a-new-instance guide (P2).
 
 ## Import / merge model
 This repo is the versioned source of the tab; merge into the running flow by node id. Node ids are unchanged from the source instance, so shared config nodes (MQTT broker, HA server) and link in/out contracts keep working. Since v0.2.0 house-specific values (Tahoma host, HA entity names, Z-Wave/MQTT topics) are `${PLACEHOLDER}`s — fill them in at deploy time, see "Deploy-time configuration".
 
 ## Test
-`node test/harness.js` - structural assertions: tab node id/label, unique ids, wires stay in-tab, link contracts, config-id allowlists, owned ui_groups, no subflow instances, version.json semver.
+`node test/harness.js` - structural assertions: tab node id/label, unique ids, wires stay in-tab, link contracts, config-id allowlists, owned ui_groups, no subflow instances, version.json semver. Plus updater fixtures since v0.6.0: version sync (version.json == tab info marker == brain VERSION == verfn VERSION), rollback wiring, the REAL carry-over and palette code executed against a filled-instance bootstrap fixture, and a full phase-by-phase brain simulation (update -> download -> merge -> palette -> deploy -> rollback), 87/87.

@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-03
+
+### Added
+- Drop-in self-update (P0): merge carry-over in `NR-Somfy updater` (`somfyupd.brain`). When a downloaded node's id exists locally, every field the repo ships as a `${...}` placeholder keeps the locally-filled value; code fields (`func`, `info`, `template`) always come from the repo. A GitHub update no longer resets filled placeholders. The post-update toast/status reports the number of values kept, the nodes that still have unfilled placeholders (new nodes without a local counterpart) and the local-only nodes removed by the replace-all merge (drift visibility).
+- [Update from GitHub] is now an explicit command that always applies the pinned version, even when the local version already matches. This is what makes the bootstrap converge (import the updater nodes onto a filled instance, press update); safety comes from validation, carry-over and rollback, not from version gating. [Check for updates] remains informational.
+- Updater safety kit backported from ClimateNR v0.4.0: palette pre-flight (`GET /nodes`) before every deploy, refusing the update if the new tab uses node types not installed (`tab`/`group` are editor constructs and exempt, see Fixed); pre-update snapshot in the updater's memory context; new [Rollback last update] button (`somfyupd.btn.rollback`, new Update-group member) re-deploying the snapshot through the same atomic `POST /flows` path. Node count 167 -> 168 (on-tab 160 -> 161); all other node ids, wires and link contracts unchanged.
+- Harness: version-sync assertions (version.json == tab node info marker == brain `VERSION` == Version-field `VERSION`), rollback wiring, and updater fixtures that execute the REAL carry-over/palette code from the brain against a filled-instance bootstrap fixture, plus a phase-by-phase brain simulation (update -> download -> merge -> palette -> deploy -> rollback). 37 -> 87 checks.
+
+### Fixed
+- Version markers were stale since v0.3.0: the tab node `info` marker and both hardcoded `VERSION` constants (brain, Version field) still said v0.3.0 while `version.json` said 0.5.0, so the updater's integrity check ("file version does not match version.json") would have refused every self-update. All four markers now move together per release, enforced by the harness.
+
 ### Changed
 - README backlog reprioritized: P0 drop-in self-update that preserves instance values (placeholder resolution via env or merge carry-over), P1 generalize Tahoma device OIDs, P2 install-on-a-new-instance guide, P3 remaining flow refactors. Docs only; no flow change.
 - README gained an "Install on a new instance" guide (P2): prerequisites, config-id repointing, placeholder checklist, bootstrap import, self-update.
