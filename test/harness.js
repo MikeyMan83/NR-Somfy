@@ -6,6 +6,10 @@
  * v0.6.0: also asserts the updater's version sync (version.json == tab info marker
  * == brain VERSION == verfn VERSION) and exercises the REAL carry-over and
  * palette-pre-flight code from somfyupd.brain against fixtures.
+ * v0.6.1: also asserts func-placeholder handling in the carry-over: field-derived
+ * values are substituted into repo func code, conflicts are refused, orphans are
+ * reported, and the E2E deploy carries the Sync node's entity ids while the
+ * updater's own code stays untouched.
  */
 const fs = require('fs');
 const path = require('path');
@@ -216,6 +220,18 @@ if (coApi) {
   check(urlNode && /REAL_TAHOMA_HOST/.test(urlNode.url || ''), 'carry-over did not restore the Tahoma host url');
   check(urlNode && /REAL_TAHOMA_DEVICE_COVER_OID/.test(urlNode.url || ''), 'carry-over did not restore the Tahoma cover OID');
 
+  // v0.6.1: field-derived values must also fill placeholders inside repo func code
+  const funcLeft = [];
+  for (const n of downloaded) {
+    if (typeof n.func === 'string' && !(n.id || '').startsWith('somfyupd.') && PH.test(n.func)) funcLeft.push(n.id);
+  }
+  check(funcLeft.length === 0, `bootstrap carry-over: func placeholders survived: ${funcLeft.join(', ')}`);
+  const syncNode = downloaded.find(n => n.id === '337c6178de1af2a1');
+  check(!!syncNode, 'fixture: Sync cover state node not found');
+  check(syncNode && /REAL_HA_COVER_SUNEA/.test(syncNode.func), 'carry-over did not fill HA_COVER_SUNEA into the Sync node func');
+  check(syncNode && syncNode.func.indexOf('${HA_COVER_') === -1, 'Sync node func still contains HA_COVER placeholders');
+  check(report.funcFilled === 8, `bootstrap carry-over: expected 8 func placeholder fills, got ${report.funcFilled}`);
+
   // Fixture 2 - a NEW node shipping a placeholder with no local counterpart:
   // stays a placeholder and is reported unfilled (never silently empty).
   const live2 = JSON.parse(JSON.stringify(live));
@@ -263,6 +279,44 @@ if (coApi) {
   const r6 = coApi.carryOverTab(down6, live6, own);
   check(r6.carried === 0, 'code fixture: func fields must never be carried');
   check(down6[0].func.indexOf('repo') !== -1, 'code fixture: repo func must win over local func');
+
+  // Fixture 7 (v0.6.1) - values carried from fields are substituted into repo func code.
+  const live7 = [{ id: 'fx7.svc', type: 'api-call-service', z: CFG.tabId, name: 'Svc',
+                   entityId: ['cover.real_sunea'], wires: [] },
+                 { id: 'fx7.fn', type: 'function', z: CFG.tabId, name: 'Fn',
+                   func: 'return msg.entity_id === "cover.real_sunea" ? 1 : 0;', wires: [] }];
+  const down7 = [{ id: 'fx7.svc', type: 'api-call-service', z: CFG.tabId, name: 'Svc',
+                   entityId: ['${HA_COVER_SUNEA}'], wires: [] },
+                 { id: 'fx7.fn', type: 'function', z: CFG.tabId, name: 'Fn',
+                   func: 'return msg.entity_id === "${HA_COVER_SUNEA}" ? 1 : 0;', wires: [] }];
+  const r7 = coApi.carryOverTab(down7, live7, own);
+  check(r7.carried === 1, `func fixture: expected 1 field carry, got ${r7.carried}`);
+  check(r7.funcFilled === 1, `func fixture: expected 1 func fill, got ${r7.funcFilled}`);
+  check(down7[1].func.indexOf('cover.real_sunea') !== -1 && down7[1].func.indexOf('${HA_COVER_SUNEA}') === -1,
+    'func fixture: func not substituted from the carried field value');
+  check(r7.unfilled.length === 0, `func fixture: no unfilled expected, got ${JSON.stringify(r7.unfilled)}`);
+
+  // Fixture 8 (v0.6.1) - one placeholder name filled with two DIFFERENT local
+  // values: each field keeps its own value, but the func is never guessed and
+  // the surviving placeholder is reported unfilled.
+  const live8 = [{ id: 'fx8.a', type: 'http request', z: CFG.tabId, name: 'A', url: 'https://one.local/', wires: [] },
+                 { id: 'fx8.b', type: 'http request', z: CFG.tabId, name: 'B', url: 'https://two.local/', wires: [] }];
+  const down8 = [{ id: 'fx8.a', type: 'http request', z: CFG.tabId, name: 'A', url: '${PH_CONFLICT}', wires: [] },
+                 { id: 'fx8.b', type: 'http request', z: CFG.tabId, name: 'B', url: '${PH_CONFLICT}', wires: [] },
+                 { id: 'fx8.fn', type: 'function', z: CFG.tabId, name: 'C', func: 'return "${PH_CONFLICT}";', wires: [] }];
+  const r8 = coApi.carryOverTab(down8, live8, own);
+  check(r8.carried === 2, 'conflict fixture: both fields must still carry their own values');
+  check(r8.funcFilled === 0, 'conflict fixture: conflicted name must not be substituted into func');
+  check(down8[2].func.indexOf('${PH_CONFLICT}') !== -1, 'conflict fixture: func placeholder must survive');
+  check(r8.unfilled.some(u => u.id === 'fx8.fn'), 'conflict fixture: func placeholder must be reported unfilled');
+
+  // Fixture 9 (v0.6.1) - func placeholder with no field counterpart: reported unfilled.
+  const live9 = [{ id: 'fx9.fn', type: 'function', z: CFG.tabId, name: 'Orphan local', func: 'return 1;', wires: [] }];
+  const down9 = [{ id: 'fx9.fn', type: 'function', z: CFG.tabId, name: 'Orphan', func: 'return "${ORPHAN_PH}";', wires: [] }];
+  const r9 = coApi.carryOverTab(down9, live9, own);
+  check(r9.carried === 0 && r9.funcFilled === 0, 'orphan fixture: nothing should be carried or filled');
+  check(r9.unfilled.length === 1 && r9.unfilled[0].id === 'fx9.fn',
+    `orphan fixture: expected fx9.fn reported unfilled, got ${JSON.stringify(r9.unfilled)}`);
 }
 
 if (palApi) {
@@ -358,6 +412,15 @@ if (palApi) {
     'sim: deployed Tahoma url must carry the instance value, not the placeholder');
   const depPh = deployed.filter(own).reduce((a, n) => a + countPlaceholders(n), 0);
   check(depPh === 0, `sim: deployed tab still contains ${depPh} placeholder(s)`);
+  // v0.6.1: func placeholders must be filled with the instance values in the
+  // deploy, while the updater's own code deploys untouched.
+  const depSync = deployed.find(n => n.id === '337c6178de1af2a1');
+  check(depSync && /REAL_HA_COVER_SUNEA/.test(depSync.func) && depSync.func.indexOf('${HA_COVER_') === -1,
+    'sim: deployed Sync node func must carry the instance entity ids, not placeholders');
+  const depBrain = deployed.find(n => n.id === 'somfyupd.brain');
+  check(depBrain && depBrain.func.indexOf('CO_RE') !== -1 && depBrain.func.indexOf('REAL_HA_COVER') === -1,
+    'sim: updater brain must deploy its own code untouched (no substitution on updater nodes)');
+  check(stNow.report.funcFilled === 8, `sim: expected 8 func fills in the report, got ${stNow.report.funcFilled}`);
   check(deployed.some(n => n.id === 'somfyupd.brain') && deployed.some(n => n.id === 'somfyupd.btn.rollback'),
     'sim: deployed tab must include the updater + rollback button');
 

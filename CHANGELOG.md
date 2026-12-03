@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-03
+
+### Fixed
+- Carry-over blind spot for house values inside repo code (P0, found in the pre-migration settings audit): the entity-id comparisons in `Sync cover state to dashboard toggles` (`337c6178de1af2a1`) ship as `${HA_COVER_*}` placeholders, but code fields never take the local node's value - the first self-update would have deployed literal `${HA_COVER_*}` strings that match no entity, silently breaking the HA-to-dashboard toggle sync for all six screens (commands kept working; nothing was reported). While filling fields the updater now records every placeholder name -> local value, then substitutes those values into downloaded `func` code (updater nodes excluded) and reports the fill count in the toast/status. A name carried with two different local values is never guessed: the placeholder survives and is reported UNFILLED; the unfilled report now also scans `func` code of non-updater nodes.
+- Harness: the bootstrap fixture asserts no placeholder survives in any non-updater `func` after merge; the E2E simulation asserts the deployed Sync node carries the instance entity ids while the updater's own code deploys untouched; new fixtures cover func substitution, conflict refusal and orphan func placeholders.
+
 ## [0.6.0] - 2026-12-03
 
 ### Added
