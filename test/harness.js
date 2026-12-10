@@ -139,6 +139,8 @@ check(verfnNode && JSON.stringify(verfnNode.wires) === JSON.stringify([['somfyup
 check(verfnNode && verfnNode.func.includes("context.get('lastUpdate', 'file')"), 'verfn must restore lastUpdate from file context');
 check((brainNode && brainNode.func || '').includes("context.set('lastUpdate'"), 'brain must persist lastUpdate to file context on success/failure');
 check((brainNode && brainNode.func || '').includes('flowRetries'), 'brain must retry the tab download once on version skew (v0.7.4, CDN cache race)');
+check((brainNode && brainNode.func || '').includes("api.github.com/repos/"), 'brain must fall back to the GitHub API on skew retry (v0.7.8: raw edge ignores no-cache)');
+check((brainNode && brainNode.func || '').includes("base64"), 'brain must decode the GitHub API base64 content envelope (v0.7.8)');
 check(((brainNode && brainNode.func || '').match(/Cache-Control': 'no-cache/g) || []).length >= 3,
   'brain must send Cache-Control: no-cache on the GitHub raw fetches (v0.7.5: raw ignores ?t= busters, edge caches are per-PoP)');
 
