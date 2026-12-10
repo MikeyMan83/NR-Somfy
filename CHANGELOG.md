@@ -1,0 +1,194 @@
+# Changelog
+
+All notable changes to the `Somfy Tahoma APIs` tab are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the tab version in `version.json` follows [Semantic Versioning](https://semver.org/).
+
+
+## [Unreleased]
+
+
+## [0.7.13] - 2026-12-10
+
+### Fixed
+- Foreign-kit ownership exemption (with NR-Climate v0.6.4): the merge's `owned()` claimed every `ui_group` on the Zonneschermen dashboard page. The Climate updater now ships its own labeled "Climate update" group (`clu0066`) on that same page, so the next Somfy update would have deleted it from the live flows. `owned()` now never claims `clu`-prefixed nodes (extractable `[owned:begin]/[owned:end]` block); the carry-over report's dropped list would have named it. Rollout order matters: update Somfy (this release) before updating Climate, so the merge that installs the exemption is executed by a brain that already has it; the wrong order self-heals with a Climate [Update from GitHub] re-run.
+- Markers at 0.7.13. Harness 222/222 (+ the dropped-fixture now proves the exemption: without it the report names "Climate update"), migration sim 31/31.
+
+
+## [0.7.12] - 2026-12-10
+
+### Fixed
+- Four-repo consistency round (with HeishamonNR-ha-bridge, NR-Climate and HeishamonNR-update-tab): [Rollback last update] re-deployed the pre-update snapshot with the rev captured at update time. If anything else deployed in between (an editor change, another tab's update), that rev was stale and the rollback POST would 409 forever. The rollback now re-reads `GET /flows` first (new `rbflows` phase) and POSTs the snapshot with a fresh rev — the pattern already proven live in HeishamonNR-ha-bridge v1.4.0. The token phase resumes `rbflows` when the rollback hit a 401 re-auth.
+- A rollback 409 (near-impossible now) gets its own actionable sentence on toast + status field instead of the generic "Update failed" wrapper; a failed rollback no longer leaves the rollback flag set (previously a later update deploy could be misreported as a rollback result).
+- Markers at 0.7.12. Harness 217/217, migration sim 31/31. Deploy via [Check for updates] / [Update from GitHub].
+
+
+## [0.7.11] - 2026-12-10
+
+### Fixed
+- v0.7.9's grid re-sort destroyed the original logical adjacency (wires criss-crossing). Layout now restores the **original 2026-12-02 baseline coordinates** for every surviving node (140 nodes, matched by id); only the nodes added since (the 13-node `somfyupd.*` updater set + `2fba24c380b607bd`) are placed in their own column at the right edge. Config nodes (tab/ui_tab/ui_group/group) carry no coordinates. Zero overlaps; ids/wires untouched. Harness 214/214, sim 30/30.
+- Markers at 0.7.11. Deploy via [Check for updates] / [Update from GitHub].
+
+
+## [0.7.10] - 2026-12-10
+
+### Fixed
+- [Check for updates] could still report a stale version ("up to date (0.7.7)") because version.json was fetched from raw.githubusercontent, whose per-PoP edge caches ignore the request-side no-cache header. Both `version.json` and the tab file are now fetched from the **GitHub API contents endpoint** (`api.github.com/repos/MikeyMan83/NR-Somfy/contents/…`, ~60 s cache, base64 envelope decoded in the brain), so version and tab always come from the same fresh source and can never skew across edges. The `flowUrl` pin check accepts both the raw and API prefixes pinned to this repo.
+- Harness 214/214, migration sim 30/30. All four version markers at 0.7.10; bootstrap re-mirrored.
+
+
+## [0.7.9] - 2026-12-10
+
+### Changed
+- Editor layout tidied (cosmetic only, ids/wires untouched): all 153 on-tab nodes re-gridded in rough reading order (8 columns, 240x90 pitch, from 120,120) — was scattered over x 0-4040 / y 0-1820 with 2 overlapping nodes, now 0 overlaps.
+- Markers at 0.7.9. Harness 213/213, migration sim 30/30. Deploy via [Check for updates] / [Update from GitHub].
+
+
+## [0.7.8] - 2026-12-10
+
+### Fixed
+- Version-skew retry still hit the stale raw edge (Fastly ignores request-side no-cache for raw objects): on skew the brain now retries the tab download **once via the GitHub API contents endpoint** (`api.github.com/repos/…/contents/zonneschermen-tab.json`, ~60 s cache, base64 envelope which the brain decodes) instead of the same raw URL; only a second mismatch fails, naming both versions.
+- Harness 213/213 (API-fallback + base64-decode static checks), migration sim 30/30 (skew → API retry → base64 envelope proceeds; second skew → clear failure). All four version markers at 0.7.8; bootstrap re-mirrored.
+
+
+## [0.7.7] - 2026-12-10
+
+### Fixed
+- "No reaction to control buttons" after the v0.7.6 deploy: the six room ui_switches had `topicType: "msg"` (inherited from the original `topic: "topic"` passthrough config), so DB1's `beforeSend` evaluated `msg.<roomkey>` → undefined and emitted **no topic** — the v0.4.0 router's `ROOMS[msg.topic]` lookup then dropped every manual toggle. All six room switches now have `topicType: "str"`, emitting the literal room key (`woonkamer`, `kitchen`, …). Verified against node-red-dashboard DB1 `ui_switch.js` (`evaluateNodeProperty(config.topic, config.topicType || "str", …) || node.topi`).
+- Harness 210/210 (asserts all 6 router switches have topicType str + topic in ROOMS). All four version markers at 0.7.7. Deploy via [Check for updates] / [Update from GitHub] — no bootstrap import needed this time.
+
+
+## [0.7.6] - 2026-12-10
+
+### Added
+- Observability for the self-updater (the deploy kept not applying with no visible error): new debug node `somfyupd.debug` ("updater HTTP traffic") fanned out from `somfyupd.http`, so every Admin API/GitHub response (with statusCode) shows in the debug sidebar; the brain now also `node.log`s each phase and every response status (`[NR-Somfy] button/ver/flow/GET /flows/GET /nodes/deploy POST … HTTP <code>`) plus `FAIL:` lines, visible in the Node-RED runtime log.
+- Updater set is now 13 nodes (bootstrap file re-mirrored). Harness 204/204 (debug wiring + log markers), migration sim 28/28 (node mock injected). All four version markers at 0.7.6.
+
+
+## [0.7.5] - 2026-12-10
+
+### Fixed
+- [Check for updates] kept reporting a stale version after a push: raw.githubusercontent.com ignores `?t=` cache-busters (objects are cached per path, max-age=300, and per edge PoP), so the NAS could be served an old version.json from its edge while other PoPs serve the new one. All GitHub raw fetches (version.json, tab download, skew retry) now send `Cache-Control: no-cache` + `Pragma: no-cache`, forcing revalidation against the origin.
+- Harness 195/195 (no-cache header checks, sim-level on the version.json fetch), migration sim 28/28. All four version markers at 0.7.5; somfyupd-bootstrap.json re-mirrored.
+
+
+## [0.7.4] - 2026-12-10
+
+### Fixed
+- "Update failed: file version does not match version.json" right after a push: raw.githubusercontent can serve `version.json` and `zonneschermen-tab.json` from different cache states during the ~4 min CDN lag, so the integrity check saw a skewed pair. The brain now retries the tab download once with a fresh cache-buster and a legible status line ("Version skew ... retrying download once..."); only a second mismatch fails, with a message that names both versions and points at the stale CDN mix.
+- Harness 194/194 (static flowRetries check), migration sim 28/28 (skew -> exactly one re-download -> clear failure; clean retry proceeds). All four version markers at 0.7.4; somfyupd-bootstrap.json re-mirrored.
+
+
+## [0.7.3] - 2026-12-10
+
+### Changed
+- Strengthened the update checkup (toasts disappear, dashboard widgets reset on restart):
+  - every updater phase now also writes the persistent **Update status** ui_text (`somfyupd.ui.github`), including button press ("Checking GitHub for updates...") and Admin-API auth;
+  - success, failure and rollback outcomes are persisted to file context as `lastUpdate`;
+  - the boot path (`somfyupd.boot` -> `somfyupd.verfn`, now 2 outputs) restores both the Version field and the last update outcome into the Update status field after every restart, so the result of [Update from GitHub] is always visible, not just a transient toast.
+- Harness 193/193 (verfn 2-output wiring, lastUpdate persistence, sim-level check), migration sim 24/24. All four version markers at 0.7.3; somfyupd-bootstrap.json re-mirrored.
+
+
+## [0.7.2] - 2026-12-10
+
+### Fixed
+- Deploy POST still not applied on NR 5.0.1 after the v0.7.1 v2 fix (live export byte-stable, status stuck at "Deploy sent..."): diffed against the working HeishamonNR-update-tab reference (wpu0030/wpu0096), which always sends `Node-RED-Deployment-Type: full` on the POST /flows headers. The brain now sends that header on both the deploy POST and the rollback POST, alongside `Node-RED-API-Version: v2` and `{flows, rev}`.
+- Raw URL verified correct (`https://raw.githubusercontent.com/MikeyMan83/NR-Somfy/main/`; version.json, zonneschermen-tab.json, somfyupd-bootstrap.json all present on main) — no change needed there.
+- Harness 187/187 (asserts Deployment-Type full on deploy + rollback, sim-level header checks), migration sim 23/23. All four version markers at 0.7.2; somfyupd-bootstrap.json re-mirrored.
+
+
+## [0.7.1] - 2026-12-10
+
+### Fixed
+- Self-updater deploy step silently did nothing on NR 5.0.1 (status stuck at "Deploying...", no toast, flows byte-identical after 3 attempts): the brain talked to the Admin API in legacy mode — GET /flows without `Node-RED-API-Version: v2`, so `rev` stayed undefined and the deploy POST fell back to a plain full-flows array without the v2 header/rev. The brain now requests v2 on both GET /flows calls, hard-refuses a legacy plain-array response, and always deploys as `{flows, rev}` with the v2 header (same trust model as the working HeishamonNR-update-tab wpu0010 path). 409 rev-conflict handling unchanged.
+- The shared http node (`somfyupd.http`) now has an explicit 60 s timeout; the catch node scoped to it surfaces a lost/timed-out deploy as an "Update failed: ..." toast + status line, so a dead request can never look like a silent hang again.
+- Before the deploy POST the status line now reads "Deploy sent. Flows are restarting - the version widget refreshes after the restart." so a success whose response dies in the flow restart stays legible.
+- Layout: ui_group `Update` (`somfyupd.grp.update`) order 2 -> 3 (was colliding with `Control`, order 2, on page `21daaeaaf5421973`); applied in both `zonneschermen-tab.json` and `somfyupd-bootstrap.json`.
+- Carry-over model, owned()/tab filtering, snapshot/rollback, and the 12-node updater set unchanged. Harness extended (v2 header + rev on GET/POST, timeout, ui_group order uniqueness, legacy-refusal sim): 185/185; migration sim expects the v2 deploy request: 22/22.
+
+
+## [0.7.0] - 2026-12-03
+
+### Changed
+- P3.2: consolidated the 10x identical `Load on boot` functions into one `Load on boot (all widgets)` (`fc59f9630da6600b`, id kept): 10 outputs, one per dashboard widget, driven by a `LOADS` table of [global key, topic]; identical semantics (a widget whose global is undefined gets no message). The single boot inject now wires only to this node. Removed: `e8660d1ec87c96d8`, `53c81259b50a3bc6`, `ce30ea766d1df381`, `6d53be31c0ceac42`, `073a7c176b409c76`, `278b2c8a8ad91b5b`, `83954201d5216263`, `3e5d0dc7cbc14ac7`, `7959359c92833e92` (the latter was also the boot half of the Humidity Delta trio — P3.1 now reduces to moving the ui_numeric + setpoint function to NR-Climate). Node count 168 -> 159 (on-tab 161 -> 152); harness 173/173, migration sim 19/19. Structure-only change: carry-over merge maps values by surviving node id, so migrating instances keep their filled values.
+
+
+## [0.6.2] - 2026-12-03
+
+### Fixed
+- `Catch: HTTP errors` (`somfyupd.catch`) was scoped to `habridge.http` - a node id from the HeishaMoNR ha-bridge tab, not this tab (copy-paste leftover from the trust-model port). On an instance without that node, HTTP failures during an update were swallowed silently (the brain would stall with no toast); on an instance with it, the bridge's http errors would be injected into the updater brain. Scope is now `somfyupd.http`, this updater's own shared http node.
+- Button topics still said `habridge` (same port leftover; cosmetic - the brain gates on `msg.payload`, never `msg.topic`). Now `somfyupd`.
+
+### Added
+- `somfyupd-bootstrap.json`: the 12-node updater set (Update dashboard group + updater brain/http/catch/toast/buttons/version/boot, zero house values, wires all internal, references resolve against the existing live tab and ui_tab ids). This is the one-time drop-in for an instance still running the old flow: import just this file, deploy, and press [Update from GitHub] - the existing tab and its values are NOT removed first; the carry-over merge needs them in place to fill the repo's `${...}` placeholders. The harness asserts the bootstrap file stays an exact subset of the pinned tab.
+- `test/migration-sim.js`: runs the REAL brain through the exact live-migration path (old filled flow + imported bootstrap nodes -> update -> merge -> deploy -> rollback) and asserts the expected first-update report (24 values kept, 8 code fills, 0 unfilled, 168 deployed nodes, Sync node func carrying the instance entity ids). 19/19.
+
+
+## [0.6.1] - 2026-12-03
+
+### Fixed
+- Carry-over blind spot for house values inside repo code (P0, found in the pre-migration settings audit): the entity-id comparisons in `Sync cover state to dashboard toggles` (`337c6178de1af2a1`) ship as `${HA_COVER_*}` placeholders, but code fields never take the local node's value - the first self-update would have deployed literal `${HA_COVER_*}` strings that match no entity, silently breaking the HA-to-dashboard toggle sync for all six screens (commands kept working; nothing was reported). While filling fields the updater now records every placeholder name -> local value, then substitutes those values into downloaded `func` code (updater nodes excluded) and reports the fill count in the toast/status. A name carried with two different local values is never guessed: the placeholder survives and is reported UNFILLED; the unfilled report now also scans `func` code of non-updater nodes.
+- Harness: the bootstrap fixture asserts no placeholder survives in any non-updater `func` after merge; the E2E simulation asserts the deployed Sync node carries the instance entity ids while the updater's own code deploys untouched; new fixtures cover func substitution, conflict refusal and orphan func placeholders.
+
+
+## [0.6.0] - 2026-12-03
+
+### Added
+- Drop-in self-update (P0): merge carry-over in `NR-Somfy updater` (`somfyupd.brain`). When a downloaded node's id exists locally, every field the repo ships as a `${...}` placeholder keeps the locally-filled value; code fields (`func`, `info`, `template`) always come from the repo. A GitHub update no longer resets filled placeholders. The post-update toast/status reports the number of values kept, the nodes that still have unfilled placeholders (new nodes without a local counterpart) and the local-only nodes removed by the replace-all merge (drift visibility).
+- [Update from GitHub] is now an explicit command that always applies the pinned version, even when the local version already matches. This is what makes the bootstrap converge (import the updater nodes onto a filled instance, press update); safety comes from validation, carry-over and rollback, not from version gating. [Check for updates] remains informational.
+- Updater safety kit backported from ClimateNR v0.4.0: palette pre-flight (`GET /nodes`) before every deploy, refusing the update if the new tab uses node types not installed (`tab`/`group` are editor constructs and exempt, see Fixed); pre-update snapshot in the updater's memory context; new [Rollback last update] button (`somfyupd.btn.rollback`, new Update-group member) re-deploying the snapshot through the same atomic `POST /flows` path. Node count 167 -> 168 (on-tab 160 -> 161); all other node ids, wires and link contracts unchanged.
+- Harness: version-sync assertions (version.json == tab node info marker == brain `VERSION` == Version-field `VERSION`), rollback wiring, and updater fixtures that execute the REAL carry-over/palette code from the brain against a filled-instance bootstrap fixture, plus a phase-by-phase brain simulation (update -> download -> merge -> palette -> deploy -> rollback). 37 -> 87 checks.
+
+### Fixed
+- Version markers were stale since v0.3.0: the tab node `info` marker and both hardcoded `VERSION` constants (brain, Version field) still said v0.3.0 while `version.json` said 0.5.0, so the updater's integrity check ("file version does not match version.json") would have refused every self-update. All four markers now move together per release, enforced by the harness.
+
+### Changed
+- README backlog reprioritized: P0 drop-in self-update that preserves instance values (placeholder resolution via env or merge carry-over), P1 generalize Tahoma device OIDs, P2 install-on-a-new-instance guide, P3 remaining flow refactors. Docs only; no flow change.
+- README gained an "Install on a new instance" guide (P2): prerequisites, config-id repointing, placeholder checklist, bootstrap import, self-update.
+
+
+## [0.5.0] - 2026-12-02
+
+### Changed
+- P1 generalize: Tahoma device OIDs in the 4 API request URLs replaced with `${TAHOMA_DEVICE_LUX_OID}` (×2) / `${TAHOMA_DEVICE_COVER_OID}` (×2) placeholders — the last house-specific literals in the tab. Id-stable, node count unchanged (167), harness 37/37.
+
+
+## [0.4.0] - 2026-12-02
+
+### Changed
+- Consolidated the 6x identical `Function up/down` nodes into one config-driven router `Function up/down (all rooms)` (`84a7abdf50f0331c`, id kept): 6 outputs, one per room's `Sunscreen <room>` node, routed by `msg.topic` via a ROOMS map; same `close_cover`/`open_cover` logic and `_uiSync` guard, unknown topics drive nothing.
+  - The 6 per-room ui_switches now carry their room as `topic` (`woonkamer`, `kitchen`, `balkondeur`, `balkonraam`, `gym`, `slaapkamer`); `Functie Woonkamer` output 1 tags its direct Kitchen path with `topic: 'kitchen'` (its Woonkamer path still goes through the Woonkamer switch, which re-emits with its own topic).
+  - Removed duplicate nodes: `f3b1a9e2c6d74b58`, `f598774a90835f0e`, `d2d6f0940241b9ae`, `a146402c0d678e74`, `097084ecc724f3dc`. Node count 172 -> 167 (on-tab 165 -> 160); all surviving ids, wires and link contracts unchanged (harness green).
+
+
+## [0.3.0] - 2026-12-02
+
+### Added
+- Bridge-style self-update section on the tab (HeishamonNR-ha-bridge pattern), in a new dashboard ui_group `Update` (`somfyupd.grp.update`): [Check for updates] / [Update from GitHub] buttons, updater function `NR-Somfy updater` (`somfyupd.brain`), one shared http-request node, catch, toast, and Version / Update status fields.
+  - Trust model: loopback-only Admin API (`SOMFY_ADMIN_BASE`, default `http://127.0.0.1:1880`), optional credentials via `SOMFY_ADMIN_USER` / `SOMFY_ADMIN_PASS` env vars, pinned `raw.githubusercontent.com/MikeyMan83/NR-Somfy/main/` URLs with cache-busters.
+  - The merge replaces only this tab's nodes (id-stable; link in `Wind` and config-id contracts untouched), refuses dashboard-framework switches, validates the downloaded file's tab `info` version marker against `version.json`, and rescues the pinned MQTT broker / HA server config ids if absent locally.
+- Tab node `info` now carries the version marker (`v0.3.0`) used by the updater's integrity check.
+- Harness: node counts updated (172 total / 165 on tab), `somfyupd.grp.update` added to owned ui_groups.
+
+
+## [0.2.0] - 2026-12-02
+
+### Security
+- Removed the internal Tahoma local API IP from this public repository: replaced with the `${TAHOMA_HOST}` placeholder in the 5 Tahoma API request URLs and in README. Treat the previous value as exposed.
+
+### Changed
+- First genericization sweep, id-stable (all 161 node ids, wires and link contracts unchanged; node count still 161; harness green 34/34):
+  - Tahoma local API host in http request URLs replaced with `${TAHOMA_HOST}` (port 8443 kept literal).
+  - HA cover/sensor entity names replaced with `${HA_COVER_*}` / `${HA_SENSOR_LUX}` placeholders.
+  - Z-Wave wall-button scene topics exposing room and device names replaced with `${ZW_NODE_LIVINGROOM}` / `${ZW_DEVICE_LIVINGROOM_BUTTONS}` placeholders.
+  - MQTT blinds automatic-control topics replaced with `${MQTT_BLINDS_COMMAND_TOPIC}` / `${MQTT_BLINDS_STATE_TOPIC}` placeholders.
+- House-specific values are now supplied at deploy time; see README "Deploy-time configuration".
+
+
+## [0.1.0] - 2026-12-02
+
+### Added
+- Baseline extracted from flows export 2026-12-02. First working extraction: 1:1, node ids unchanged; refactors and dashboard split deliberately deferred so the baseline stays reviewable.
+- `zonneschermen-tab.json`: 161 nodes = 155 flow nodes on tab `Somfy Tahoma APIs` + tab node + ui_tab `Zonneschermen` + ui_groups Input/Current State/Chart/Control.
+- Byte-verified: sha256 of the extraction matches the source instance export anchors.
+- Cross-tab audit documented in README backlog: the Humidity Delta trio (ui_numeric + setpoint function + Load on boot) stores `Climate.Humidity.Delta` for the Climate tab's ventilation control and is a move candidate to NR-Climate; subflow `Zonnescherm service` is dangling on the instance and excluded here; 10x Load on boot, 6x Function up/down and 4x Switchtemp are consolidation candidates.
+- Added `test/harness.js` structural harness.
