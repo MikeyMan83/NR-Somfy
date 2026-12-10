@@ -63,6 +63,7 @@ const pal = [
 r = run({ somfyPhase: 'nodes', statusCode: 200, payload: pal });
 check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'deploy' && r[0].method === 'POST', 'palette OK -> deploy POST');
 check(r[0].headers && r[0].headers['Node-RED-API-Version'] === 'v2', 'deploy POST carries Node-RED-API-Version v2 (v0.7.1 fix)');
+check(r[0].headers && r[0].headers['Node-RED-Deployment-Type'] === 'full', 'deploy POST carries Node-RED-Deployment-Type full (v0.7.2 fix)');
 check(String((r[2] || {}).payload).indexOf('Deploy sent') !== -1, 'pre-deploy status line says Deploy sent');
 
 let depBody = null; try { depBody = JSON.parse(r[0].payload); } catch (e) {}
@@ -85,7 +86,7 @@ check(toast.includes(repoVersion), 'toast mentions the new version');
 
 // rollback: pre-update snapshot == the old flow + bootstrap, byte-identical
 r = run({ payload: 'rollback' });
-check(r[0].headers && r[0].headers['Node-RED-API-Version'] === 'v2', 'rollback POST carries v2 header');
+check(r[0].headers && r[0].headers['Node-RED-API-Version'] === 'v2' && r[0].headers['Node-RED-Deployment-Type'] === 'full', 'rollback POST carries v2 + Deployment-Type full');
 let rolledBody = null; try { rolledBody = JSON.parse(r[0].payload); } catch (e) {}
 const rolled = rolledBody ? rolledBody.flows : [];
 check(rolledBody && rolledBody.rev === 'simrev' && Array.isArray(rolled), 'rollback body is v2 {flows, rev}');

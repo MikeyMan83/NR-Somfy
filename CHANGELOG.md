@@ -17,6 +17,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Layout: ui_group `Update` (`somfyupd.grp.update`) order 2 -> 3 (was colliding with `Control`, order 2, on page `21daaeaaf5421973`); applied in both `zonneschermen-tab.json` and `somfyupd-bootstrap.json`.
 - Carry-over model, owned()/tab filtering, snapshot/rollback, and the 12-node updater set unchanged. Harness extended (v2 header + rev on GET/POST, timeout, ui_group order uniqueness, legacy-refusal sim): 185/185; migration sim expects the v2 deploy request: 22/22.
 
+## [0.7.2] - 2026-12-10
+
+### Fixed
+- Deploy POST still not applied on NR 5.0.1 after the v0.7.1 v2 fix (live export byte-stable, status stuck at "Deploy sent..."): diffed against the working HeishamonNR-update-tab reference (wpu0030/wpu0096), which always sends `Node-RED-Deployment-Type: full` on the POST /flows headers. The brain now sends that header on both the deploy POST and the rollback POST, alongside `Node-RED-API-Version: v2` and `{flows, rev}`.
+- Raw URL verified correct (`https://raw.githubusercontent.com/MikeyMan83/NR-Somfy/main/`; version.json, zonneschermen-tab.json, somfyupd-bootstrap.json all present on main) — no change needed there.
+- Harness 187/187 (asserts Deployment-Type full on deploy + rollback, sim-level header checks), migration sim 23/23. All four version markers at 0.7.2; somfyupd-bootstrap.json re-mirrored.
+
 ## [Unreleased]
 
 ## [0.6.2] - 2026-12-03

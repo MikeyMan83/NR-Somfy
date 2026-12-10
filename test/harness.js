@@ -164,6 +164,8 @@ check((brainFunc.match(/Node-RED-API-Version/g) || []).length >= 3,
   'brain must send Node-RED-API-Version v2 on both GET /flows and the deploy POST');
 check(brainFunc.includes('{ flows: st.merged, rev: st.rev }'), 'brain deploy POST must be v2 {flows, rev}');
 check(!brainFunc.includes('postBody = JSON.stringify(st.merged);'), 'brain still has the legacy plain-array deploy fallback');
+check((brainFunc.match(/Node-RED-Deployment-Type/g) || []).length >= 2,
+  'brain must send Node-RED-Deployment-Type: full on deploy AND rollback POSTs (v0.7.2, WPU reference)');
 check(brainFunc.includes('Deploy sent'), 'brain must set a legible pre-deploy status line');
 const orderSeen = {};
 let orderDup = false;
@@ -488,6 +490,8 @@ if (palApi) {
     'sim: deploy body must be v2 {flows, rev}');
   check(r[0].headers && r[0].headers['Node-RED-API-Version'] === 'v2',
     'sim: deploy POST must carry Node-RED-API-Version v2 header');
+  check(r[0].headers && r[0].headers['Node-RED-Deployment-Type'] === 'full',
+    'sim: deploy POST must carry Node-RED-Deployment-Type full (v0.7.2)');
   check(String((r[2] || {}).payload).indexOf('Deploy sent') !== -1,
     'sim: pre-deploy status line should read Deploy sent...');
   const deployed = depBody ? depBody.flows : [];
@@ -519,9 +523,9 @@ if (palApi) {
   check(Array.isArray(r) && r[0] && r[0].method === 'POST', 'sim: rollback should POST the snapshot');
   let rolledBody = null;
   try { rolledBody = JSON.parse(r[0].payload); } catch (e) {}
-  check(r[0].headers && r[0].headers['Node-RED-API-Version'] === 'v2' &&
+  check(r[0].headers && r[0].headers['Node-RED-API-Version'] === 'v2' && r[0].headers['Node-RED-Deployment-Type'] === 'full' &&
         rolledBody && Array.isArray(rolledBody.flows) && rolledBody.rev === 'sim-rev-1',
-    'sim: rollback POST must be v2 {flows, rev}');
+    'sim: rollback POST must be v2 {flows, rev} with Deployment-Type full');
   const rolled = rolledBody ? rolledBody.flows : [];
   check(Array.isArray(rolled) && rolled.length === live.length &&
         !rolled.some(n => (n.id || '').startsWith('somfyupd.')),
