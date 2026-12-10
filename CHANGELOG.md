@@ -7,6 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 
+## [0.7.19] - 2026-12-10
+
+### Changed
+- The Somfy [Check for updates] button is removed: one shared check button for the whole page (NR-Climate v0.6.10, WP update-tab v4.12.6 pattern). The Zonwering & Klimaat page showed two check buttons side by side (somfyupd.btn.check in the Somfy Update group + Climate's clu0001); since Climate v0.6.10 the single full-width [Check for updates] sits in its own "Update check" group ABOVE the two update groups and feeds BOTH updaters from its one output - its message carries payload 'check' (this brain's dispatch, unchanged) and topic 'check' (the Climate chain's check marker). The brain keeps its check phase untouched, so the shared button press still reports into the Somfy [Update status] line; the tab simply owns no check widget itself anymore. `somfyupd.btn.update`/`btn.rollback` renumber to order 3/4 in the Update group. The button disappears live automatically: the id-stable replace-all merge drops local-only owned nodes absent from the downloaded set and lists them in the dropped report ("Local-only node(s) removed: Check for updates"). Press Climate's [Update from GitHub] first (it lands the shared button) so the page never lacks a check button.
+
+### Verified
+- Harness 272 pass / 0 fail (v0.7.19: the check button must be absent, the brain must keep its `msg.payload === 'check'` dispatch for the shared button; Update group exactly 4 widgets in the Version 1 / Update status 2 / Update 3 / Rollback 4 order; counts auto-scaled with the node removal). Migration sim 34/34 unchanged (carried 24 + funcFilled 8, deploy exactly the 161 tab nodes).
+
 ## [0.7.18] - 2026-12-10
 
 ### Fixed

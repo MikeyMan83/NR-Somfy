@@ -23,6 +23,10 @@
  * block, called on st.merged in the merge phase, reported in toast + status):
  * the dangling Zonnescherm-service subflow (090dd6fdbc576709) must be stripped
  * from the deploy set (it blocks every full-flow pre-flight, e.g. HA bridge).
+ * v0.7.19: the Somfy [Check for updates] button is GONE - one shared check
+ * button (NR-Climate v0.6.10 clu0001, full-width group above the update groups)
+ * feeds both updaters; this brain keeps its payload 'check' dispatch so the
+ * shared button press still lands here, but owns no check widget itself.
  */
 const fs = require('fs');
 const path = require('path');
@@ -30,8 +34,8 @@ const path = require('path');
 const CFG = {
   harnessName: 'SomfyNR harness',
   tabFile: 'zonneschermen-tab.json',
-  totalNodes: 162,
-  tabNodes: 154,               // flow nodes with z == tabId (v0.7.14: Current State spacer removed)
+  totalNodes: 161,
+  tabNodes: 153,               // flow nodes with z == tabId (v0.7.19: check button removed)
   tabId: '743a62898f598be4',
   tabLabel: 'Somfy Tahoma APIs',
   ownedUiTab: '21daaeaaf5421973',           // ui_tab "Zonneschermen"
@@ -181,10 +185,14 @@ if (cn) {
     `catch scope ${JSON.stringify(cn.scope)} != ["somfyupd.http"]`);
   check(JSON.stringify(cn.wires || []) === JSON.stringify([['somfyupd.brain']]), 'catch node not wired to somfyupd.brain');
 }
-for (const bid of ['somfyupd.btn.check', 'somfyupd.btn.update', 'somfyupd.btn.rollback']) {
+for (const bid of ['somfyupd.btn.update', 'somfyupd.btn.rollback']) {
   const bn2 = byId.get(bid);
   check(bn2 && bn2.topic === 'somfyupd', `button ${bid} topic "${bn2 && bn2.topic}" != "somfyupd"`);
 }
+check(!byId.has('somfyupd.btn.check'),
+  'v0.7.19: the Somfy check button must be gone (one shared check button, NR-Climate v0.6.10)');
+check(brainNode.func.includes("msg.payload === 'check'"),
+  'v0.7.19: the brain must keep its payload check dispatch (the shared clu0001 button feeds it)');
 
 // --- updater: v2 Admin API deploy path + timeout + group order (v0.7.1) ---
 const httpNode = byId.get('somfyupd.http');
@@ -700,10 +708,11 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
 // context BEFORE the deploy POST (update + rollback), verfn turns that marker
 // into a verdict at boot (target == running version -> ok).
 (function v0715() {
-  // update-group widget order: Version 1, Update status 2, Check 3, Update 4, Rollback 5
+  // update-group widget order: Version 1, Update status 2, Update 3, Rollback 4
+  // (v0.7.19: Check gone with the button; the shared check lives above, NR-Climate v0.6.10)
   const upd = nodes.filter(n => n.group === 'somfyupd.grp.update');
-  const updExpect = { 'somfyupd.ui.version': 1, 'somfyupd.ui.github': 2, 'somfyupd.btn.check': 3, 'somfyupd.btn.update': 4, 'somfyupd.btn.rollback': 5 };
-  check(upd.length === 5, `v0.7.15: Update group must hold exactly 5 widgets, got ${upd.length}`);
+  const updExpect = { 'somfyupd.ui.version': 1, 'somfyupd.ui.github': 2, 'somfyupd.btn.update': 3, 'somfyupd.btn.rollback': 4 };
+  check(upd.length === 4, `v0.7.19: Update group must hold exactly 4 widgets (check button removed), got ${upd.length}`);
   for (const [id, o] of Object.entries(updExpect)) {
     check(!!byId.get(id) && byId.get(id).order === o,
       `v0.7.15: ${id} must sit at order ${o} (same sequence as Climate's clu0066 widgets)`);
