@@ -89,6 +89,16 @@ const groupRefs = new Set(nodes.map(n => n.group).filter(Boolean));
 for (const gref of groupRefs) {
   check(CFG.ownedGroups.includes(gref), `widget group ${gref} not owned by this tab`);
 }
+// canvas groups (type 'group'): member references must point at nodes that
+// actually exist in this tab. The v0.7.15 tab shipped 8 dead member ids
+// (5 in Control, 3 in Zonneschermen) - the runtime prunes them on every load,
+// so every deploy rewrote both group nodes; pruned in the v0.7.15 amend.
+const canvasGroups = nodes.filter(n => n.type === 'group');
+const idSet = new Set(nodes.map(n => n.id));
+for (const cg of canvasGroups) {
+  const dead = (cg.nodes || []).filter(id => !idSet.has(id));
+  check(dead.length === 0, `canvas group ${cg.id} references non-existent node(s): ${dead.join(', ')}`);
+}
 
 // --- config node references ---
 const brokerRefs = new Set(nodes.map(n => n.broker).filter(Boolean));
