@@ -138,6 +138,7 @@ check(verfnNode && JSON.stringify(verfnNode.wires) === JSON.stringify([['somfyup
   'verfn must wire output 1 -> Version, output 2 -> Update status');
 check(verfnNode && verfnNode.func.includes("context.get('lastUpdate', 'file')"), 'verfn must restore lastUpdate from file context');
 check((brainNode && brainNode.func || '').includes("context.set('lastUpdate'"), 'brain must persist lastUpdate to file context on success/failure');
+check((brainNode && brainNode.func || '').includes('flowRetries'), 'brain must retry the tab download once on version skew (v0.7.4, CDN cache race)');
 
 // --- updater: rollback button ---
 const rb = byId.get('somfyupd.btn.rollback');

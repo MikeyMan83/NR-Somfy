@@ -46,6 +46,19 @@ check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'flow', 'equal version pro
 r = run({ somfyPhase: 'flow', statusCode: 200, payload: JSON.parse(JSON.stringify(tab)) });
 check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'adminflows', 'tab validated, proceeds to GET /flows');
 
+// v0.7.4: version skew (stale CDN tab file) must trigger exactly one re-download, then fail clearly
+const skewed = JSON.parse(JSON.stringify(tab));
+skewed.find(n => n.id === '743a62898f598be4').info = 'stale v0.0.0';
+store.st = { pending: 'update', latest: { version: repoVersion, url: 'https://x/y.json' }, flowRetries: 0 };
+r = run({ somfyPhase: 'flow', statusCode: 200, payload: skewed });
+check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'flow', 'skewed tab file triggers one re-download');
+check(String((r[2] || {}).payload).indexOf('skew') !== -1, 'skew retry sets a legible status line');
+r = run({ somfyPhase: 'flow', statusCode: 200, payload: skewed });
+check(Array.isArray(r) && r[1] && String(r[1].payload).indexOf('stale mix') !== -1, 'second skew fails with the clear CDN-skew message');
+store.st = { pending: 'update', latest: { version: repoVersion, url: 'https://x/y.json' } };
+r = run({ somfyPhase: 'flow', statusCode: 200, payload: JSON.parse(JSON.stringify(tab)) });
+check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'adminflows', 'correct tab after reset proceeds to GET /flows');
+
 r = run({ somfyPhase: 'adminflows', statusCode: 200, payload: { flows: JSON.parse(JSON.stringify(instanceFlows)), rev: 'simrev' } });
 check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'nodes', 'merge proceeds to palette pre-flight');
 const st = ctx.get('st') || {};

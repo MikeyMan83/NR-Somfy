@@ -33,6 +33,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   - the boot path (`somfyupd.boot` -> `somfyupd.verfn`, now 2 outputs) restores both the Version field and the last update outcome into the Update status field after every restart, so the result of [Update from GitHub] is always visible, not just a transient toast.
 - Harness 193/193 (verfn 2-output wiring, lastUpdate persistence, sim-level check), migration sim 24/24. All four version markers at 0.7.3; somfyupd-bootstrap.json re-mirrored.
 
+## [0.7.4] - 2026-12-10
+
+### Fixed
+- "Update failed: file version does not match version.json" right after a push: raw.githubusercontent can serve `version.json` and `zonneschermen-tab.json` from different cache states during the ~4 min CDN lag, so the integrity check saw a skewed pair. The brain now retries the tab download once with a fresh cache-buster and a legible status line ("Version skew ... retrying download once..."); only a second mismatch fails, with a message that names both versions and points at the stale CDN mix.
+- Harness 194/194 (static flowRetries check), migration sim 28/28 (skew -> exactly one re-download -> clear failure; clean retry proceeds). All four version markers at 0.7.4; somfyupd-bootstrap.json re-mirrored.
+
 ## [Unreleased]
 
 ## [0.6.2] - 2026-12-03
