@@ -7,6 +7,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 
+## [0.7.14] - 2026-12-10
+
+### Changed
+- Dashboard redesign of the shared page (live-found: every settings widget shipped at width 0, so DB1 stacked 11 sliders into one tall Input column; the Update group sat mid-page at order 3; Current State was 9 full-width rows). Page renamed `Zonneschermen` -> `Zonwering & Klimaat` (the earlier recorded preference; the page keeps its ui_tab id and order 14, so Climate's clu0066.tab reference is untouched). Groups: `Input` -> `Zon` (Lux Down/Up + the four Switchtemp sliders, width 4 -> three per row); NEW group `somfy.grp.windvent` "Wind & Ventilatie" (Wind Woonkamer, Wind Zipscreens, Humidity Delta, width 4); `Control` widened to 12 with the Sturing Aan/uit master switch moved in as order 1, room toggles renumbered 2-7 at width 4; Current State texts at width 4, the leftover ui_spacer removed; Chart and Current State keep their positions (orders 4-5); `Update` moves to order 6 (bottom) so it renders side by side with Climate's update group at order 7. Runtime untouched: wires, funcs, topics and node ids all preserved; widget moves are config-only (group/order/width).
+- Markers: tab info, brain VERSION, verfn VERSION, version.json -> 0.7.14; `somfyupd-bootstrap.json` re-mirrored (13 nodes, exact copies incl. the order-6 Update group).
+
+### Verified
+- Harness 239/239 (+17: page rename, six-group map, Zon / Wind & Ventilatie / Control / Current State widget placement and width checks, no-spacer rule; live fixture clu0066 now order 7). Migration sim 31/31 unchanged.
+
 ## [0.7.13] - 2026-12-10
 
 ### Fixed

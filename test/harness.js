@@ -22,11 +22,11 @@ const CFG = {
   harnessName: 'SomfyNR harness',
   tabFile: 'zonneschermen-tab.json',
   totalNodes: 160,
-  tabNodes: 153,               // flow nodes with z == tabId
+  tabNodes: 152,               // flow nodes with z == tabId (v0.7.14: Current State spacer removed)
   tabId: '743a62898f598be4',
   tabLabel: 'Somfy Tahoma APIs',
   ownedUiTab: '21daaeaaf5421973',           // ui_tab "Zonneschermen"
-  ownedGroups: ['11b8876a7b7e5539', 'cdd6bc3a70d5012e', '85e909c93386b7a6', 'a2e65bc36447190d', 'somfyupd.grp.update'],
+  ownedGroups: ['11b8876a7b7e5539', 'somfy.grp.windvent', 'cdd6bc3a70d5012e', '85e909c93386b7a6', 'a2e65bc36447190d', 'somfyupd.grp.update'],
   allowedBrokers: ['92e5b2c.00a8b5'],
   allowedServers: ['221b27c7aa8b6e72'],
   requiredLinkIns: [
@@ -274,7 +274,7 @@ const ownedApi = (() => {
   } catch (e) { failures.push('owned block does not eval: ' + e.message); fail++; return null; }
 })();
 if (ownedApi) {
-  check(ownedApi({ id: 'clu0066', type: 'ui_group', name: 'Climate update', tab: CFG.ownedUiTab, order: 6, width: 6 }) === false,
+  check(ownedApi({ id: 'clu0066', type: 'ui_group', name: 'Climate update', tab: CFG.ownedUiTab, order: 7, width: 6 }) === false,
     'owned(): a clu-prefixed foreign ui_group on this page must NOT be owned (v0.7.13 Climate-update-group contract)');
   check(ownedApi(byId.get('somfyupd.grp.update')) === true, 'owned(): somfyupd.grp.update must stay owned');
   check(ownedApi({ id: 'whatever', z: CFG.tabId }) === true, 'owned(): nodes on the tab (z) must stay owned');
@@ -324,7 +324,7 @@ if (coApi) {
   check(livePh === 0, 'fixture: live tab still contains placeholders after fill');
   // v0.7.13: a foreign kit group (Climate's clu0066) lives on this page; the
   // carry-over report must never list it as dropped (proves the exemption)
-  live.push({ id: 'clu0066', type: 'ui_group', name: 'Climate update', tab: CFG.ownedUiTab, order: 6, width: 6 });
+  live.push({ id: 'clu0066', type: 'ui_group', name: 'Climate update', tab: CFG.ownedUiTab, order: 7, width: 6 });
 
   const downloaded = JSON.parse(JSON.stringify(nodes));
   const report = coApi.carryOverTab(downloaded, live, own);
@@ -610,6 +610,56 @@ if (palApi) {
 })();
 
 function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(n), 0); }
+
+// --- v0.7.14: "Zonwering & Klimaat" dashboard redesign (full re-layout of the shared page) ---
+// The pre-0.7.14 page shipped every settings widget at width 0 (full group width),
+// so DB1 stacked 11 sliders into one tall Input column, the Somfy Update group sat
+// in the middle of the page (order 3) and Current State was 9 full-width text rows.
+// Redesign: page renamed, Input split by concern (Zon / Wind & Ventilatie), master
+// switch joins the room toggles in Control, everything sized to pack 3 per row,
+// update groups at the bottom (Somfy order 6, Climate's clu0066 order 7 side by side).
+(function v0714() {
+  const g = byId.get('21daaeaaf5421973');
+  check(!!g && g.name === 'Zonwering & Klimaat', 'ui_tab must be renamed "Zonwering & Klimaat" (v0.7.14)');
+  const groups = nodes.filter(n => n.type === 'ui_group');
+  const expect = [
+    ['11b8876a7b7e5539', 'Zon', 1, '12'],
+    ['somfy.grp.windvent', 'Wind & Ventilatie', 2, '12'],
+    ['a2e65bc36447190d', 'Control', 3, '12'],
+    ['cdd6bc3a70d5012e', 'Current State', 4, '12'],
+    ['85e909c93386b7a6', 'Chart', 5, '28'],
+    ['somfyupd.grp.update', 'Update', 6, 6],
+  ];
+  check(groups.length === expect.length, 'v0.7.14: group count ' + groups.length + ' != ' + expect.length);
+  for (const [id, name, order, width] of expect) {
+    const gr = byId.get(id);
+    check(!!gr && gr.name === name && gr.order === order && String(gr.width) === String(width),
+      'v0.7.14 group ' + id + ' must be "' + name + '" order ' + order + ' width ' + width);
+  }
+  const inGroup = (gid) => nodes.filter(n => n.group === gid);
+  // Zon: exactly the 6 sun-threshold sliders, packed 3 per row
+  const zon = inGroup('11b8876a7b7e5539').sort((a, b) => a.order - b.order);
+  check(zon.length === 6 && zon.every(n => n.type === 'ui_numeric' && n.width === 4) &&
+        zon.every((n, i) => n.order === i + 1),
+    'v0.7.14 Zon group: 6 numerics width 4, orders 1-6 (Lux Down/Up + 4 Switchtemps)');
+  // Wind & Ventilatie: wind alarm thresholds + WTW humidity delta
+  const wv = inGroup('somfy.grp.windvent');
+  check(wv.length === 3 && wv.every(n => n.type === 'ui_numeric' && n.width === 4) &&
+        wv.map(n => n.label).join('|') === 'Wind Woonkamer|Wind Zipscreens|Humidity Delta',
+    'v0.7.14 Wind & Ventilatie group: the 3 wind/ventilation thresholds at width 4');
+  // Control: master switch first, then the 6 room toggles
+  const ctl = inGroup('a2e65bc36447190d').sort((a, b) => a.order - b.order);
+  check(ctl.length === 7 && ctl.every(n => n.type === 'ui_switch' && n.width === 4) &&
+        ctl[0].label === 'Sturing Aan/uit' && ctl[0].order === 1 &&
+        ctl.every((n, i) => n.order === i + 1),
+    'v0.7.14 Control group: Sturing Aan/uit first + 6 room toggles, all width 4');
+  // Current State: texts at width 4, spacer gone
+  const cs = inGroup('cdd6bc3a70d5012e');
+  check(!byId.get('2fba24c380b607bd'), 'v0.7.14: the Current State spacer must be gone');
+  check(cs.length === 6 && cs.every(n => n.type === 'ui_text' && n.width === 4),
+    'v0.7.14 Current State: Somfy texts at width 4 (3 per row)');
+  check(nodes.every(n => n.type !== 'ui_spacer'), 'v0.7.14: no ui_spacer left on this tab');
+})();
 
 console.log(`${CFG.harnessName}: pass=${pass} fail=${fail}`);
 for (const f of failures) console.log(`  FAIL: ${f}`);
