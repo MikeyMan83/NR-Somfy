@@ -7,6 +7,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 
+## [0.7.17] - 2026-12-10
+
+### Fixed
+- Dead globals (backlog audit): `Sunscreen Light` read `Tahoma.Light_Down`/`Tahoma.Light_Up` and `function Wind Test` read `Wind.Woonkamer`/`Wind.Screens`/`Wind.Zipscreens` - none of those globals is written anywhere in NR-Somfy or NR-Climate, so every comparison was against `undefined` (always false): the Current State `Licht` text reported a permanent "Hold", and the wind debug outputs were all "Up". Both nodes now read the real setpoint globals their dashboard widgets write: `Sunscreen.Light_Down`/`Sunscreen.Light_Up` (Lux switch nodes) and `Sunscreen.Wind_Setpoint.Awning`/`.Zipscreens` (Woonkamer SP / ZipscreenSP). The zipscreens output also compared against the screens setpoint (copy-paste); fixed. Live effect is contained: the wind chain only feeds debug nodes, so the visible change is the `Licht` text reporting Up/Down/Hold for real; the cover automation (`Functie <room>`) always used the correct globals.
+
+### Added
+- MIN_DAAL setting widget for the WTW plateau stop (companion to NR-Climate v0.6.9): a `MIN_DAAL` ui_numeric (order 4 in the Wind & Ventilatie group, range 0.2-3.0, step 0.1, width 0) plus a `MIN_DAAL setpoint` function writing `Climate.Ventilation.MIN_DAAL` to the file store, boot-restored by row 11 of the consolidated boot loader (LOADS 10 -> 11 entries, outputs 10 -> 11). NR-Climate's Sturing reads the same global with a 1.0 %/h fallback, so the widget is purely additive until set.
+
+### Verified
+- Harness 260 -> 270 (+10: Sunscreen Light/Wind Test read the real setpoints, no node reads the dead globals, zipscreens copy-paste, MIN_DAAL widget shape/wiring/writer, boot-loader row 11). Migration sim 31/31 unchanged (carried 24 + funcFilled 8: the new nodes ship no placeholders). Markers: tab info, brain VERSION, verfn VERSION, version.json -> 0.7.17; `somfyupd-bootstrap.json` re-mirrored.
+
 ## [0.7.16] - 2026-12-10
 
 ### Changed

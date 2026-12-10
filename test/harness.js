@@ -16,6 +16,9 @@
  * free, internally-wired subset of the pinned tab.
  * v0.7.16: also asserts the update group names itself (group "Somfy update",
  * Version line "Running Somfy version") - symmetry with Climate's explicit labels.
+ * v0.7.17: also asserts the dead-global fixes (Sunscreen Light reads Sunscreen.Light_*,
+ * Wind Test compares against Sunscreen.Wind_Setpoint.*) and the MIN_DAAL setting
+ * widget (numeric + setpoint func + boot-loader row 11) for NR-Climate's v0.6.9.
  */
 const fs = require('fs');
 const path = require('path');
@@ -23,8 +26,8 @@ const path = require('path');
 const CFG = {
   harnessName: 'SomfyNR harness',
   tabFile: 'zonneschermen-tab.json',
-  totalNodes: 160,
-  tabNodes: 152,               // flow nodes with z == tabId (v0.7.14: Current State spacer removed)
+  totalNodes: 162,
+  tabNodes: 154,               // flow nodes with z == tabId (v0.7.14: Current State spacer removed)
   tabId: '743a62898f598be4',
   tabLabel: 'Somfy Tahoma APIs',
   ownedUiTab: '21daaeaaf5421973',           // ui_tab "Zonneschermen"
@@ -665,9 +668,9 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
     'Zon group: 6 numerics at width 0 (auto, fills the group; v0.7.15 responsive revert), orders 1-6 (Lux Down/Up + 4 Switchtemps)');
   // Wind & Ventilatie: wind alarm thresholds + WTW humidity delta
   const wv = inGroup('somfy.grp.windvent');
-  check(wv.length === 3 && wv.every(n => n.type === 'ui_numeric' && n.width === 0) &&
-        wv.map(n => n.label).join('|') === 'Wind Woonkamer|Wind Zipscreens|Humidity Delta',
-    'Wind & Ventilatie group: the 3 wind/ventilation thresholds at width 0 (v0.7.15 responsive revert)');
+  check(wv.length === 4 && wv.every(n => n.type === 'ui_numeric' && n.width === 0) &&
+        wv.map(n => n.label).join('|') === 'Wind Woonkamer|Wind Zipscreens|Humidity Delta|MIN_DAAL',
+    'Wind & Ventilatie group: the 4 wind/ventilation thresholds at width 0 (v0.7.15 responsive revert; v0.7.17 adds MIN_DAAL)');
   // Control: master switch first, then the 6 room toggles
   const ctl = inGroup('a2e65bc36447190d').sort((a, b) => a.order - b.order);
   check(ctl.length === 7 && ctl.every(n => n.type === 'ui_switch' && n.width === 0) &&
@@ -745,6 +748,42 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
   rv = boot();
   check(String(rv[1].payload).indexOf('ok: running') !== -1 && String(rv[1].payload).indexOf('deploying') === -1,
     'verfn sim: a plain recorded outcome must still restore as-is (v0.7.15)');
+})();
+
+// --- v0.7.17: dead globals fixed + the MIN_DAAL setting widget (NR-Climate v0.6.9 companion) ---
+(function v0717() {
+  const sl = byId.get('ac5c855a4203b94a');
+  check(!!sl && sl.func.indexOf("global.get('Sunscreen.Light_Down'") !== -1 &&
+        sl.func.indexOf("global.get('Sunscreen.Light_Up'") !== -1,
+    'v0.7.17: Sunscreen Light must read the real Sunscreen.Light_* setpoints');
+  check(nodes.every(n => !String(n.func || '').includes("global.get('Tahoma.Light")),
+    'v0.7.17: no node may read the never-written Tahoma.Light_* globals');
+  const wt = byId.get('536325eae80dc1af');
+  check(!!wt && wt.func.indexOf("global.get('Sunscreen.Wind_Setpoint.Awning'") !== -1 &&
+        wt.func.indexOf("global.get('Sunscreen.Wind_Setpoint.Zipscreens'") !== -1,
+    'v0.7.17: Wind Test must compare against the real Sunscreen.Wind_Setpoint.* globals');
+  check(nodes.every(n => !String(n.func || '').includes("global.get('Wind.")),
+    'v0.7.17: no node may read the never-written Wind.* globals');
+  check(!!wt && wt.func.indexOf('msg.payload <= windZipscreens)\n{\n    msg3.wind') !== -1,
+    'v0.7.17: the zipscreens output must use the Zipscreens setpoint (was a windScreens copy-paste)');
+  const mn = byId.get('a3f5d81c27b4e690');
+  check(!!mn && mn.type === 'ui_numeric' && mn.group === 'somfy.grp.windvent' && mn.order === 4 &&
+        mn.width === 0 && String(mn.min) === '0.2' && String(mn.max) === '3' && String(mn.step) === '0.1' &&
+        mn.label === 'MIN_DAAL',
+    'v0.7.17: the MIN_DAAL numeric must sit in Wind & Ventilatie at order 4 (0.2-3.0, step 0.1, width 0)');
+  check(!!mn && JSON.stringify(mn.wires) === JSON.stringify([['b7c9e21d4f8a6350']]),
+    'v0.7.17: the MIN_DAAL numeric must feed its setpoint function');
+  const ms = byId.get('b7c9e21d4f8a6350');
+  check(!!ms && ms.type === 'function' &&
+        ms.func.indexOf("global.set('Climate.Ventilation.MIN_DAAL'") !== -1 &&
+        ms.func.indexOf('"file"') !== -1,
+    'v0.7.17: the MIN_DAAL setpoint function must write Climate.Ventilation.MIN_DAAL to the file store');
+  const bl = byId.get('fc59f9630da6600b');
+  check(!!bl && bl.outputs === 11 && (bl.outputLabels || [])[10] === 'MIN_DAAL' &&
+        JSON.stringify((bl.wires || [])[10]) === JSON.stringify(['a3f5d81c27b4e690']),
+    'v0.7.17: the boot loader must have 11 outputs, the last restoring MIN_DAAL');
+  check(!!bl && bl.func.indexOf('["Climate.Ventilation.MIN_DAAL","Climate.Ventilation.MIN_DAAL"]') !== -1,
+    'v0.7.17: the boot LOADS table must carry the MIN_DAAL row');
 })();
 
 console.log(`${CFG.harnessName}: pass=${pass} fail=${fail}`);

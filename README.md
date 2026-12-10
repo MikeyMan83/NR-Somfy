@@ -2,11 +2,11 @@
 
 Zonwering & Klimaat (Somfy Tahoma) Node-RED flow tab, extracted from a HeishaMoNR-based Node-RED instance (NR 5.0.1, dashboard DB1).
 
-- `zonneschermen-tab.json` - complete flow tab `Somfy Tahoma APIs`: 160 nodes = 152 flow nodes + tab node + dashboard ui_tab `Zonwering & Klimaat` (renamed from `Zonneschermen` in v0.7.14) + 6 ui_groups (Zon, Wind & Ventilatie, Current State, Chart, Control, Update). Baseline v0.1.0 (168 nodes at the 2026-12-02 extraction, byte-verified against the source instance); the structure has evolved id-stably since (see CHANGELOG).
+- `zonneschermen-tab.json` - complete flow tab `Somfy Tahoma APIs`: 162 nodes = 154 flow nodes + tab node + dashboard ui_tab `Zonwering & Klimaat` (renamed from `Zonneschermen` in v0.7.14) + 6 ui_groups (Zon, Wind & Ventilatie, Current State, Chart, Control, Update). Baseline v0.1.0 (168 nodes at the 2026-12-02 extraction, byte-verified against the source instance); the structure has evolved id-stably since (see CHANGELOG).
 - `version.json` - tab version; bump on every change (same protocol as HeishamonNR-update-tab).
 
 ## Contents (what the tab does)
-- Per-screen dashboard controls: switches, Wind Woonkamer/Zipscreens setpoints, Lux Up/Down, Switchtemp x4 rooms, Humidity Delta.
+- Per-screen dashboard controls: switches, Wind Woonkamer/Zipscreens setpoints, Lux Up/Down, Switchtemp x4 rooms, Humidity Delta, MIN_DAAL (WTW plateau stop, consumed by NR-Climate).
 - Tahoma local API (`${TAHOMA_HOST}`:8443): polling cover states and luminance.
 - Sun in/out logic: 6x per-room `Functie <room>` nodes decide up/down from indoor room temperature (globals `Climate.<Room>.Temperature`), light sensor and per-room setpoints.
 - Home Assistant integration: cover commands via `api-call-service`, plus `Process HA Blinds Command` for HA-driven control and state sync back to the dashboard.
@@ -18,11 +18,11 @@ Zonwering & Klimaat (Somfy Tahoma) Node-RED flow tab, extracted from a HeishaMoN
 - MQTT broker config id `92e5b2c.00a8b5`.
 - Home Assistant websocket server config id `221b27c7aa8b6e72`.
 - Link in `Wind` (`c23caaad5005c3ce`), fed by ClimateNR link out `f0556cd2fb75c2e1`.
-- Global context reads: `Climate.<Room>.Temperature`, `Climate.Humidity.Delta` (written by ClimateNR sensors; the Delta input widget itself currently lives here, see backlog).
+- Global context reads: `Climate.<Room>.Temperature`, `Climate.Humidity.Delta` (written by ClimateNR sensors; the Delta input widget itself currently lives here, see backlog), and since v0.7.17 the real setpoint globals `Sunscreen.Light_Down`/`Sunscreen.Light_Up` (Sunscreen Light) and `Sunscreen.Wind_Setpoint.Awning`/`.Zipscreens` (Wind Test) - the never-written `Wind.*`/`Tahoma.Light_*` reads are fixed.
 - Tahoma local API reachable at `${TAHOMA_HOST}:8443` (deploy-time value, see "Deploy-time configuration").
 
 ## Global context written
-`Sunscreen.*`, `Tahoma.*` (Light_Up/Light_Down), `Climate.Humidity.Delta` (via the Humidity Delta duo, see backlog).
+`Sunscreen.*`, `Tahoma.*` (informational `Wind_*` state writes from the Wind Test debug chain; no reader), `Climate.Humidity.Delta` and `Climate.Ventilation.MIN_DAAL` (via the Humidity Delta / MIN_DAAL duos, consumed by NR-Climate's WTW logic).
 
 ## Deploy-time configuration
 
