@@ -14,6 +14,8 @@
  * (was habridge.http, a bridge leftover), button topics say somfyupd, and the
  * somfyupd-bootstrap.json one-time migration file stays an exact, placeholder-
  * free, internally-wired subset of the pinned tab.
+ * v0.7.16: also asserts the update group names itself (group "Somfy update",
+ * Version line "Running Somfy version") - symmetry with Climate's explicit labels.
  */
 const fs = require('fs');
 const path = require('path');
@@ -647,7 +649,7 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
     ['a2e65bc36447190d', 'Control', 3, '6'],
     ['cdd6bc3a70d5012e', 'Current State', 4, '12'],
     ['85e909c93386b7a6', 'Chart', 5, '28'],
-    ['somfyupd.grp.update', 'Update', 6, 6],
+    ['somfyupd.grp.update', 'Somfy update', 6, 6],
   ];
   check(groups.length === expect.length, 'v0.7.14: group count ' + groups.length + ' != ' + expect.length);
   for (const [id, name, order, width] of expect) {
@@ -725,6 +727,10 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
   check(Array.isArray(rv) && String(rv[1].payload).indexOf(repoVersion) !== -1 &&
         String(rv[1].payload).indexOf('verified at boot') !== -1,
     'verfn sim: a deploying marker matching the running version must heal to an ok verdict (v0.7.15)');
+  check(Array.isArray(rv) && rv[0].payload === 'Running Somfy version ' + repoVersion + '.',
+    'v0.7.16: verfn output 1 must read "Running Somfy version <version>" (names what it updates, like Climate does)');
+  check((verfnNode.func || '').indexOf('Running tab version') === -1,
+    'v0.7.16: the generic "Running tab version" string must be gone');
   check(store.lastUpdate && String(store.lastUpdate.status).indexOf('ok') === 0,
     'verfn sim: the healed verdict must be persisted to the file store (v0.7.15)');
   store.lastUpdate = { status: 'deploying 9.9.9', at: '2026-12-10T12:00:00.000Z' };

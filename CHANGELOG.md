@@ -7,6 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 
+## [0.7.16] - 2026-12-10
+
+### Changed
+- Update-group identification (live-found: both update groups render side by side on the shared `Zonwering & Klimaat` page, and the Somfy one did not say what it updates while Climate's did): the update group is renamed `Update` -> `Somfy update` and the Version line reads "Running Somfy version <v>." instead of the generic "Running tab version <v>." (mirrors Climate's "Running climate version"). Buttons, tooltips, widget orders, widths and all updater logic untouched.
+
+### Verified
+- Harness 258 -> 260 (+2: verfn output 1 must read "Running Somfy version <version>"; the generic "Running tab version" string must be gone). Migration sim 31/31 unchanged. Markers: tab info, brain VERSION, verfn VERSION, version.json -> 0.7.16; `somfyupd-bootstrap.json` re-mirrored.
+
 ## [0.7.15] - 2026-12-10
 
 ### Fixed

@@ -11,7 +11,7 @@ Zonwering & Klimaat (Somfy Tahoma) Node-RED flow tab, extracted from a HeishaMoN
 - Sun in/out logic: 6x per-room `Functie <room>` nodes decide up/down from indoor room temperature (globals `Climate.<Room>.Temperature`), light sensor and per-room setpoints.
 - Home Assistant integration: cover commands via `api-call-service`, plus `Process HA Blinds Command` for HA-driven control and state sync back to the dashboard.
 - Manual override via wall buttons (`function knopbediening`, `Sunscreen.ManualOverride`).
-- Self-update from GitHub via the dashboard `Update` group ([Check for updates] / [Update from GitHub]), HeishamonNR-ha-bridge pattern — see "Self-update from GitHub" below.
+- Self-update from GitHub via the dashboard `Somfy update` group ([Check for updates] / [Update from GitHub]), HeishamonNR-ha-bridge pattern — see "Self-update from GitHub" below.
 - Wind alarm via link in `Wind`, fed by the Climate tab's link out `Wind` (ClimateNR).
 
 ## External dependencies (must exist on the target instance; local configs always win)
@@ -46,7 +46,7 @@ Never commit real values back into this repo; keep them in the instance (environ
 1. Prerequisites on the target Node-RED instance: an MQTT broker config, a Home Assistant websocket server config, the Tahoma local API reachable (`${TAHOMA_HOST}:8443`, login via the Tahoma app flow), and — for the automatic sun/wind logic — NR-Climate installed (its link out `f0556cd2fb75c2e1` feeds this tab's link in `Wind`, and it writes the `Climate.<Room>.Temperature` globals the `Functie <room>` nodes read).
 2. Import `zonneschermen-tab.json` (menu → Import). The merge is by node id; on a fresh instance the pinned config ids `92e5b2c.00a8b5` (MQTT broker) and `221b27c7aa8b6e72` (HA server) will not exist — re-point those two references to your local config nodes (or let the self-updater's rescue do it on first update).
 3. Fill in every `${PLACEHOLDER}` from "Deploy-time configuration" (Tahoma host + device OIDs, HA cover/sensor entities, Z-Wave button topics, MQTT blinds topics). Keep real values out of this repo.
-4. Deploy. The tab now shows the `Update` group — from here on, [Check for updates] / [Update from GitHub] keep the tab current from this repo.
+4. Deploy. The tab now shows the `Somfy update` group — from here on, [Check for updates] / [Update from GitHub] keep the tab current from this repo.
 5. Verify structure any time with `node test/harness.js` from this repo.
 
 ## Bootstrap the self-updater on a live old-flow instance (one-time migration)
@@ -54,7 +54,7 @@ Never commit real values back into this repo; keep them in the instance (environ
 For an instance still running the old (pre-repo) flow, the migration is **additive — do NOT delete the old tab first**. The repo tab ships `${...}` placeholders, not values; the values that fill them live in the old tab's nodes, and the updater's carry-over merge reads them from there. Removing the old tab before updating would destroy exactly the values the merge needs and leave 24 field values + 8 code values to refill by hand.
 
 1. Download `somfyupd-bootstrap.json` (13 nodes since v0.7.6: the Update dashboard group, updater brain, http/catch/toast/debug, three buttons, version/boot). It contains zero house values; its wires are all internal; its `z`/group/tab references point at the ids the old flow already has.
-2. Node-RED menu → Import → select the file → Import. The nodes land on the existing `Somfy Tahoma APIs` tab and the `Update` group appears on the existing `Zonwering & Klimaat` dashboard page. Nothing existing is modified or removed.
+2. Node-RED menu → Import → select the file → Import. The nodes land on the existing `Somfy Tahoma APIs` tab and the `Somfy update` group appears on the existing `Zonwering & Klimaat` dashboard page. Nothing existing is modified or removed.
 3. Deploy. You now have the [Check for updates] / [Update from GitHub] / [Rollback last update] buttons.
 4. Press [Update from GitHub]. The brain downloads the pinned tab, validates the version marker, carries your 24 local field values over, fills the 8 code placeholders in the Sync node from those same values, checks the palette, and deploys the merged flow atomically. Expected toast: "24 local value(s) kept. 8 value(s) filled into code."
 5. Verify: Tahoma polling (Current State widgets update), a screen command, the dashboard toggles following HA state. Anything off → [Rollback last update] re-deploys the pre-update snapshot.
@@ -64,7 +64,7 @@ For an instance still running the old (pre-repo) flow, the migration is **additi
 
 ## Self-update from GitHub (since v0.3.0)
 
-The tab can update itself from this repo, HeishamonNR-ha-bridge pattern: the `Update` dashboard group has [Check for updates] (fetches the pinned `version.json`, no changes), [Update from GitHub] (downloads the pinned `zonneschermen-tab.json` and deploys it through the local Node-RED Admin API) and, since v0.6.0, [Rollback last update]. The deploy merges by node id and replaces only this tab's nodes — link and config contracts with NR-Climate / HeishaMoNR stay intact. The downloaded file must carry the tab version in the tab node `info` and match `version.json`; a dashboard-framework switch is refused.
+The tab can update itself from this repo, HeishamonNR-ha-bridge pattern: the `Somfy update` dashboard group has [Check for updates] (fetches the pinned `version.json`, no changes), [Update from GitHub] (downloads the pinned `zonneschermen-tab.json` and deploys it through the local Node-RED Admin API) and, since v0.6.0, [Rollback last update]. The deploy merges by node id and replaces only this tab's nodes — link and config contracts with NR-Climate / HeishaMoNR stay intact. The downloaded file must carry the tab version in the tab node `info` and match `version.json`; a dashboard-framework switch is refused.
 
 Since v0.7.3 the update outcome is persistent: every phase writes the Update status field and the result (success, failure or rollback) is stored in file context and restored on boot, so a deploy whose response dies in the flow restart still shows its result. Since v0.7.10 `version.json` and the tab file are fetched through the GitHub API contents endpoint (base64 envelope, ~60 s cache) instead of raw.githubusercontent, whose per-edge caches can serve stale files right after a push; the `flowUrl` pin check accepts both the raw and the GitHub API prefixes of this repo.
 
