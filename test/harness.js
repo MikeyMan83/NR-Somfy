@@ -159,8 +159,8 @@ check(verfnVersion === repoVersion, `verfn VERSION "${verfnVersion}" != version.
 check(verfnNode && verfnNode.outputs === 2, 'verfn must have 2 outputs (version + status)');
 check(verfnNode && JSON.stringify(verfnNode.wires) === JSON.stringify([['somfyupd.ui.version'], ['somfyupd.ui.github']]),
   'verfn must wire output 1 -> Version, output 2 -> Update status');
-check(verfnNode && verfnNode.func.includes("context.get('lastUpdate', 'file')"), 'verfn must restore lastUpdate from file context');
-check((brainNode && brainNode.func || '').includes("context.set('lastUpdate'"), 'brain must persist lastUpdate to file context on success/failure');
+check(verfnNode && verfnNode.func.includes("flow.get('lastUpdate', 'file')"), 'v0.7.20: verfn must restore lastUpdate from FLOW context (node context is private per node)');
+check((brainNode && brainNode.func || '').includes("flow.set('lastUpdate'"), 'v0.7.20: brain must persist lastUpdate to FLOW context on success/failure');
 check((brainNode && brainNode.func || '').includes('flowRetries'), 'brain must retry the tab download once on version skew (v0.7.4, CDN cache race)');
 check((brainNode && brainNode.func || '').includes("api.github.com/repos/"), 'brain must fall back to the GitHub API on skew retry (v0.7.8: raw edge ignores no-cache)');
 check((brainNode && brainNode.func || '').includes("base64"), 'brain must decode the GitHub API base64 content envelope (v0.7.8)');
@@ -500,17 +500,19 @@ if (palApi) {
 // same code path [Update from GitHub] takes on a real instance.
 (function brainSimulation() {
   const store = {};
+  const flowStore = {};
   const ctx = { get: (k) => store[k], set: (k, v) => { store[k] = v; } };
+  const flowMock = { get: (k) => flowStore[k], set: (k, v) => { flowStore[k] = v; } };
   const envMock = { get: () => undefined };
   let brainFn;
   try {
-    brainFn = new Function('context', 'env', 'msg', 'node', brainNode.func + '\n');
+    brainFn = new Function('context', 'flow', 'env', 'msg', 'node', brainNode.func + '\n');
   } catch (e) {
     check(false, 'brain does not parse as a function body: ' + e.message);
     return;
   }
   const nodeMock = { log: () => {}, status: () => {}, warn: () => {}, error: () => {} };
-  const run = (m) => brainFn(ctx, envMock, m, nodeMock);
+  const run = (m) => brainFn(ctx, flowMock, envMock, m, nodeMock);
 
   const live = JSON.parse(JSON.stringify(nodes))
     .filter(n => !(n.id || '').startsWith('somfyupd.'))
@@ -564,8 +566,16 @@ if (palApi) {
   r = run({ somfyPhase: 'nodes', statusCode: 200, payload: pal });
   check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'deploy' && r[0].method === 'POST',
     'sim: palette OK should produce the deploy POST');
-  check(store.lastUpdate && String(store.lastUpdate.status).indexOf('deploying ' + repoVersion) === 0,
-    'sim: the deploy POST must be preceded by a deploying marker in lastUpdate (v0.7.15 boot self-heal)');
+  check(flowStore.lastUpdate && String(flowStore.lastUpdate.status).indexOf('deploying ' + repoVersion) === 0,
+    'sim: the deploy POST must be preceded by a deploying marker in lastUpdate (v0.7.15 boot self-heal; v0.7.20 flow scope)');
+  // v0.7.20 cross-node regression (the live v0.7.3-v0.7.19 bug): node context
+  // is private PER NODE, so verfn boots with its own EMPTY node context and
+  // must find the brain-written marker through the shared FLOW context store.
+  const verfnBootFn = new Function('context', 'flow', 'env', 'msg', 'node', verfnNode.func + '\n');
+  const vb = verfnBootFn({ get: () => undefined, set: () => {} }, flowMock, { get: () => undefined }, {}, { log: () => {} });
+  check(Array.isArray(vb) && String(vb[1].payload).indexOf(repoVersion) !== -1 &&
+        String(vb[1].payload).indexOf('verified at boot') !== -1,
+    'sim: verfn must heal the brain-written deploying marker via FLOW context, booting with an empty node context (v0.7.20)');
   let depBody = null;
   try { depBody = JSON.parse(r[0].payload); } catch (e) {}
   check(depBody && !Array.isArray(depBody) && Array.isArray(depBody.flows) && depBody.rev === 'sim-rev-1',
@@ -597,8 +607,8 @@ if (palApi) {
   r = run({ somfyPhase: 'deploy', statusCode: 200 });
   check(Array.isArray(r) && r[1] && r[1].payload.indexOf('kept') !== -1,
     'sim: success toast should report carried values');
-  check(store.lastUpdate && String(store.lastUpdate.status).indexOf('ok') !== -1,
-    'sim: deploy success must persist lastUpdate (survives restart, unlike the toast)');
+  check(flowStore.lastUpdate && String(flowStore.lastUpdate.status).indexOf('ok') !== -1,
+    'sim: deploy success must persist lastUpdate in FLOW context (survives restart, unlike the toast; v0.7.20)');
   check(String((r[2] || {}).payload).indexOf(String(stNow.report.carried)) !== -1,
     'sim: status field should mention the carried count');
 
@@ -610,8 +620,8 @@ if (palApi) {
   check(String((r[2] || {}).payload).indexOf('Rolling back') !== -1, 'sim: rollback button status wrong');
   r = run({ somfyPhase: 'rbflows', statusCode: 200, payload: { flows: [], rev: 'sim-rev-2' } });
   check(Array.isArray(r) && r[0] && r[0].method === 'POST', 'sim: rbflows should POST the snapshot');
-  check(store.lastUpdate && String(store.lastUpdate.status).indexOf('deploying rollback') === 0,
-    'sim: the rollback POST must be preceded by a deploying marker (v0.7.15)');
+  check(flowStore.lastUpdate && String(flowStore.lastUpdate.status).indexOf('deploying rollback') === 0,
+    'sim: the rollback POST must be preceded by a deploying marker in FLOW context (v0.7.15; v0.7.20 flow scope)');
   let rolledBody = null;
   try { rolledBody = JSON.parse(r[0].payload); } catch (e) {}
   check(r[0].headers && r[0].headers['Node-RED-API-Version'] === 'v2' && r[0].headers['Node-RED-Deployment-Type'] === 'full' &&
@@ -725,19 +735,20 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
   check(bf.indexOf("'deploying rollback'") !== -1 &&
         bf.indexOf("'deploying rollback'") < bf.indexOf("JSON.stringify({ flows: st.snapshot.flows, rev: rev })"),
     'v0.7.15: brain must write the deploying marker BEFORE the rollback deploy POST');
-  check(bf.indexOf("context.set('lastUpdate', { status: 'failed: rev conflict'") !== -1,
+  check(bf.indexOf("flow.set('lastUpdate', { status: 'failed: rev conflict'") !== -1,
     'v0.7.15: brain must persist the update 409 outcome (no restart happens on 409, so it can)');
   check((verfnNode.func || '').indexOf("last.status.indexOf('deploying ') === 0") !== -1 &&
         verfnNode.func.indexOf('did NOT complete') !== -1,
     'v0.7.15: verfn boot must turn a deploying marker into a verdict (match / rollback / incomplete)');
 
   // functional verfn self-heal sim (file-context mock, no restart involved)
-  const store = {};
-  const ctx2 = { get: (k) => store[k], set: (k, v) => { store[k] = v; } };
+  const store = {};   // v0.7.20: shared FLOW-context store (the markers cross nodes)
+  const ctx2 = { get: () => undefined, set: () => {} };  // verfn's own node context: empty, as on a real instance
+  const flow2 = { get: (k) => store[k], set: (k, v) => { store[k] = v; } };
   let verfnFn;
-  try { verfnFn = new Function('context', 'env', 'msg', 'node', verfnNode.func + '\n'); }
+  try { verfnFn = new Function('context', 'flow', 'env', 'msg', 'node', verfnNode.func + '\n'); }
   catch (e) { check(false, 'verfn does not parse: ' + e.message); return; }
-  const boot = () => verfnFn(ctx2, { get: () => undefined }, {}, { log: () => {} });
+  const boot = () => verfnFn(ctx2, flow2, { get: () => undefined }, {}, { log: () => {} });
   store.lastUpdate = { status: 'deploying ' + repoVersion, at: '2026-12-10T12:00:00.000Z' };
   let rv = boot();
   check(Array.isArray(rv) && String(rv[1].payload).indexOf(repoVersion) !== -1 &&
@@ -761,6 +772,26 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
   rv = boot();
   check(String(rv[1].payload).indexOf('ok: running') !== -1 && String(rv[1].payload).indexOf('deploying') === -1,
     'verfn sim: a plain recorded outcome must still restore as-is (v0.7.15)');
+})();
+
+// --- v0.7.20: lastUpdate lives in FLOW context, not node context ---
+// Live-found 10 Dec (via the flow-manager context investigation + Climate's
+// live-proven flow.get/set pattern): Node-RED node context is private PER
+// NODE. somfyupd.brain wrote every marker to its own node context and
+// somfyupd.verfn read its own, always-empty one - the boot self-heal verdict
+// could never fire ("No self-update recorded" after every update). All
+// lastUpdate access now goes through FLOW context ('file' store), like
+// NR-Climate's clu0013/clu0052, which is live-proven on the same instance.
+(function v0720() {
+  const bf2 = brainNode.func, vf2 = verfnNode.func;
+  check(bf2.indexOf("context.set('lastUpdate'") === -1 && bf2.indexOf("context.get('lastUpdate'") === -1,
+    'v0.7.20: brain must not touch lastUpdate through node context');
+  check(vf2.indexOf("context.set('lastUpdate'") === -1 && vf2.indexOf("context.get('lastUpdate'") === -1,
+    'v0.7.20: verfn must not touch lastUpdate through node context');
+  check(bf2.split("flow.set('lastUpdate'").length - 1 === 7,
+    'v0.7.20: brain must write exactly 7 lastUpdate outcomes via flow context (fail / deploying / deploying-rollback / rolled-back / rollback-409 / ok / update-409)');
+  check(vf2.split("flow.set('lastUpdate'").length - 1 === 3 && vf2.split("flow.get('lastUpdate', 'file')").length - 1 === 1,
+    'v0.7.20: verfn must read the marker once from flow file context and persist 3 healed verdicts');
 })();
 
 // --- v0.7.17: dead globals fixed + the MIN_DAAL setting widget (NR-Climate v0.6.9 companion) ---

@@ -7,6 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 
+## [0.7.20] - 2026-12-10
+
+### Fixed
+- The boot self-heal verdict never fired live ("No self-update recorded on this instance yet." after every update). Root cause, found via the flow-manager context investigation and verified against the repo sources: Node-RED NODE context is private PER NODE. The brain wrote every lastUpdate marker (the v0.7.3 persistent status and the v0.7.15 'deploying <version>' in-flight markers) to somfyupd.brain's own node context, while somfyupd.verfn read its own, always-empty one - the two nodes could never see each other's state, in any store. All lastUpdate reads and writes now go through FLOW context (file store), mirroring NR-Climate's clu0013/clu0052 pattern, which is live-proven on the same instance ("Update deployed: ok, v0.6.9 (verified at boot)"). The brain-internal 'st' machine state stays in node context (same node, correct). Note: a [Rollback last update] to a pre-0.7.20 snapshot restores the old, broken verfn behaviour.
+
+### Verified
+- Harness 277 pass / 0 fail (v0.7.20: brain/verfn must not touch lastUpdate through node context; the brain writes exactly 7 outcomes via flow context; verfn reads the marker once from flow file context and persists 3 healed verdicts; the boot fixtures now model node context as private per node; new cross-node regression - the REAL brain writes the deploying marker, then verfn boots with an empty node context and must heal it via the shared flow store). Migration sim 34/34 unchanged in count (the brain now runs with separate node-context and flow-context stores; the marker assert reads the flow store).
+
 ## [0.7.19] - 2026-12-10
 
 ### Changed

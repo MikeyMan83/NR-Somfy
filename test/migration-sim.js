@@ -39,12 +39,14 @@ const DEAD_SUBFLOW = [
 const instanceFlows = live.concat(JSON.parse(JSON.stringify(boot))).concat(DEAD_SUBFLOW);
 
 // run the real brain
-const store = {};
+const store = {};       // the brain node's own context (st state)
+const flowStore = {};   // shared flow-context store (v0.7.20: lastUpdate lives here)
 const ctx = { get: k => store[k], set: (k, v) => { store[k] = v; } };
+const flowMock = { get: k => flowStore[k], set: (k, v) => { flowStore[k] = v; } };
 const envMock = { get: () => undefined };
-const brainFn = new Function('context', 'env', 'msg', 'node', brainNode.func + '\n');
+const brainFn = new Function('context', 'flow', 'env', 'msg', 'node', brainNode.func + '\n');
 const nodeMock = { log: () => {}, status: () => {}, warn: () => {}, error: () => {} };
-const run = m => brainFn(ctx, envMock, m, nodeMock);
+const run = m => brainFn(ctx, flowMock, envMock, m, nodeMock);
 
 let r = run({ payload: 'update' });
 check(Array.isArray(r) && r[0] && r[0].url.includes('version.json'), 'update button fetches version.json');
@@ -110,7 +112,7 @@ check(!deployed.find(n => n.id === '090dd6fdbc576709' || n.z === '090dd6fdbc5767
 r = run({ somfyPhase: 'deploy', statusCode: 200 });
 const toast = (r && r[1] && r[1].payload) || '';
 check(toast.includes('24 local value(s) kept'), `toast missing kept count: ${toast}`);
-check(store.lastUpdate && String(store.lastUpdate.status).indexOf('ok') !== -1, 'deploy success persists lastUpdate to file context (v0.7.3)');
+check(flowStore.lastUpdate && String(flowStore.lastUpdate.status).indexOf('ok') !== -1, 'deploy success persists lastUpdate to flow file context (v0.7.3; v0.7.20 flow scope)');
 check(toast.includes('8 value(s) filled into code'), `toast missing code fills: ${toast}`);
 check(toast.includes('Dead node(s) removed'), `toast missing the dead-node sweep report: ${toast}`);
 check(toast.includes(repoVersion), 'toast mentions the new version');
