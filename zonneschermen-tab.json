@@ -1130,7 +1130,7 @@
     "width": 0,
     "height": 0,
     "name": "",
-    "label": "Gym   ",
+    "label": "Gym",
     "format": "{{msg.payload}}",
     "layout": "row-spread",
     "className": "",

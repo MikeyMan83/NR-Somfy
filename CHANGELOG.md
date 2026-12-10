@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Verified
 - Harness 258 -> 260 (+2: verfn output 1 must read "Running Somfy version <version>"; the generic "Running tab version" string must be gone). Migration sim 31/31 unchanged. Markers: tab info, brain VERSION, verfn VERSION, version.json -> 0.7.16; `somfyupd-bootstrap.json` re-mirrored.
 
+- Amendment before first install (2026-12-10, screenshot review): trim the trailing spaces from the Current State `Gym` text label (cosmetic). No version bump: v0.7.16 was never installed on the instance when amended (v0.6.7 amendment precedent).
 ## [0.7.15] - 2026-12-10
 
 ### Fixed
