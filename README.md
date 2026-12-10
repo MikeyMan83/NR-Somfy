@@ -2,7 +2,7 @@
 
 Zonneschermen (Somfy Tahoma) Node-RED flow tab, extracted from a HeishaMoNR-based Node-RED instance (NR 5.0.1, dashboard DB1).
 
-- `zonneschermen-tab.json` - complete flow tab `Somfy Tahoma APIs`: 168 nodes = 161 flow nodes + tab node + dashboard ui_tab `Zonneschermen` + 5 ui_groups (Input, Current State, Chart, Control, Update). Baseline v0.1.0, extracted from the flows export of 2026-12-02 and byte-verified against the source instance.
+- `zonneschermen-tab.json` - complete flow tab `Somfy Tahoma APIs`: 160 nodes = 153 flow nodes + tab node + dashboard ui_tab `Zonneschermen` + 5 ui_groups (Input, Current State, Chart, Control, Update). Baseline v0.1.0 (168 nodes at the 2026-12-02 extraction, byte-verified against the source instance); the structure has evolved id-stably since (see CHANGELOG).
 - `version.json` - tab version; bump on every change (same protocol as HeishamonNR-update-tab).
 
 ## Contents (what the tab does)
@@ -22,7 +22,7 @@ Zonneschermen (Somfy Tahoma) Node-RED flow tab, extracted from a HeishaMoNR-base
 - Tahoma local API reachable at `${TAHOMA_HOST}:8443` (deploy-time value, see "Deploy-time configuration").
 
 ## Global context written
-`Sunscreen.*`, `Tahoma.*` (Light_Up/Light_Down), `Climate.Humidity.Delta` (via the Humidity Delta trio, see backlog).
+`Sunscreen.*`, `Tahoma.*` (Light_Up/Light_Down), `Climate.Humidity.Delta` (via the Humidity Delta duo, see backlog).
 
 ## Deploy-time configuration
 
@@ -53,7 +53,7 @@ Never commit real values back into this repo; keep them in the instance (environ
 
 For an instance still running the old (pre-repo) flow, the migration is **additive — do NOT delete the old tab first**. The repo tab ships `${...}` placeholders, not values; the values that fill them live in the old tab's nodes, and the updater's carry-over merge reads them from there. Removing the old tab before updating would destroy exactly the values the merge needs and leave 24 field values + 8 code values to refill by hand.
 
-1. Download `somfyupd-bootstrap.json` (12 nodes: the Update dashboard group, updater brain, http/catch/toast, three buttons, version/boot). It contains zero house values; its wires are all internal; its `z`/group/tab references point at the ids the old flow already has.
+1. Download `somfyupd-bootstrap.json` (13 nodes since v0.7.6: the Update dashboard group, updater brain, http/catch/toast/debug, three buttons, version/boot). It contains zero house values; its wires are all internal; its `z`/group/tab references point at the ids the old flow already has.
 2. Node-RED menu → Import → select the file → Import. The nodes land on the existing `Somfy Tahoma APIs` tab and the `Update` group appears on the existing `Zonneschermen` dashboard page. Nothing existing is modified or removed.
 3. Deploy. You now have the [Check for updates] / [Update from GitHub] / [Rollback last update] buttons.
 4. Press [Update from GitHub]. The brain downloads the pinned tab, validates the version marker, carries your 24 local field values over, fills the 8 code placeholders in the Sync node from those same values, checks the palette, and deploys the merged flow atomically. Expected toast: "24 local value(s) kept. 8 value(s) filled into code."
@@ -65,6 +65,8 @@ For an instance still running the old (pre-repo) flow, the migration is **additi
 ## Self-update from GitHub (since v0.3.0)
 
 The tab can update itself from this repo, HeishamonNR-ha-bridge pattern: the `Update` dashboard group has [Check for updates] (fetches the pinned `version.json`, no changes), [Update from GitHub] (downloads the pinned `zonneschermen-tab.json` and deploys it through the local Node-RED Admin API) and, since v0.6.0, [Rollback last update]. The deploy merges by node id and replaces only this tab's nodes — link and config contracts with NR-Climate / HeishaMoNR stay intact. The downloaded file must carry the tab version in the tab node `info` and match `version.json`; a dashboard-framework switch is refused.
+
+Since v0.7.3 the update outcome is persistent: every phase writes the Update status field and the result (success, failure or rollback) is stored in file context and restored on boot, so a deploy whose response dies in the flow restart still shows its result. Since v0.7.10 `version.json` and the tab file are fetched through the GitHub API contents endpoint (base64 envelope, ~60 s cache) instead of raw.githubusercontent, whose per-edge caches can serve stale files right after a push; the `flowUrl` pin check accepts both the raw and the GitHub API prefixes of this repo.
 
 ### Drop-in model (since v0.6.0): the instance owns the values, the repo owns the structure
 
@@ -90,7 +92,7 @@ Optional Admin API settings (env vars, never committed): `SOMFY_ADMIN_BASE` (def
 - Done: README "Install on a new instance" section (prerequisites, config-id repointing, placeholder checklist, bootstrap import, then self-update).
 
 ### P3 — Flow refactors (from the 2026-12-02 cross-tab audit)
-1. Move the Humidity Delta trio (ui_numeric `Humidity Delta` `49c3b978953fb95a`, function `Humidity delta setpoint` `8449feef0457e754`, `Load on boot` `7959359c92833e92`) to NR-Climate: it stores `Climate.Humidity.Delta`, consumed by the Climate tab's WTW ventilation control (coordinate with the NR-Climate chat; NR-Climate lists this as its backlog item 4).
+1. Move the Humidity Delta duo (ui_numeric `Humidity Delta` `49c3b978953fb95a`, function `Humidity delta setpoint` `8449feef0457e754`) to NR-Climate: it stores `Climate.Humidity.Delta`, consumed by the Climate tab's WTW ventilation control (coordinate with the NR-Climate chat; NR-Climate lists this as its backlog item 4). Its old `Load on boot` companion (`7959359c92833e92`) was consolidated into the boot loader's `LOADS` table in v0.7.0.
 2. Done in v0.7.0: 10x `Load on boot` consolidated into one `Load on boot (all widgets)` with a per-output `LOADS` table (id `fc59f9630da6600b` kept).
 3. Template-ize the 4x `Switchtemp <room>` numerics + per-room `Functie <room>` nodes (also shrinks the hardcoded `ROOMS` map in the up/down router).
 4. Split the shared `Zonneschermen` dashboard page (owned here) once NR-Climate gets its own page.
@@ -106,11 +108,12 @@ Optional Admin API settings (env vars, never committed): `SOMFY_ADMIN_BASE` (def
 - v0.6.2: catch node re-scoped to this updater's own http node (was `habridge.http`, a bridge leftover), button topics fixed, `somfyupd-bootstrap.json` one-time migration file added; see CHANGELOG.
 - Docs: install-on-a-new-instance guide (P2).
 - v0.7.0: 10x `Load on boot` consolidated into one boot loader (P3.2); see CHANGELOG.
+- v0.7.1 - v0.7.11: NR 5.0.1 live-migration hardening - Admin API v2 + `Node-RED-Deployment-Type: full`, 60 s http timeout + scoped catch, persistent update status, CDN-staleness fixes ending in GitHub-API fetches, dead-toggle fix (ui_switch `topicType: str`), editor layout restore; see CHANGELOG.
 
 ## Import / merge model
 This repo is the versioned source of the tab; merge into the running flow by node id. Node ids are unchanged from the source instance, so shared config nodes (MQTT broker, HA server) and link in/out contracts keep working. Since v0.2.0 house-specific values (Tahoma host, HA entity names, Z-Wave/MQTT topics) are `${PLACEHOLDER}`s — fill them in at deploy time, see "Deploy-time configuration".
 
 ## Test
-`node test/harness.js` - structural assertions: tab node id/label, unique ids, wires stay in-tab, link contracts, config-id allowlists, owned ui_groups, no subflow instances, version.json semver. Plus updater fixtures since v0.6.0: version sync (version.json == tab info marker == brain VERSION == verfn VERSION), rollback wiring, the REAL carry-over and palette code executed against a filled-instance bootstrap fixture, and a full phase-by-phase brain simulation (update -> download -> merge -> palette -> deploy -> rollback). Since v0.6.1: func-placeholder fixtures (substitution, conflict refusal, orphan reporting) and E2E assertions that the deployed Sync node carries the instance entity ids while updater code deploys untouched. Since v0.6.2: catch-scope + button-topic assertions and `somfyupd-bootstrap.json` subset checks (exact copy of the tab's updater nodes, internally wired, placeholder-free), 173/173.
+`node test/harness.js` - structural assertions: tab node id/label, unique ids, wires stay in-tab, link contracts, config-id allowlists, owned ui_groups, no subflow instances, version.json semver. Plus updater fixtures since v0.6.0: version sync (version.json == tab info marker == brain VERSION == verfn VERSION), rollback wiring, the REAL carry-over and palette code executed against a filled-instance bootstrap fixture, and a full phase-by-phase brain simulation (update -> download -> merge -> palette -> deploy -> rollback). Since v0.6.1: func-placeholder fixtures (substitution, conflict refusal, orphan reporting) and E2E assertions that the deployed Sync node carries the instance entity ids while updater code deploys untouched. Since v0.6.2: catch-scope + button-topic assertions and `somfyupd-bootstrap.json` subset checks (exact copy of the tab's updater nodes, internally wired, placeholder-free), 214/214.
 
-`node test/migration-sim.js` - simulates the one-time live migration path (old filled flow + imported `somfyupd-bootstrap.json` → [Update from GitHub] → deploy → rollback) with the REAL brain code and asserts the first-update report (24 values kept, 8 code fills, 0 unfilled), 19/19.
+`node test/migration-sim.js` - simulates the one-time live migration path (old filled flow + imported `somfyupd-bootstrap.json` → [Update from GitHub] → deploy → rollback) with the REAL brain code and asserts the first-update report (24 values kept, 8 code fills, 0 unfilled), 30/30.
