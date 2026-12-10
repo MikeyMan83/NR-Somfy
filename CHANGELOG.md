@@ -69,6 +69,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Editor layout tidied (cosmetic only, ids/wires untouched): all 153 on-tab nodes re-gridded in rough reading order (8 columns, 240x90 pitch, from 120,120) — was scattered over x 0-4040 / y 0-1820 with 2 overlapping nodes, now 0 overlaps.
 - Markers at 0.7.9. Harness 213/213, migration sim 30/30. Deploy via [Check for updates] / [Update from GitHub].
 
+## [0.7.10] - 2026-12-10
+
+### Fixed
+- [Check for updates] could still report a stale version ("up to date (0.7.7)") because version.json was fetched from raw.githubusercontent, whose per-PoP edge caches ignore the request-side no-cache header. Both `version.json` and the tab file are now fetched from the **GitHub API contents endpoint** (`api.github.com/repos/MikeyMan83/NR-Somfy/contents/…`, ~60 s cache, base64 envelope decoded in the brain), so version and tab always come from the same fresh source and can never skew across edges. The `flowUrl` pin check accepts both the raw and API prefixes pinned to this repo.
+- Harness 214/214, migration sim 30/30. All four version markers at 0.7.10; bootstrap re-mirrored.
+
 ## [Unreleased]
 
 ## [0.6.2] - 2026-12-03
