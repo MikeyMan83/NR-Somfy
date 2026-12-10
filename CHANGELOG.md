@@ -45,6 +45,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - [Check for updates] kept reporting a stale version after a push: raw.githubusercontent.com ignores `?t=` cache-busters (objects are cached per path, max-age=300, and per edge PoP), so the NAS could be served an old version.json from its edge while other PoPs serve the new one. All GitHub raw fetches (version.json, tab download, skew retry) now send `Cache-Control: no-cache` + `Pragma: no-cache`, forcing revalidation against the origin.
 - Harness 195/195 (no-cache header checks, sim-level on the version.json fetch), migration sim 28/28. All four version markers at 0.7.5; somfyupd-bootstrap.json re-mirrored.
 
+## [0.7.6] - 2026-12-10
+
+### Added
+- Observability for the self-updater (the deploy kept not applying with no visible error): new debug node `somfyupd.debug` ("updater HTTP traffic") fanned out from `somfyupd.http`, so every Admin API/GitHub response (with statusCode) shows in the debug sidebar; the brain now also `node.log`s each phase and every response status (`[NR-Somfy] button/ver/flow/GET /flows/GET /nodes/deploy POST … HTTP <code>`) plus `FAIL:` lines, visible in the Node-RED runtime log.
+- Updater set is now 13 nodes (bootstrap file re-mirrored). Harness 204/204 (debug wiring + log markers), migration sim 28/28 (node mock injected). All four version markers at 0.7.6.
+
 ## [Unreleased]
 
 ## [0.6.2] - 2026-12-03

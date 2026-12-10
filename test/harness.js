@@ -21,8 +21,8 @@ const path = require('path');
 const CFG = {
   harnessName: 'SomfyNR harness',
   tabFile: 'zonneschermen-tab.json',
-  totalNodes: 159,
-  tabNodes: 152,               // flow nodes with z == tabId
+  totalNodes: 160,
+  tabNodes: 153,               // flow nodes with z == tabId
   tabId: '743a62898f598be4',
   tabLabel: 'Somfy Tahoma APIs',
   ownedUiTab: '21daaeaaf5421973',           // ui_tab "Zonneschermen"
@@ -183,6 +183,12 @@ for (const g of nodes.filter(n => n.type === 'ui_group')) {
   orderSeen[g.order] = g.id;
 }
 check(!orderDup, `duplicate ui_group order on the page: ${JSON.stringify(orderSeen)}`);
+// v0.7.6: observability - debug node on the shared http node + phase logs in the brain
+const dbgNode = byId.get('somfyupd.debug');
+check(!!dbgNode && dbgNode.type === 'debug' && dbgNode.tosidebar === true, 'somfyupd.debug missing or not to-sidebar');
+check(httpNode && JSON.stringify(httpNode.wires) === JSON.stringify([['somfyupd.brain', 'somfyupd.debug']]),
+  'somfyupd.http must fan out to brain + debug node');
+check((brainNode && brainNode.func || '').includes('[NR-Somfy] deploy POST response'), 'brain must node.log the deploy POST response');
 
 // --- bootstrap file (v0.6.2): one-time drop-in for an old-flow instance ---
 const bootPath = path.join(root, 'somfyupd-bootstrap.json');
@@ -436,12 +442,13 @@ if (palApi) {
   const envMock = { get: () => undefined };
   let brainFn;
   try {
-    brainFn = new Function('context', 'env', 'msg', brainNode.func + '\n');
+    brainFn = new Function('context', 'env', 'msg', 'node', brainNode.func + '\n');
   } catch (e) {
     check(false, 'brain does not parse as a function body: ' + e.message);
     return;
   }
-  const run = (m) => brainFn(ctx, envMock, m);
+  const nodeMock = { log: () => {}, status: () => {}, warn: () => {}, error: () => {} };
+  const run = (m) => brainFn(ctx, envMock, m, nodeMock);
 
   const live = JSON.parse(JSON.stringify(nodes))
     .filter(n => !(n.id || '').startsWith('somfyupd.'))

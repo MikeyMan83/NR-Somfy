@@ -34,8 +34,9 @@ const instanceFlows = live.concat(JSON.parse(JSON.stringify(boot)));
 const store = {};
 const ctx = { get: k => store[k], set: (k, v) => { store[k] = v; } };
 const envMock = { get: () => undefined };
-const brainFn = new Function('context', 'env', 'msg', brainNode.func + '\n');
-const run = m => brainFn(ctx, envMock, m);
+const brainFn = new Function('context', 'env', 'msg', 'node', brainNode.func + '\n');
+const nodeMock = { log: () => {}, status: () => {}, warn: () => {}, error: () => {} };
+const run = m => brainFn(ctx, envMock, m, nodeMock);
 
 let r = run({ payload: 'update' });
 check(Array.isArray(r) && r[0] && r[0].url.includes('version.json'), 'update button fetches version.json');
