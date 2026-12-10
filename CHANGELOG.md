@@ -7,6 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 
+## [0.7.12] - 2026-12-10
+
+### Fixed
+- Four-repo consistency round (with HeishamonNR-ha-bridge, NR-Climate and HeishamonNR-update-tab): [Rollback last update] re-deployed the pre-update snapshot with the rev captured at update time. If anything else deployed in between (an editor change, another tab's update), that rev was stale and the rollback POST would 409 forever. The rollback now re-reads `GET /flows` first (new `rbflows` phase) and POSTs the snapshot with a fresh rev — the pattern already proven live in HeishamonNR-ha-bridge v1.4.0. The token phase resumes `rbflows` when the rollback hit a 401 re-auth.
+- A rollback 409 (near-impossible now) gets its own actionable sentence on toast + status field instead of the generic "Update failed" wrapper; a failed rollback no longer leaves the rollback flag set (previously a later update deploy could be misreported as a rollback result).
+- Markers at 0.7.12. Harness 217/217, migration sim 31/31. Deploy via [Check for updates] / [Update from GitHub].
+
+
 ## [0.7.11] - 2026-12-10
 
 ### Fixed

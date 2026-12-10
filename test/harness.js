@@ -551,20 +551,33 @@ if (palApi) {
   check(String((r[2] || {}).payload).indexOf(String(stNow.report.carried)) !== -1,
     'sim: status field should mention the carried count');
 
-  // rollback re-deploys the snapshot byte-identically
+  // rollback: re-reads the CURRENT flows first (fresh rev), then re-deploys the
+  // snapshot byte-identically (v0.7.12)
   r = run({ payload: 'rollback' });
-  check(Array.isArray(r) && r[0] && r[0].method === 'POST', 'sim: rollback should POST the snapshot');
+  check(Array.isArray(r) && r[0] && r[0].method === 'GET' && r[0].somfyPhase === 'rbflows',
+    'sim: rollback must first GET /flows for a fresh rev (v0.7.12, bridge pattern)');
+  check(String((r[2] || {}).payload).indexOf('Rolling back') !== -1, 'sim: rollback button status wrong');
+  r = run({ somfyPhase: 'rbflows', statusCode: 200, payload: { flows: [], rev: 'sim-rev-2' } });
+  check(Array.isArray(r) && r[0] && r[0].method === 'POST', 'sim: rbflows should POST the snapshot');
   let rolledBody = null;
   try { rolledBody = JSON.parse(r[0].payload); } catch (e) {}
   check(r[0].headers && r[0].headers['Node-RED-API-Version'] === 'v2' && r[0].headers['Node-RED-Deployment-Type'] === 'full' &&
-        rolledBody && Array.isArray(rolledBody.flows) && rolledBody.rev === 'sim-rev-1',
-    'sim: rollback POST must be v2 {flows, rev} with Deployment-Type full');
+        rolledBody && Array.isArray(rolledBody.flows) && rolledBody.rev === 'sim-rev-2',
+    'sim: rollback POST must be v2 {flows, rev} with a FRESH rev and Deployment-Type full');
   const rolled = rolledBody ? rolledBody.flows : [];
   check(Array.isArray(rolled) && rolled.length === live.length &&
         !rolled.some(n => (n.id || '').startsWith('somfyupd.')),
     'sim: rollback body should be the pre-update snapshot');
   r = run({ somfyPhase: 'deploy', statusCode: 200 });
   check(String((r[1] || {}).payload).indexOf('Rollback') !== -1, 'sim: rollback deploy toast wrong');
+  // rollback 409 (near-impossible with the fresh rev): dedicated sentence on both surfaces
+  run({ payload: 'rollback' });
+  run({ somfyPhase: 'rbflows', statusCode: 200, payload: { flows: [], rev: 'sim-rev-3' } });
+  r = run({ somfyPhase: 'deploy', statusCode: 409 });
+  check(String((r[1] || {}).payload).indexOf('Rollback failed') !== -1 &&
+        String((r[2] || {}).payload).indexOf('Rollback failed') !== -1,
+    'sim: rollback 409 must have a dedicated sentence on both surfaces (v0.7.12)');
+
 
   // refusal path: unknown palette type blocks the deploy, nothing changes
   store.st = { pending: 'update', latest: { version: repoVersion, url: 'x' }, newFlow: JSON.parse(JSON.stringify(nodes)), merged: JSON.parse(JSON.stringify(nodes)) };

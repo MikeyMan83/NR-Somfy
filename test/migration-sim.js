@@ -103,12 +103,15 @@ check(store.lastUpdate && String(store.lastUpdate.status).indexOf('ok') !== -1, 
 check(toast.includes('8 value(s) filled into code'), `toast missing code fills: ${toast}`);
 check(toast.includes(repoVersion), 'toast mentions the new version');
 
-// rollback: pre-update snapshot == the old flow + bootstrap, byte-identical
+// rollback: re-reads the flows first (fresh rev), then re-deploys the pre-update
+// snapshot == the old flow + bootstrap, byte-identically (v0.7.12)
 r = run({ payload: 'rollback' });
+check(r[0] && r[0].method === 'GET' && r[0].somfyPhase === 'rbflows', 'rollback first re-reads GET /flows for a fresh rev (v0.7.12)');
+r = run({ somfyPhase: 'rbflows', statusCode: 200, payload: { flows: [], rev: 'simrev2' } });
 check(r[0].headers && r[0].headers['Node-RED-API-Version'] === 'v2' && r[0].headers['Node-RED-Deployment-Type'] === 'full', 'rollback POST carries v2 + Deployment-Type full');
 let rolledBody = null; try { rolledBody = JSON.parse(r[0].payload); } catch (e) {}
 const rolled = rolledBody ? rolledBody.flows : [];
-check(rolledBody && rolledBody.rev === 'simrev' && Array.isArray(rolled), 'rollback body is v2 {flows, rev}');
+check(rolledBody && rolledBody.rev === 'simrev2' && Array.isArray(rolled), 'rollback body is v2 {flows, rev} with the FRESH rev');
 check(Array.isArray(rolled) && rolled.length === instanceFlows.length, 'rollback body is the pre-update snapshot size');
 check(Array.isArray(rolled) && rolled.find(n => n.id === '337c6178de1af2a1') &&
       !rolled.find(n => n.id === '337c6178de1af2a1').func.includes('${HA_COVER_'), 'rollback keeps the old live func');
