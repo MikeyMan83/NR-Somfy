@@ -7,6 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 
+## [0.7.18] - 2026-12-10
+
+### Fixed
+- Dead-node sweep in the merge (live-found 10 Dec via the HA bridge v1.5.1 update failure): the live flows carry a dangling subflow definition "Zonnescherm service" (`090dd6fdbc576709`) whose registration died with its internals. Node-RED never loads it, its type never enters the palette, and every FULL-flow deploy pre-flight (HA bridge v1.5.x: "node type(s) not in palette: subflow (Zonnescherm service)") refuses the deploy until it is gone. The updater merge is the only sanctioned full-flow deploy path, so `deadSweep` (in the brain carryOver block) now strips the dead definition, its leftover internals (`z == its id`) and any orphaned instances (`subflow:090dd6fdbc576709`) from the deploy set - targeted by id/type only, nothing else is ever removed - and reports them ("Dead node(s) removed: ..." in the toast and the persistent status line). The [Rollback last update] snapshot still contains the dead node, so rollback restores the true pre-update state. The first [Update from GitHub] press installs this code; the NEXT press performs the sweep and clears the blocker for the bridge update. No tab nodes changed; the harness "no subflow instances" rule for the repo tab is untouched (the dead one lives on the instance only).
+
+### Verified
+- Harness 270 -> 277 (+7: deadSweep defined in the carryOver block, called on st.merged, id/type/name match, report wiring, toast segment, and a unit fixture proving exactly the dead definition/internal/instance are removed while a healthy subflow survives). Migration sim 31 -> 34 (+3: the fixture instance carries the dead subflow, the deploy body is free of it, the toast reports the sweep; carried 24 + funcFilled 8 unchanged, deploy still exactly the 162 tab nodes).
+
 ## [0.7.17] - 2026-12-10
 
 ### Fixed

@@ -1,11 +1,12 @@
 'use strict';
 /* Migration-path simulation: exactly what happens on the live instance.
  * - local flows = old flow (repo tab minus updater nodes, every placeholder
- *   filled with a stand-in REAL_ value) + the 12 bootstrap nodes imported
+ *   filled with a stand-in REAL_ value) + the 13 bootstrap nodes imported
  *   from somfyupd-bootstrap.json (nothing removed, nothing else touched)
  * - press [Update from GitHub] -> the REAL brain runs all phases
  * - asserts: carry-over fills all 24 field values + 8 func values, the deploy
- *   contains all 168 nodes, the Sync node func carries the instance values,
+ *   contains all 162 tab nodes free of the dead Zonnescherm-service subflow
+ *   (v0.7.18 sweep), the Sync node func carries the instance values,
  *   the toast reports what the real toast will report.
  */
 const fs = require('fs');
@@ -28,7 +29,14 @@ const live = tab.filter(n => !(n.id || '').startsWith('somfyupd.'))
       else if (v && typeof v === 'object') fill(v); } })(c); return c; });
 
 // the instance also runs everything else (other tabs/configs) - irrelevant here
-const instanceFlows = live.concat(JSON.parse(JSON.stringify(boot)));
+// v0.7.18 fixture: the live instance carries the dangling "Zonnescherm service"
+// subflow (broken definition + one leftover internal) that blocks every
+// full-flow deploy pre-flight (HA bridge v1.5.x) until the sweep removes it
+const DEAD_SUBFLOW = [
+  { id: '090dd6fdbc576709', type: 'subflow', name: 'Zonnescherm service', wires: [] },
+  { id: '090dd6fdbc576709.1', type: 'function', z: '090dd6fdbc576709', name: 'svc', func: 'return msg;', wires: [] },
+];
+const instanceFlows = live.concat(JSON.parse(JSON.stringify(boot))).concat(DEAD_SUBFLOW);
 
 // run the real brain
 const store = {};
@@ -70,6 +78,7 @@ const st = ctx.get('st') || {};
 check(st.report && st.report.carried === 24, `carried ${st.report && st.report.carried} != 24`);
 check(st.report && st.report.funcFilled === 8, `funcFilled ${st.report && st.report.funcFilled} != 8`);
 check(st.report && st.report.unfilled.length === 0, `unexpected unfilled: ${JSON.stringify(st.report && st.report.unfilled)}`);
+check(Array.isArray(st.report.dead) && st.report.dead.length === 2, `dead sweep removed ${JSON.stringify(st.report && st.report.dead)} != 2 (v0.7.18)`);
 
 const pal = [
   { types: ['inject', 'function', 'change', 'debug', 'catch', 'http request', 'json', 'smooth',
@@ -95,12 +104,15 @@ const depCatch = deployed && deployed.find(n => n.id === 'somfyupd.catch');
 check(depCatch && JSON.stringify(depCatch.scope) === '["somfyupd.http"]', 'deployed catch scope is somfyupd.http');
 const depUrl = deployed && deployed.find(n => n.name === 'Get Zonnescherm State');
 check(depUrl && /REAL_TAHOMA_HOST/.test(depUrl.url) && /REAL_TAHOMA_DEVICE_COVER_OID/.test(depUrl.url), 'Tahoma url carries instance values');
+check(!deployed.find(n => n.id === '090dd6fdbc576709' || n.z === '090dd6fdbc576709' || n.type === 'subflow:090dd6fdbc576709'),
+  'deploy body must be free of the dead Zonnescherm service subflow (v0.7.18 sweep)');
 
 r = run({ somfyPhase: 'deploy', statusCode: 200 });
 const toast = (r && r[1] && r[1].payload) || '';
 check(toast.includes('24 local value(s) kept'), `toast missing kept count: ${toast}`);
 check(store.lastUpdate && String(store.lastUpdate.status).indexOf('ok') !== -1, 'deploy success persists lastUpdate to file context (v0.7.3)');
 check(toast.includes('8 value(s) filled into code'), `toast missing code fills: ${toast}`);
+check(toast.includes('Dead node(s) removed'), `toast missing the dead-node sweep report: ${toast}`);
 check(toast.includes(repoVersion), 'toast mentions the new version');
 
 // rollback: re-reads the flows first (fresh rev), then re-deploys the pre-update

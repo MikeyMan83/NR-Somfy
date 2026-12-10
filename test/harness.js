@@ -19,6 +19,10 @@
  * v0.7.17: also asserts the dead-global fixes (Sunscreen Light reads Sunscreen.Light_*,
  * Wind Test compares against Sunscreen.Wind_Setpoint.*) and the MIN_DAAL setting
  * widget (numeric + setpoint func + boot-loader row 11) for NR-Climate's v0.6.9.
+ * v0.7.18: also asserts the dead-node sweep (deadSweep in the brain's carryOver
+ * block, called on st.merged in the merge phase, reported in toast + status):
+ * the dangling Zonnescherm-service subflow (090dd6fdbc576709) must be stripped
+ * from the deploy set (it blocks every full-flow pre-flight, e.g. HA bridge).
  */
 const fs = require('fs');
 const path = require('path');
@@ -271,7 +275,7 @@ function extractBlock(func, tag) {
 const coApi = (() => {
   try {
     const code = extractBlock(brainNode && brainNode.func, 'carryOver');
-    return new Function(code + '\nreturn { carryOverNode: carryOverNode, carryOverTab: carryOverTab };')();
+    return new Function(code + '\nreturn { carryOverNode: carryOverNode, carryOverTab: carryOverTab, deadSweep: deadSweep };')();
   } catch (e) { failures.push('carryOver block does not eval: ' + e.message); fail++; return null; }
 })();
 const palApi = (() => {
@@ -784,6 +788,34 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
     'v0.7.17: the boot loader must have 11 outputs, the last restoring MIN_DAAL');
   check(!!bl && bl.func.indexOf('["Climate.Ventilation.MIN_DAAL","Climate.Ventilation.MIN_DAAL"]') !== -1,
     'v0.7.17: the boot LOADS table must carry the MIN_DAAL row');
+})();
+
+// --- v0.7.18: dead-node sweep unblocks full-flow deploys (HA bridge v1.5.x) ---
+(function v0718() {
+  check(brainFunc.includes('function deadSweep(flows)'),
+    'v0.7.18: the brain must define deadSweep in the carryOver block');
+  check(brainFunc.includes('deadSweep(st.merged)'),
+    'v0.7.18: the merge phase must sweep st.merged before the deploy');
+  check(brainFunc.includes("n.type === 'subflow' && n.name === 'Zonnescherm service'"),
+    'v0.7.18: the sweep must match the dead subflow by id/type/name');
+  check(brainFunc.includes('st.report.dead = swept.removed;'),
+    'v0.7.18: the sweep result must land in the report');
+  check(brainFunc.includes('Dead node(s) removed: '),
+    'v0.7.18: the success toast must report the swept nodes');
+  if (coApi && typeof coApi.deadSweep === 'function') {
+    const healthy = { id: 'fff001', type: 'subflow', name: 'A healthy subflow', wires: [] };
+    const plain = { id: 'fn1', type: 'function', z: CFG.tabId, name: 'N', wires: [] };
+    const deadDef = { id: '090dd6fdbc576709', type: 'subflow', name: 'Zonnescherm service', wires: [] };
+    const deadInt = { id: '090dd6fdbc576709.1', type: 'function', z: '090dd6fdbc576709', name: 'svc', wires: [] };
+    const deadInst = { id: 'inst1', type: 'subflow:090dd6fdbc576709', z: CFG.tabId, name: 'Zonnescherm service call', wires: [[]] };
+    const sw = coApi.deadSweep([healthy, plain, deadDef, deadInt, deadInst]);
+    check(sw.flows.length === 2 && sw.flows[0] === healthy && sw.flows[1] === plain,
+      'v0.7.18: deadSweep must remove exactly the dead definition + internal + instance, keeping everything else');
+    check(sw.removed.length === 3 && sw.removed.join('; ').indexOf('Zonnescherm service') !== -1,
+      'v0.7.18: deadSweep must report the removed nodes');
+  } else {
+    check(false, 'v0.7.18: deadSweep not exported from the carryOver block');
+  }
 })();
 
 console.log(`${CFG.harnessName}: pass=${pass} fail=${fail}`);
