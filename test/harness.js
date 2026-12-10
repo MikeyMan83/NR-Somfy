@@ -142,8 +142,8 @@ check((brainNode && brainNode.func || '').includes('flowRetries'), 'brain must r
 check((brainNode && brainNode.func || '').includes("api.github.com/repos/"), 'brain must fall back to the GitHub API on skew retry (v0.7.8: raw edge ignores no-cache)');
 check((brainNode && brainNode.func || '').includes("base64"), 'brain must decode the GitHub API base64 content envelope (v0.7.8)');
 check((brainNode && brainNode.func || '').includes("API + 'version.json'"), 'version.json must be fetched via the GitHub API (v0.7.10: raw edges serve stale per-PoP)');
-check(((brainNode && brainNode.func || '').match(/Cache-Control': 'no-cache/g) || []).length >= 3,
-  'brain must send Cache-Control: no-cache on the GitHub raw fetches (v0.7.5: raw ignores ?t= busters, edge caches are per-PoP)');
+check((brainNode && brainNode.func || '').includes("'Cache-Control': 'no-cache'"),
+  'brain must send Cache-Control: no-cache on GitHub fetches (v0.7.5+; v0.7.10: via APIH on the API fetches)');
 
 // --- updater: rollback button ---
 const rb = byId.get('somfyupd.btn.rollback');
