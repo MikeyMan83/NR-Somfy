@@ -57,6 +57,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - "No reaction to control buttons" after the v0.7.6 deploy: the six room ui_switches had `topicType: "msg"` (inherited from the original `topic: "topic"` passthrough config), so DB1's `beforeSend` evaluated `msg.<roomkey>` → undefined and emitted **no topic** — the v0.4.0 router's `ROOMS[msg.topic]` lookup then dropped every manual toggle. All six room switches now have `topicType: "str"`, emitting the literal room key (`woonkamer`, `kitchen`, …). Verified against node-red-dashboard DB1 `ui_switch.js` (`evaluateNodeProperty(config.topic, config.topicType || "str", …) || node.topi`).
 - Harness 210/210 (asserts all 6 router switches have topicType str + topic in ROOMS). All four version markers at 0.7.7. Deploy via [Check for updates] / [Update from GitHub] — no bootstrap import needed this time.
 
+## [0.7.8] - 2026-12-10
+
+### Fixed
+- Version-skew retry still hit the stale raw edge (Fastly ignores request-side no-cache for raw objects): on skew the brain now retries the tab download **once via the GitHub API contents endpoint** (`api.github.com/repos/…/contents/zonneschermen-tab.json`, ~60 s cache, base64 envelope which the brain decodes) instead of the same raw URL; only a second mismatch fails, naming both versions.
+- Harness 213/213 (API-fallback + base64-decode static checks), migration sim 30/30 (skew → API retry → base64 envelope proceeds; second skew → clear failure). All four version markers at 0.7.8; bootstrap re-mirrored.
+
+## [0.7.9] - 2026-12-10
+
+### Changed
+- Editor layout tidied (cosmetic only, ids/wires untouched): all 153 on-tab nodes re-gridded in rough reading order (8 columns, 240x90 pitch, from 120,120) — was scattered over x 0-4040 / y 0-1820 with 2 overlapping nodes, now 0 overlaps.
+- Markers at 0.7.9. Harness 213/213, migration sim 30/30. Deploy via [Check for updates] / [Update from GitHub].
+
 ## [Unreleased]
 
 ## [0.6.2] - 2026-12-03

@@ -4,7 +4,7 @@
     "type": "tab",
     "label": "Somfy Tahoma APIs",
     "disabled": false,
-    "info": "NR-Somfy (github.com/MikeyMan83/NR-Somfy) - Somfy Tahoma APIs tab, v0.7.8. Self-update via the Update group (check / update / rollback); see README.",
+    "info": "NR-Somfy (github.com/MikeyMan83/NR-Somfy) - Somfy Tahoma APIs tab, v0.7.9. Self-update via the Update group (check / update / rollback); see README.",
     "env": []
   },
   {
@@ -132,8 +132,8 @@
       "e1b34a09ecbc34d6",
       "change_lux_5min_chart"
     ],
-    "x": 34,
-    "y": 39,
+    "x": 360,
+    "y": 120,
     "w": 4112,
     "h": 1822
   },
@@ -166,8 +166,8 @@
       "ce89e665584694dd",
       "91ec5918551f2b5d"
     ],
-    "x": 3014,
-    "y": 479,
+    "x": 1800,
+    "y": 480,
     "w": 1032,
     "h": 282
   },
@@ -232,7 +232,9 @@
     "group": "cdd6bc3a70d5012e",
     "order": 7,
     "width": 1,
-    "height": 1
+    "height": 1,
+    "x": 120,
+    "y": 120
   },
   {
     "id": "bc19a665e5e8a179",
@@ -255,8 +257,8 @@
     "max": "10",
     "step": "0.5",
     "className": "",
-    "x": 670,
-    "y": 1200,
+    "x": 120,
+    "y": 1470,
     "wires": [
       [
         "7e6241e67cd26a4f"
@@ -276,8 +278,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 950,
-    "y": 1200,
+    "x": 360,
+    "y": 1470,
     "wires": [
       [
         "392b490122fe257d"
@@ -297,8 +299,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 940,
-    "y": 1260,
+    "x": 1320,
+    "y": 1470,
     "wires": [
       [
         "51b628b2f636deaf"
@@ -318,8 +320,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1210,
-    "y": 1200,
+    "x": 600,
+    "y": 1470,
     "wires": []
   },
   {
@@ -335,8 +337,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1210,
-    "y": 1260,
+    "x": 1560,
+    "y": 1470,
     "wires": []
   },
   {
@@ -360,8 +362,8 @@
     "max": "12",
     "step": "0.5",
     "className": "",
-    "x": 670,
-    "y": 1260,
+    "x": 1080,
+    "y": 1470,
     "wires": [
       [
         "8139117127f08cc9"
@@ -382,8 +384,8 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 2510,
-    "y": 80,
+    "x": 1080,
+    "y": 120,
     "wires": []
   },
   {
@@ -399,8 +401,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 1740,
-    "y": 160,
+    "x": 600,
+    "y": 210,
     "wires": [
       [
         "017a08c0a582c90c",
@@ -429,8 +431,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 1760,
-    "y": 860,
+    "x": 360,
+    "y": 1110,
     "wires": [
       [
         "4e1831d42cf531af",
@@ -460,8 +462,8 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 2540,
-    "y": 820,
+    "x": 1080,
+    "y": 1020,
     "wires": []
   },
   {
@@ -478,8 +480,8 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 2530,
-    "y": 860,
+    "x": 600,
+    "y": 1110,
     "wires": []
   },
   {
@@ -496,7 +498,7 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 2500,
+    "x": 1560,
     "y": 120,
     "wires": []
   },
@@ -520,8 +522,8 @@
     "from": "",
     "to": "",
     "reg": false,
-    "x": 730,
-    "y": 100,
+    "x": 1320,
+    "y": 120,
     "wires": [
       [
         "5be6961222360e34",
@@ -545,8 +547,8 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1090,
-    "y": 80,
+    "x": 600,
+    "y": 120,
     "wires": []
   },
   {
@@ -561,8 +563,8 @@
     "round": "0",
     "mult": "single",
     "reduce": false,
-    "x": 1480,
-    "y": 420,
+    "x": 1320,
+    "y": 390,
     "wires": [
       [
         "d166203d735fae5f",
@@ -591,8 +593,8 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1760,
-    "y": 420,
+    "x": 1560,
+    "y": 390,
     "wires": []
   },
   {
@@ -608,8 +610,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 1760,
-    "y": 520,
+    "x": 1560,
+    "y": 570,
     "wires": [
       [
         "9602b1977e1bd875",
@@ -638,8 +640,8 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 2690,
-    "y": 420,
+    "x": 1800,
+    "y": 390,
     "wires": []
   },
   {
@@ -656,8 +658,8 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 2680,
-    "y": 460,
+    "x": 1560,
+    "y": 480,
     "wires": []
   },
   {
@@ -673,8 +675,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 1730,
-    "y": 660,
+    "x": 1320,
+    "y": 840,
     "wires": [
       [
         "9ebe33c37380e440",
@@ -703,8 +705,8 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 2670,
-    "y": 600,
+    "x": 840,
+    "y": 750,
     "wires": []
   },
   {
@@ -721,8 +723,8 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 2660,
-    "y": 640,
+    "x": 600,
+    "y": 840,
     "wires": []
   },
   {
@@ -746,8 +748,8 @@
     "max": "100000",
     "step": "1000",
     "className": "",
-    "x": 640,
-    "y": 780,
+    "x": 360,
+    "y": 1020,
     "wires": [
       [
         "1e3a6e1f00af0555"
@@ -767,8 +769,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1210,
-    "y": 780,
+    "x": 840,
+    "y": 1020,
     "wires": []
   },
   {
@@ -784,8 +786,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 910,
-    "y": 780,
+    "x": 600,
+    "y": 1020,
     "wires": [
       [
         "d1bf2590bff5ebb0"
@@ -813,8 +815,8 @@
     "max": "23",
     "step": "0.5",
     "className": "",
-    "x": 690,
-    "y": 900,
+    "x": 840,
+    "y": 1110,
     "wires": [
       [
         "1a1e75425d864eb2"
@@ -834,8 +836,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 960,
-    "y": 900,
+    "x": 1080,
+    "y": 1110,
     "wires": [
       [
         "f98c7ce054f65983"
@@ -855,8 +857,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 960,
-    "y": 960,
+    "x": 120,
+    "y": 1200,
     "wires": [
       [
         "a8e954352c582076"
@@ -876,8 +878,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 940,
-    "y": 1020,
+    "x": 1320,
+    "y": 1200,
     "wires": [
       [
         "53f2ee23598af3bd"
@@ -897,8 +899,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 970,
-    "y": 1080,
+    "x": 1560,
+    "y": 1290,
     "wires": [
       [
         "727ad394334376ae"
@@ -918,8 +920,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1210,
-    "y": 900,
+    "x": 1320,
+    "y": 1110,
     "wires": []
   },
   {
@@ -935,8 +937,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1210,
-    "y": 960,
+    "x": 360,
+    "y": 1200,
     "wires": []
   },
   {
@@ -952,8 +954,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1210,
-    "y": 1020,
+    "x": 1560,
+    "y": 1200,
     "wires": []
   },
   {
@@ -969,8 +971,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1210,
-    "y": 1080,
+    "x": 1800,
+    "y": 1290,
     "wires": []
   },
   {
@@ -994,8 +996,8 @@
     "max": "23",
     "step": "0.5",
     "className": "",
-    "x": 690,
-    "y": 960,
+    "x": 1800,
+    "y": 1110,
     "wires": [
       [
         "e7d1685b76b30329"
@@ -1023,8 +1025,8 @@
     "max": "23",
     "step": "0.5",
     "className": "",
-    "x": 670,
-    "y": 1020,
+    "x": 1080,
+    "y": 1200,
     "wires": [
       [
         "4984951f2f209c9a"
@@ -1052,8 +1054,8 @@
     "max": "23",
     "step": "0.5",
     "className": "",
-    "x": 690,
-    "y": 1080,
+    "x": 1320,
+    "y": 1290,
     "wires": [
       [
         "1311622006974fd7"
@@ -1074,8 +1076,8 @@
     "format": "{{msg.payload}}",
     "layout": "row-spread",
     "className": "",
-    "x": 2410,
-    "y": 160,
+    "x": 840,
+    "y": 210,
     "wires": []
   },
   {
@@ -1092,8 +1094,8 @@
     "format": "{{msg.payload}} lux",
     "layout": "row-spread",
     "className": "",
-    "x": 1490,
-    "y": 220,
+    "x": 120,
+    "y": 300,
     "wires": []
   },
   {
@@ -1110,8 +1112,8 @@
     "format": "{{msg.payload}}",
     "layout": "row-spread",
     "className": "",
-    "x": 2590,
-    "y": 500,
+    "x": 600,
+    "y": 570,
     "wires": []
   },
   {
@@ -1128,8 +1130,8 @@
     "format": "{{msg.payload}}",
     "layout": "row-spread",
     "className": "",
-    "x": 2440,
-    "y": 900,
+    "x": 1560,
+    "y": 1110,
     "wires": []
   },
   {
@@ -1146,8 +1148,8 @@
     "format": "{{msg.payload}}",
     "layout": "row-spread",
     "className": "",
-    "x": 2570,
-    "y": 680,
+    "x": 1560,
+    "y": 840,
     "wires": []
   },
   {
@@ -1189,8 +1191,8 @@
     "outputs": 1,
     "useDifferentColor": false,
     "className": "",
-    "x": 1430,
-    "y": 140,
+    "x": 1800,
+    "y": 120,
     "wires": [
       [
         "b3ed589ec0f33e82"
@@ -1224,8 +1226,8 @@
     "offcolor": "",
     "animate": false,
     "className": "",
-    "x": 660,
-    "y": 720,
+    "x": 600,
+    "y": 930,
     "wires": [
       [
         "82ba4aae8b8369ea"
@@ -1246,8 +1248,8 @@
     "targetType": "full",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1210,
-    "y": 720,
+    "x": 1080,
+    "y": 930,
     "wires": []
   },
   {
@@ -1263,8 +1265,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 920,
-    "y": 720,
+    "x": 840,
+    "y": 930,
     "wires": [
       [
         "07fd601fb49189ca"
@@ -1310,8 +1312,8 @@
     "outputs": 1,
     "useDifferentColor": false,
     "className": "",
-    "x": 3100,
-    "y": 380,
+    "x": 600,
+    "y": 390,
     "wires": [
       [
         "bd9766838d44804b"
@@ -1338,8 +1340,8 @@
     "from": "",
     "to": "",
     "reg": false,
-    "x": 2590,
-    "y": 540,
+    "x": 1080,
+    "y": 660,
     "wires": [
       [
         "566546da77f190ca"
@@ -1366,8 +1368,8 @@
     "from": "",
     "to": "",
     "reg": false,
-    "x": 2410,
-    "y": 200,
+    "x": 1560,
+    "y": 210,
     "wires": [
       [
         "566546da77f190ca",
@@ -1388,8 +1390,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 3330,
-    "y": 380,
+    "x": 840,
+    "y": 390,
     "wires": []
   },
   {
@@ -1412,8 +1414,8 @@
     "from": "",
     "to": "",
     "reg": false,
-    "x": 2590,
-    "y": 720,
+    "x": 1320,
+    "y": 930,
     "wires": [
       [
         "566546da77f190ca"
@@ -1440,8 +1442,8 @@
     "from": "",
     "to": "",
     "reg": false,
-    "x": 2510,
-    "y": 980,
+    "x": 600,
+    "y": 1200,
     "wires": [
       [
         "566546da77f190ca"
@@ -1470,8 +1472,8 @@
     "topic": "",
     "payload": "",
     "payloadType": "date",
-    "x": 600,
-    "y": 1760,
+    "x": 120,
+    "y": 1740,
     "wires": [
       [
         "7a23dba3918351b7"
@@ -1495,8 +1497,8 @@
     "authType": "bearer",
     "senderr": false,
     "headers": [],
-    "x": 810,
-    "y": 1760,
+    "x": 360,
+    "y": 1740,
     "wires": [
       [
         "2e3d397b960dfa16"
@@ -1512,8 +1514,8 @@
     "property": "payload",
     "action": "",
     "pretty": false,
-    "x": 1010,
-    "y": 1760,
+    "x": 600,
+    "y": 1740,
     "wires": [
       [
         "cef03e389cc31311"
@@ -1533,8 +1535,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1230,
-    "y": 1760,
+    "x": 840,
+    "y": 1740,
     "wires": []
   },
   {
@@ -1564,8 +1566,8 @@
     "offcolor": "",
     "animate": false,
     "className": "",
-    "x": 3110,
-    "y": 520,
+    "x": 1800,
+    "y": 570,
     "wires": [
       [
         "84a7abdf50f0331c"
@@ -1599,8 +1601,8 @@
     "offcolor": "",
     "animate": false,
     "className": "",
-    "x": 3110,
-    "y": 600,
+    "x": 1080,
+    "y": 750,
     "wires": [
       [
         "84a7abdf50f0331c"
@@ -1634,8 +1636,8 @@
     "offcolor": "",
     "animate": false,
     "className": "",
-    "x": 3090,
-    "y": 640,
+    "x": 840,
+    "y": 840,
     "wires": [
       [
         "84a7abdf50f0331c"
@@ -1669,8 +1671,8 @@
     "offcolor": "",
     "animate": false,
     "className": "",
-    "x": 3110,
-    "y": 680,
+    "x": 1800,
+    "y": 840,
     "wires": [
       [
         "84a7abdf50f0331c"
@@ -1704,8 +1706,8 @@
     "offcolor": "",
     "animate": false,
     "className": "",
-    "x": 3110,
-    "y": 720,
+    "x": 1560,
+    "y": 930,
     "wires": [
       [
         "84a7abdf50f0331c"
@@ -1725,8 +1727,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 3370,
-    "y": 520,
+    "x": 120,
+    "y": 660,
     "wires": [
       [
         "91ec5918551f2b5d"
@@ -1775,8 +1777,8 @@
     "offcolor": "",
     "animate": false,
     "className": "",
-    "x": 3110,
-    "y": 560,
+    "x": 1800,
+    "y": 660,
     "wires": [
       [
         "84a7abdf50f0331c"
@@ -1797,8 +1799,8 @@
     "targetType": "full",
     "statusVal": "",
     "statusType": "auto",
-    "x": 2950,
-    "y": 140,
+    "x": 120,
+    "y": 210,
     "wires": []
   },
   {
@@ -1813,8 +1815,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 2900,
-    "y": 1160,
+    "x": 1560,
+    "y": 1380,
     "wires": [
       [
         "ddde0956f5a04cb9",
@@ -1837,8 +1839,8 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 3230,
-    "y": 1160,
+    "x": 1800,
+    "y": 1380,
     "wires": []
   },
   {
@@ -1862,8 +1864,8 @@
     "max": "100000",
     "step": "1000",
     "className": "",
-    "x": 640,
-    "y": 840,
+    "x": 1320,
+    "y": 1020,
     "wires": [
       [
         "fb44365d10bec73c"
@@ -1883,8 +1885,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1210,
-    "y": 840,
+    "x": 1800,
+    "y": 1020,
     "wires": []
   },
   {
@@ -1900,8 +1902,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 910,
-    "y": 840,
+    "x": 1560,
+    "y": 1020,
     "wires": [
       [
         "0e1891b8bec5ae24"
@@ -1922,8 +1924,8 @@
     "format": "{{msg.payload}}",
     "layout": "row-spread",
     "className": "",
-    "x": 3210,
-    "y": 1200,
+    "x": 840,
+    "y": 1470,
     "wires": []
   },
   {
@@ -1938,8 +1940,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 450,
-    "y": 720,
+    "x": 360,
+    "y": 930,
     "wires": [
       [
         "095985e3aba8f8bd"
@@ -2007,8 +2009,8 @@
     "topic": "",
     "payload": "",
     "payloadType": "date",
-    "x": 150,
-    "y": 1020,
+    "x": 840,
+    "y": 1200,
     "wires": [
       [
         "fc59f9630da6600b"
@@ -2027,8 +2029,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 3310,
-    "y": 1280,
+    "x": 1800,
+    "y": 1470,
     "wires": [
       [
         "5a8dc3d7c7823340"
@@ -2049,8 +2051,8 @@
     "targetType": "full",
     "statusVal": "",
     "statusType": "auto",
-    "x": 3590,
-    "y": 1280,
+    "x": 120,
+    "y": 1560,
     "wires": []
   },
   {
@@ -2062,8 +2064,8 @@
     "links": [
       "f0556cd2fb75c2e1"
     ],
-    "x": 2745,
-    "y": 1420,
+    "x": 840,
+    "y": 1560,
     "wires": [
       [
         "536325eae80dc1af",
@@ -2084,8 +2086,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 2910,
-    "y": 1420,
+    "x": 1080,
+    "y": 1560,
     "wires": [
       [
         "9bc60edb91af0dbd"
@@ -2113,8 +2115,8 @@
     "targetType": "full",
     "statusVal": "",
     "statusType": "auto",
-    "x": 3190,
-    "y": 1360,
+    "x": 600,
+    "y": 1560,
     "wires": []
   },
   {
@@ -2130,8 +2132,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 2890,
-    "y": 1360,
+    "x": 360,
+    "y": 1560,
     "wires": []
   },
   {
@@ -2148,8 +2150,8 @@
     "targetType": "full",
     "statusVal": "",
     "statusType": "auto",
-    "x": 3180,
-    "y": 1420,
+    "x": 1320,
+    "y": 1560,
     "wires": []
   },
   {
@@ -2166,8 +2168,8 @@
     "targetType": "full",
     "statusVal": "",
     "statusType": "auto",
-    "x": 3180,
-    "y": 1480,
+    "x": 1560,
+    "y": 1560,
     "wires": []
   },
   {
@@ -2191,8 +2193,8 @@
     "topic": "",
     "payload": "",
     "payloadType": "date",
-    "x": 1440,
-    "y": 1600,
+    "x": 120,
+    "y": 1650,
     "wires": [
       [
         "1d39f3159f09cdfb",
@@ -2216,8 +2218,8 @@
     "authType": "bearer",
     "senderr": false,
     "headers": [],
-    "x": 1680,
-    "y": 1600,
+    "x": 360,
+    "y": 1650,
     "wires": [
       [
         "0e335d702f15f0e3",
@@ -2242,8 +2244,8 @@
     "authType": "bearer",
     "senderr": false,
     "headers": [],
-    "x": 1690,
-    "y": 1660,
+    "x": 1080,
+    "y": 1650,
     "wires": [
       [
         "f4948261132d3cfe",
@@ -2259,8 +2261,8 @@
     "property": "payload",
     "action": "",
     "pretty": false,
-    "x": 1910,
-    "y": 1600,
+    "x": 600,
+    "y": 1650,
     "wires": [
       [
         "b3b040ed02e2adf9"
@@ -2280,8 +2282,8 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1970,
-    "y": 1540,
+    "x": 1800,
+    "y": 1560,
     "wires": []
   },
   {
@@ -2297,8 +2299,8 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 2170,
-    "y": 1600,
+    "x": 840,
+    "y": 1650,
     "wires": []
   },
   {
@@ -2309,8 +2311,8 @@
     "property": "payload",
     "action": "",
     "pretty": false,
-    "x": 1930,
-    "y": 1720,
+    "x": 1560,
+    "y": 1650,
     "wires": [
       [
         "59a7c45ddaab1ca8"
@@ -2330,8 +2332,8 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1990,
-    "y": 1660,
+    "x": 1320,
+    "y": 1650,
     "wires": []
   },
   {
@@ -2347,8 +2349,8 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 2200,
-    "y": 1720,
+    "x": 1800,
+    "y": 1650,
     "wires": []
   },
   {
@@ -2368,8 +2370,8 @@
     "authType": "bearer",
     "senderr": false,
     "headers": [],
-    "x": 1690,
-    "y": 1780,
+    "x": 1320,
+    "y": 1740,
     "wires": [
       [
         "42f422d64a9bf3dd",
@@ -2386,8 +2388,8 @@
     "property": "payload",
     "action": "",
     "pretty": false,
-    "x": 1930,
-    "y": 1820,
+    "x": 1800,
+    "y": 1740,
     "wires": [
       [
         "60374916c167e51c"
@@ -2408,8 +2410,8 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1990,
-    "y": 1780,
+    "x": 1560,
+    "y": 1740,
     "wires": []
   },
   {
@@ -2426,8 +2428,8 @@
     "targetType": "msg",
     "statusVal": "",
     "statusType": "auto",
-    "x": 2200,
-    "y": 1820,
+    "x": 120,
+    "y": 1830,
     "wires": []
   },
   {
@@ -2452,8 +2454,8 @@
     "topic": "",
     "payload": "100",
     "payloadType": "num",
-    "x": 1450,
-    "y": 1780,
+    "x": 1080,
+    "y": 1740,
     "wires": [
       [
         "1059623e0bb613aa"
@@ -2473,8 +2475,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1630,
-    "y": 80,
+    "x": 840,
+    "y": 120,
     "wires": []
   },
   {
@@ -2491,8 +2493,8 @@
     "rap": true,
     "rh": 0,
     "inputs": 0,
-    "x": 160,
-    "y": 520,
+    "x": 840,
+    "y": 570,
     "wires": [
       [
         "59598a5c5a626c88"
@@ -2512,8 +2514,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 910,
-    "y": 560,
+    "x": 1560,
+    "y": 660,
     "wires": []
   },
   {
@@ -2530,8 +2532,8 @@
     "rap": true,
     "rh": 0,
     "inputs": 0,
-    "x": 160,
-    "y": 580,
+    "x": 360,
+    "y": 750,
     "wires": [
       [
         "788aa86a78f8471c"
@@ -2558,8 +2560,8 @@
     "from": "",
     "to": "",
     "reg": false,
-    "x": 430,
-    "y": 580,
+    "x": 600,
+    "y": 750,
     "wires": [
       [
         "2c2b5d81122287c7"
@@ -2586,8 +2588,8 @@
     "from": "",
     "to": "",
     "reg": false,
-    "x": 430,
-    "y": 520,
+    "x": 1080,
+    "y": 570,
     "wires": [
       [
         "2c2b5d81122287c7"
@@ -2607,8 +2609,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 670,
-    "y": 560,
+    "x": 1320,
+    "y": 660,
     "wires": [
       [
         "5e2838ddca4364b3",
@@ -2631,8 +2633,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 940,
-    "y": 1140,
+    "x": 1080,
+    "y": 1380,
     "wires": [
       [
         "36d7013b4f29d406"
@@ -2651,8 +2653,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1210,
-    "y": 1140,
+    "x": 1320,
+    "y": 1380,
     "wires": []
   },
   {
@@ -2675,8 +2677,8 @@
     "max": "15",
     "step": "0.5",
     "className": "",
-    "x": 660,
-    "y": 1140,
+    "x": 840,
+    "y": 1380,
     "wires": [
       [
         "8449feef0457e754"
@@ -2696,8 +2698,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 1790,
-    "y": 1020,
+    "x": 1800,
+    "y": 1200,
     "wires": [
       [
         "6f2239a49405ad47"
@@ -2718,8 +2720,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 1780,
-    "y": 1060,
+    "x": 600,
+    "y": 1290,
     "wires": [
       [
         "d62959753d58aee5"
@@ -2739,8 +2741,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 2610,
-    "y": 1020,
+    "x": 360,
+    "y": 1290,
     "wires": []
   },
   {
@@ -2763,8 +2765,8 @@
     "from": "",
     "to": "",
     "reg": false,
-    "x": 2150,
-    "y": 1020,
+    "x": 120,
+    "y": 1290,
     "wires": [
       [
         "8326a45886f2f2a0",
@@ -2792,8 +2794,8 @@
     "from": "",
     "to": "",
     "reg": false,
-    "x": 2150,
-    "y": 1060,
+    "x": 840,
+    "y": 1290,
     "wires": [
       [
         "824811daae60ad75",
@@ -2814,8 +2816,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 2610,
-    "y": 1060,
+    "x": 1080,
+    "y": 1290,
     "wires": []
   },
   {
@@ -2832,8 +2834,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 1780,
-    "y": 1100,
+    "x": 120,
+    "y": 1380,
     "wires": [
       [
         "a4c7ca9492226a94"
@@ -2860,8 +2862,8 @@
     "from": "",
     "to": "",
     "reg": false,
-    "x": 2150,
-    "y": 1100,
+    "x": 360,
+    "y": 1380,
     "wires": [
       [
         "d2aa842a933bd081",
@@ -2882,8 +2884,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 2610,
-    "y": 1100,
+    "x": 600,
+    "y": 1380,
     "wires": []
   },
   {
@@ -2907,8 +2909,8 @@
     "outputLocationType": "msg",
     "outputLocation": "payload",
     "outputResultsCount": 1,
-    "x": 3540,
-    "y": 140,
+    "x": 360,
+    "y": 210,
     "wires": [
       []
     ]
@@ -2968,8 +2970,8 @@
         "valueType": "triggerId"
       }
     ],
-    "x": 3470,
-    "y": 240,
+    "x": 600,
+    "y": 300,
     "wires": [
       [
         "337c6178de1af2a1"
@@ -2988,8 +2990,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 3790,
-    "y": 240,
+    "x": 1080,
+    "y": 300,
     "wires": [
       [
         "717b777781762550"
@@ -3023,8 +3025,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 3770,
-    "y": 240,
+    "x": 840,
+    "y": 300,
     "wires": []
   },
   {
@@ -3053,8 +3055,8 @@
     "blockInputOverrides": false,
     "domain": "cover",
     "service": "{{service}}",
-    "x": 3890,
-    "y": 680,
+    "x": 120,
+    "y": 930,
     "wires": [
       [
         "0fe55417d8751e85"
@@ -3087,8 +3089,8 @@
     "blockInputOverrides": false,
     "domain": "cover",
     "service": "{{service}}",
-    "x": 3880,
-    "y": 720,
+    "x": 1800,
+    "y": 930,
     "wires": [
       [
         "0fe55417d8751e85"
@@ -3121,8 +3123,8 @@
     "blockInputOverrides": false,
     "domain": "cover",
     "service": "{{service}}",
-    "x": 3840,
-    "y": 640,
+    "x": 1080,
+    "y": 840,
     "wires": [
       [
         "0fe55417d8751e85"
@@ -3155,8 +3157,8 @@
     "blockInputOverrides": false,
     "domain": "cover",
     "service": "{{service}}",
-    "x": 3860,
-    "y": 600,
+    "x": 1320,
+    "y": 750,
     "wires": [
       [
         "0fe55417d8751e85"
@@ -3189,8 +3191,8 @@
     "blockInputOverrides": false,
     "domain": "cover",
     "service": "{{service}}",
-    "x": 3850,
-    "y": 560,
+    "x": 120,
+    "y": 750,
     "wires": [
       [
         "0fe55417d8751e85"
@@ -3223,8 +3225,8 @@
     "blockInputOverrides": false,
     "domain": "cover",
     "service": "{{service}}",
-    "x": 3860,
-    "y": 520,
+    "x": 360,
+    "y": 660,
     "wires": [
       [
         "0fe55417d8751e85"
@@ -3276,8 +3278,8 @@
         "valueType": "str"
       }
     ],
-    "x": 550,
-    "y": 380,
+    "x": 360,
+    "y": 390,
     "wires": [
       [
         "d9f2ed6fa6b29634",
@@ -3300,8 +3302,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 890,
-    "y": 320,
+    "x": 1320,
+    "y": 300,
     "wires": []
   },
   {
@@ -3321,8 +3323,8 @@
     "authType": "bearer",
     "senderr": false,
     "headers": [],
-    "x": 470,
-    "y": 460,
+    "x": 840,
+    "y": 480,
     "wires": [
       [
         "8996eb27cc3798ba"
@@ -3352,8 +3354,8 @@
     "topic": "",
     "payload": "",
     "payloadType": "date",
-    "x": 270,
-    "y": 460,
+    "x": 600,
+    "y": 480,
     "wires": [
       [
         "f9baa6877a6cb5f7"
@@ -3369,8 +3371,8 @@
     "property": "payload",
     "action": "",
     "pretty": false,
-    "x": 650,
-    "y": 460,
+    "x": 1080,
+    "y": 480,
     "wires": [
       []
     ]
@@ -3393,8 +3395,8 @@
     "topic": "",
     "payload": "1000",
     "payloadType": "num",
-    "x": 970,
-    "y": 440,
+    "x": 120,
+    "y": 480,
     "wires": [
       [
         "04421a302892d6b4"
@@ -3414,8 +3416,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 4040,
-    "y": 840,
+    "x": 120,
+    "y": 1110,
     "wires": []
   },
   {
@@ -3433,8 +3435,8 @@
     "correl": "",
     "expiry": "",
     "broker": "92e5b2c.00a8b5",
-    "x": 960,
-    "y": 500,
+    "x": 120,
+    "y": 570,
     "wires": []
   },
   {
@@ -3451,8 +3453,8 @@
     "rap": true,
     "rh": 0,
     "inputs": 0,
-    "x": 800,
-    "y": 640,
+    "x": 120,
+    "y": 840,
     "wires": [
       [
         "467c60a86d06ddb8"
@@ -3472,8 +3474,8 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 1060,
-    "y": 640,
+    "x": 360,
+    "y": 840,
     "wires": [
       [
         "b6cb80fbbc9e37fb"
@@ -3498,8 +3500,8 @@
     "correl": "",
     "expiry": "",
     "broker": "92e5b2c.00a8b5",
-    "x": 1360,
-    "y": 620,
+    "x": 1800,
+    "y": 750,
     "wires": []
   },
   {
@@ -3520,8 +3522,8 @@
     "topic": "",
     "payload": "",
     "payloadType": "date",
-    "x": 390,
-    "y": 220,
+    "x": 1800,
+    "y": 210,
     "wires": [
       [
         "eb2d6d0de07aa2c3"
@@ -3560,8 +3562,8 @@
     "for": "0",
     "forType": "num",
     "forUnits": "minutes",
-    "x": 600,
-    "y": 240,
+    "x": 360,
+    "y": 300,
     "wires": [
       [
         "5a869be925c71afc",
@@ -3584,8 +3586,8 @@
     "complete": "false",
     "statusVal": "",
     "statusType": "auto",
-    "x": 800,
-    "y": 180,
+    "x": 1080,
+    "y": 210,
     "wires": []
   },
   {
@@ -3608,8 +3610,8 @@
     "from": "",
     "to": "",
     "reg": false,
-    "x": 1060,
-    "y": 180,
+    "x": 1320,
+    "y": 210,
     "wires": [
       [
         "90914236891c77c7"
@@ -3638,8 +3640,8 @@
     "payload": "check",
     "payloadType": "str",
     "topic": "somfyupd",
-    "x": 200,
-    "y": 460,
+    "x": 360,
+    "y": 480,
     "wires": [
       [
         "somfyupd.brain"
@@ -3660,8 +3662,8 @@
     "payload": "update",
     "payloadType": "str",
     "topic": "somfyupd",
-    "x": 200,
-    "y": 620,
+    "x": 1560,
+    "y": 750,
     "wires": [
       [
         "somfyupd.brain"
@@ -3673,11 +3675,11 @@
     "type": "function",
     "z": "743a62898f598be4",
     "name": "NR-Somfy updater",
-    "func": "// NR-Somfy - GitHub self-updater (v0.7.8), after the HeishamonNR-ha-bridge trust model:\n// loopback-only Admin API, credentials via env vars, pinned raw URLs with\n// cache-busters, and a merge that replaces ONLY this tab's nodes.\n// All HTTP goes through one http-request node (method 'use', ret 'obj').\n// Phases: ver -> flow -> adminflows -> nodes -> deploy.\n// v0.6.0 drop-in model: the instance owns the VALUES, the repo owns the STRUCTURE.\n//  - carry-over: fields the repo ships as ${...} placeholders keep the locally\n//    filled value when a node with the same id already exists (P0).\n//  - v0.6.1: values harvested from carried fields are also substituted into\n//    downloaded func code (house values inside repo code); conflicts are\n//    reported, never guessed.\n//  - snapshot + [Rollback last update]: pre-update flows kept in memory context,\n//    re-deployable after a bad update (backport from ClimateNR v0.4.0).\n//  - palette pre-flight (GET /nodes) before every deploy: the update is refused\n//    if the new tab uses node types the instance does not have installed.\n\nconst REPO = 'MikeyMan83/NR-Somfy';\nconst RAW  = 'https://raw.githubusercontent.com/' + REPO + '/main/';\nconst VERSION = '0.7.8';\nconst TAB_ID = '743a62898f598be4';\nconst UI_TAB = '21daaeaaf5421973';\nconst FLOW_FILE = 'zonneschermen-tab.json';\nconst PINNED_BROKER = '92e5b2c.00a8b5';\nconst PINNED_SERVER = '221b27c7aa8b6e72';\n\nconst st = context.get('st') || {};\nconst saveSt = () => context.set('st', st);\n\nconst adminBase = env.get('SOMFY_ADMIN_BASE') || env.get('WPU_ADMIN_BASE') || 'http://127.0.0.1:1880';\nconst adminUser = env.get('SOMFY_ADMIN_USER') || env.get('WPU_ADMIN_USER') || '';\nconst adminPass = env.get('SOMFY_ADMIN_PASS') || env.get('WPU_ADMIN_PASS') || '';\n\nconst bust = Math.floor(Date.now() / 1000);\n\nfunction semverNewer(a, b) {  // is a newer than b ?\n    const A = String(a).split('.').map(Number), B = String(b).split('.').map(Number);\n    for (let i = 0; i < 3; i++) { const x = A[i] || 0, y = B[i] || 0; if (x > y) return true; if (x < y) return false; }\n    return false;\n}\nfunction body(p, what) {  // http node auto-parses JSON, so accept object or string\n    if (typeof p !== 'string') return p;\n    let o; try { o = JSON.parse(p); } catch (e) { throw new Error(what + ' is not valid JSON'); }\n    return o;\n}\nfunction req(method, url, payload, headers, phase) {\n    return { somfyPhase: phase, method: method, url: url,\n             payload: payload === undefined ? '' : payload, headers: headers || {} };\n}\nfunction fail(t) {\n    if (typeof node !== \"undefined\" && node.log) node.log(\"[NR-Somfy] FAIL: \" + t);\n    st.pending = null; saveSt();\n    context.set('lastUpdate', { status: 'failed: ' + t, at: new Date().toISOString() }, 'file');\n    return [null, { payload: 'Update failed: ' + t + '.', topic: 'NR-Somfy error' }, { payload: 'Update failed: ' + t + '.' }];\n}\n// a downloaded node belongs to this tab iff it sits on the tab, or is the tab /\n// its dashboard page / one of its ui_groups\nfunction owned(n) {\n    return n.id === TAB_ID || n.id === UI_TAB ||\n           n.z === TAB_ID || (n.type === 'ui_group' && n.tab === UI_TAB);\n}\n\n// [carryOver:begin]\n// Drop-in merge helper (P0). The repo ships ${...} placeholders for house-specific\n// values; the instance carries the filled values. carryOverNode copies every local\n// value into its downloaded counterpart whenever the downloaded field is a\n// placeholder and the local field is a filled string. Code fields (func, info,\n// template) are never carried from the local node: code always comes from the repo.\n// v0.6.1: house values can also sit INSIDE repo func code as ${...} placeholders\n// (e.g. entity-id comparisons). While filling fields, carryOverNode records every\n// placeholder name -> local value; carryOverTab then substitutes those values into\n// downloaded func fields (updater nodes excluded), so code keeps the repo's\n// structure with the instance's values. A name carried with two different local\n// values is never guessed: it stays a placeholder and is reported unfilled.\nvar CO_SKIP = { func: 1, info: 1, template: 1 };\nvar CO_RE = /\\$\\{[^}]*\\}/;\nvar CO_NAME = /\\$\\{([^}]*)\\}/;\nvar CO_NAME_G = /\\$\\{([^}]*)\\}/g;\nfunction coIsPh(v) { return typeof v === 'string' && CO_RE.test(v); }\nfunction carryOverNode(down, local, ph) {\n    var carried = 0;\n    if (!down || !local || typeof down !== 'object' || typeof local !== 'object') return 0;\n    for (var k in down) {\n        if (CO_SKIP[k]) continue;\n        var d = down[k], l = local[k];\n        if (coIsPh(d)) {\n            if (typeof l === 'string' && l.length > 0 && !coIsPh(l)) {\n                if (ph) {\n                    var nm = (String(d).match(CO_NAME) || [])[1];\n                    if (nm) {\n                        if (ph.map[nm] === undefined) ph.map[nm] = l;\n                        else if (ph.map[nm] !== l) ph.conflict[nm] = 1;\n                    }\n                }\n                down[k] = l; carried++;\n            }\n        } else if (d && typeof d === 'object' && l && typeof l === 'object') {\n            carried += carryOverNode(d, l, ph);\n        }\n    }\n    return carried;\n}\n// carryOverTab(downloaded, localFlows, ownedFn):\n//  - applies carry-over to every downloaded node that exists locally\n//    (pass 1, building the placeholder-name -> value map)\n//  - substitutes field-derived values into downloaded func code, never on\n//    updater nodes and never for conflicted names (pass 2)\n//  - collects the report (pass 3): carried count, funcFilled count, per-node\n//    list of placeholders that stayed unfilled (fields AND func code), and\n//    local owned nodes that the update would drop (id-stable replace-all merge).\nfunction carryOverTab(downloaded, localFlows, ownedFn) {\n    var localById = {};\n    for (var i = 0; i < localFlows.length; i++) localById[localFlows[i].id] = localFlows[i];\n    var carried = 0, unfilled = [], dropped = [], seen = {};\n    var ph = { map: {}, conflict: {} };\n    function scan(o, acc) {\n        for (var k in o) {\n            if (CO_SKIP[k]) continue;\n            var v = o[k];\n            if (coIsPh(v)) acc.push(k);\n            else if (v && typeof v === 'object') scan(v, acc);\n        }\n    }\n    var j, n;\n    for (j = 0; j < downloaded.length; j++) {\n        n = downloaded[j]; seen[n.id] = 1;\n        var local = localById[n.id];\n        if (local) carried += carryOverNode(n, local, ph);\n    }\n    var funcFilled = 0;\n    for (j = 0; j < downloaded.length; j++) {\n        n = downloaded[j];\n        if (typeof n.func !== 'string' || n.id.indexOf('somfyupd.') === 0) continue;\n        n.func = n.func.replace(CO_NAME_G, function (whole, nm) {\n            if (ph.map[nm] !== undefined && !ph.conflict[nm]) { funcFilled++; return ph.map[nm]; }\n            return whole;\n        });\n    }\n    for (j = 0; j < downloaded.length; j++) {\n        n = downloaded[j];\n        if (!ownedFn(n)) continue;\n        var fields = [];\n        scan(n, fields);\n        if (typeof n.func === 'string' && n.id.indexOf('somfyupd.') !== 0) {\n            var fph = n.func.match(CO_NAME_G) || [];\n            for (var q = 0; q < fph.length; q++) fields.push('func:' + fph[q]);\n        }\n        if (fields.length) unfilled.push({ id: n.id, name: n.name || n.id, fields: fields.slice(0, 6) });\n    }\n    for (var m = 0; m < localFlows.length; m++) {\n        if (ownedFn(localFlows[m]) && !seen[localFlows[m].id]) dropped.push(localFlows[m].name || localFlows[m].id);\n    }\n    return { carried: carried, funcFilled: funcFilled, unfilled: unfilled, dropped: dropped };\n}\n// [carryOver:end]\n\n// [paletteCheck:begin]\n// Palette pre-flight: every node type in the downloaded tab must be installed\n// ('tab' and 'group' are editor constructs, never registered palette types, so\n// they are exempt). Accepts both GET /nodes shapes: a flat list of node sets\n// with .types, or a list of modules with .nodes[].types.\nfunction paletteCheck(newFlow, nodesResponse) {\n    var types = {};\n    for (var i = 0; i < nodesResponse.length; i++) {\n        var m = nodesResponse[i] || {};\n        var ts = m.types || [];\n        for (var j = 0; j < ts.length; j++) types[ts[j]] = 1;\n        if (Array.isArray(m.nodes)) {\n            for (var k = 0; k < m.nodes.length; k++) {\n                var nt = (m.nodes[k] && m.nodes[k].types) || [];\n                for (var l = 0; l < nt.length; l++) types[nt[l]] = 1;\n            }\n        }\n    }\n    var missing = [];\n    for (var n = 0; n < newFlow.length; n++) {\n        var t = newFlow[n].type;\n        if (t === 'tab' || t === 'group') continue;\n        if (!types[t]) missing.push(t + ' (' + (newFlow[n].name || newFlow[n].id) + ')');\n    }\n    return missing;\n}\n// [paletteCheck:end]\n\n// ---- network errors arrive through the catch scope ----\nif (msg.error && msg.statusCode === undefined) {\n    return fail('network error (' + (msg.somfyPhase || '?') + '): ' + (msg.error.message || msg.error));\n}\n\n// ---- buttons: check / update / rollback ----\nif (msg.payload === 'check' || msg.payload === 'update') {\n    if (typeof node !== 'undefined' && node.log) node.log('[NR-Somfy] button: ' + msg.payload);\n    st.pending = msg.payload;\n    saveSt();\n    return [req('GET', RAW + 'version.json?t=' + bust, '', { 'Accept': 'application/json', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }, 'ver'), null, { payload: 'Checking GitHub for updates...' }];\n}\nif (msg.payload === 'rollback') {\n    if (!st.snapshot || !st.snapshot.flows) {\n        st.rollback = null; saveSt();\n        return [null,\n            { payload: 'No rollback snapshot available (Node-RED may have restarted since the last update). Nothing changed.', topic: 'NR-Somfy error' },\n            { payload: 'No rollback snapshot available. Nothing changed.' }];\n    }\n    st.rollback = true; saveSt();\n    const h = { 'Content-Type': 'application/json' };\n    if (st.token) h['Authorization'] = 'Bearer ' + st.token;\n    let postBody;\n    if (st.snapshot.rev !== undefined && st.snapshot.rev !== null) {\n        h['Node-RED-API-Version'] = 'v2';\n        h['Node-RED-Deployment-Type'] = 'full';\n        postBody = JSON.stringify({ flows: st.snapshot.flows, rev: st.snapshot.rev });\n    } else { postBody = JSON.stringify(st.snapshot.flows); }\n    return [req('POST', adminBase + '/flows', postBody, h, 'deploy'), null, { payload: 'Rolling back to the pre-update snapshot...' }];\n}\n\n// ---- phase: version.json ----\nif (msg.somfyPhase === 'ver') {\n    if (typeof node !== 'undefined' && node.log) node.log('[NR-Somfy] ver response HTTP ' + msg.statusCode);\n    if (msg.statusCode !== 200) return fail('version.json HTTP ' + msg.statusCode);\n    let v; try { v = body(msg.payload, 'version.json'); } catch (e) { return fail(e.message); }\n    if (!v.version) return fail('version.json has no version field');\n    let flowUrl = String(v.flowUrl || '');\n    if (flowUrl && flowUrl.indexOf(RAW) !== 0) return fail('flowUrl refused (not pinned to ' + REPO + ')');\n    if (!flowUrl) flowUrl = RAW + FLOW_FILE;\n    st.latest = { version: String(v.version), url: flowUrl, at: Date.now() };\n    saveSt();\n    const newer = semverNewer(st.latest.version, VERSION);\n    const result = newer\n        ? 'Tab update available: ' + st.latest.version + '. Press [Update from GitHub].'\n        : 'Up to date (' + st.latest.version + ').';\n    if (st.pending === 'check') {\n        st.pending = null; saveSt();\n        return [null, { payload: result, topic: 'NR-Somfy' }, { payload: result }];\n    }\n    // [Update from GitHub] is an explicit command: proceed even when the remote\n    // version is not newer (bootstrap: instance values + repo structure converge\n    // on the first press). Safety comes from validation, carry-over and rollback,\n    // not from version gating.\n    if (!newer) {\n        return [req('GET', st.latest.url + '?t=' + bust, '', { 'Accept': 'application/json', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }, 'flow'), null,\n                { payload: 'Already on ' + st.latest.version + ' - re-applying from GitHub anyway...' }];\n    }\n    return [req('GET', st.latest.url + '?t=' + bust, '', { 'Accept': 'application/json', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }, 'flow'), null, { payload: result }];\n}\n\n// ---- phase: flow download ----\nif (msg.somfyPhase === 'flow') {\n    if (typeof node !== 'undefined' && node.log) node.log('[NR-Somfy] flow download HTTP ' + msg.statusCode + ', bytes=' + (typeof msg.payload === 'string' ? msg.payload.length : JSON.stringify(msg.payload).length));\n    if (msg.statusCode !== 200) return fail('flow download HTTP ' + msg.statusCode);\n    let arr; try { arr = body(msg.payload, 'downloaded file'); } catch (e) { return fail(e.message); }\n    if (!Array.isArray(arr) && arr && typeof arr.content === 'string') {\n        try { arr = JSON.parse(Buffer.from(arr.content.replace(/\\s+/g, ''), 'base64').toString('utf8')); }\n        catch (e) { return fail('GitHub API content decode failed: ' + e.message); }\n    }\n    if (!Array.isArray(arr)) return fail('downloaded file is not a flow array');\n    if (new Set(arr.map(n => n.id)).size !== arr.length) return fail('duplicate ids in downloaded file');\n    for (const n of arr) if (!owned(n)) return fail('node outside this tab in downloaded file: ' + n.id);\n    const tab = arr.find(n => n.id === TAB_ID);\n    if (!tab || tab.type !== 'tab') return fail('tab node missing in downloaded file');\n    const m = String(tab.info || '').match(/v(\\d+\\.\\d+\\.\\d+)/);\n    if (!m || m[1] !== st.latest.version) {\n        // raw.githubusercontent can serve version.json and the tab file from different\n        // cache states right after a push (~4 min CDN lag) - retry once with a\n        // fresh cache-buster before giving up\n        if (!st.flowRetries) {\n            st.flowRetries = 1; saveSt();\n            return [req('GET', 'https://api.github.com/repos/' + REPO + '/contents/' + FLOW_FILE, '', { 'Accept': 'application/vnd.github+json', 'Cache-Control': 'no-cache', 'User-Agent': 'NR-Somfy-updater' }, 'flow'), null,\n                    { payload: 'Version skew (file v' + (m ? m[1] : '?') + ' vs version.json v' + st.latest.version + ') - retrying once via the GitHub API...' }];\n        }\n        return fail('file version v' + (m ? m[1] : '?') + ' does not match version.json v' + st.latest.version + ' after a retry - the CDN is serving a stale mix; try again in a few minutes');\n    }\n    st.flowRetries = 0;\n    st.newFlow = arr; saveSt();\n    const h = { 'Accept': 'application/json', 'Node-RED-API-Version': 'v2' };\n    if (st.token) h['Authorization'] = 'Bearer ' + st.token;\n    return [req('GET', adminBase + '/flows', '', h, 'adminflows'), null,\n            { payload: 'Downloaded tab ' + st.latest.version + '. Deploying...' }];\n}\n\n// ---- phase: current flows ----\nif (msg.somfyPhase === 'adminflows') {\n    if (typeof node !== 'undefined' && node.log) node.log('[NR-Somfy] GET /flows HTTP ' + msg.statusCode);\n    if (msg.statusCode === 401) {\n        if (!adminUser || !adminPass) {\n            return fail('Admin login required but no credentials (set SOMFY_ADMIN_USER / SOMFY_ADMIN_PASS env vars)');\n        }\n        return [req('POST', adminBase + '/auth/token',\n                    JSON.stringify({ client_id: 'node-red-admin', grant_type: 'password', username: adminUser, password: adminPass }),\n                    { 'Content-Type': 'application/json' }, 'token'), null, null];\n    }\n    if (msg.statusCode !== 200) return fail('GET /flows HTTP ' + msg.statusCode);\n    let current, rev;\n    try {\n        const o = body(msg.payload, 'current flows');\n        if (!o || Array.isArray(o) || !Array.isArray(o.flows) || o.rev === undefined) {\n            return fail('Admin API returned a legacy /flows array (no {flows, rev}) - expected a Node-RED-API-Version v2 response. Nothing changed.');\n        }\n        current = o.flows; rev = o.rev;\n    } catch (e) { return fail(e.message); }\n    if (!Array.isArray(current)) return fail('current flows not an array');\n\n    // dashboard-family guard: refuse an update that switches dashboard framework\n    // (DB1 ui_tab/ui_* vs DB2 ui-page/ui-*) - the tab would leave the current menu. Nothing changes.\n    const DB1_UI = ['ui_tab', 'ui_group', 'ui_button', 'ui_text', 'ui_text_input', 'ui_numeric', 'ui_dropdown', 'ui_switch', 'ui_slider', 'ui_form', 'ui_toast', 'ui_template', 'ui_ui_control', 'ui_chart', 'ui_gauge', 'ui_audio', 'ui_date_picker', 'ui_colour_picker'];\n    const DB2_UI = ['ui-base', 'ui-page', 'ui-group', 'ui-link', 'ui-theme', 'ui-button', 'ui-text', 'ui-text-input', 'ui-numeric-input', 'ui-dropdown', 'ui-switch', 'ui-slider', 'ui-form', 'ui-notification', 'ui-control', 'ui-template', 'ui-chart', 'ui-gauge'];\n    const dashFam = a => (a.some(n => DB2_UI.indexOf(n.type) !== -1) ? 'db2' : (a.some(n => DB1_UI.indexOf(n.type) !== -1) ? 'db1' : 'none'));\n    const curFam = dashFam(current.filter(owned));\n    const newFam = dashFam(st.newFlow);\n    if (curFam !== 'none' && newFam !== 'none' && curFam !== newFam) {\n        st.newFlow = null; saveSt();\n        return fail('dashboard framework change refused (' + curFam + ' -> ' + newFam + '): this update would move the tab out of the current dashboard menu. Import the file manually instead. Nothing changed.');\n    }\n\n    // snapshot for [Rollback last update] (memory context: survives deploys,\n    // gone after a Node-RED restart)\n    st.snapshot = { rev: rev, flows: current, at: Date.now() };\n    st.rev = rev;\n\n    // carry-over (P0): keep the instance's filled values where the repo ships\n    // ${...} placeholders, and report anything left unfilled or dropped\n    st.report = carryOverTab(st.newFlow, current, owned);\n    saveSt();\n\n    // merge: replace ONLY this tab's nodes, everything else untouched\n    st.merged = current.filter(n => !owned(n)).concat(st.newFlow);\n    st.newFlow = null; saveSt();\n\n    // config rescue: if the pinned broker/server config ids do not exist locally,\n    // point the tab's nodes at the locally most-used ones\n    const counts = {};\n    for (const n of current) {\n        if (typeof n.broker === 'string' && (n.type === 'mqtt in' || n.type === 'mqtt out')) counts[n.broker] = (counts[n.broker] || 0) + 1;\n    }\n    const localBroker = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];\n    const srvCounts = {};\n    for (const n of current) {\n        if (typeof n.server === 'string' && n.server) srvCounts[n.server] = (srvCounts[n.server] || 0) + 1;\n    }\n    const localServer = Object.keys(srvCounts).sort((a, b) => srvCounts[b] - srvCounts[a])[0];\n    const ownNodes = st.merged.filter(owned);\n    if (!current.some(n => n.id === PINNED_BROKER && n.type === 'mqtt-broker') && localBroker) {\n        for (const n of ownNodes) if (n.type === 'mqtt out' || n.type === 'mqtt in') n.broker = localBroker;\n    }\n    if (!current.some(n => n.id === PINNED_SERVER) && localServer) {\n        for (const n of ownNodes) if (typeof n.server === 'string' && n.server === PINNED_SERVER) n.server = localServer;\n    }\n    saveSt();\n\n    // palette pre-flight before touching anything\n    const h = { 'Accept': 'application/json' };\n    if (st.token) h['Authorization'] = 'Bearer ' + st.token;\n    return [req('GET', adminBase + '/nodes', '', h, 'nodes'), null,\n            { payload: 'Merged ' + st.report.carried + ' local value(s). Checking palette...' }];\n}\n\n// ---- phase: palette pre-flight ----\nif (msg.somfyPhase === 'nodes') {\n    if (typeof node !== 'undefined' && node.log) node.log('[NR-Somfy] GET /nodes HTTP ' + msg.statusCode);\n    if (!st.merged) return fail('no merged flow in memory (Node-RED restarted mid-update?). Press [Update from GitHub] again.');\n    if (msg.statusCode !== 200 || !Array.isArray(msg.payload)) {\n        return fail('palette pre-flight failed (GET /nodes HTTP ' + msg.statusCode + ')');\n    }\n    const missing = paletteCheck(st.merged.filter(owned), msg.payload);\n    if (missing.length) {\n        st.merged = null; saveSt();\n        return fail('refused: node type(s) not installed on this instance: ' + missing.join(', ') + '. Nothing changed.');\n    }\n    const h = { 'Content-Type': 'application/json' };\n    if (st.token) h['Authorization'] = 'Bearer ' + st.token;\n    if (st.rev === undefined || st.rev === null) { st.merged = null; saveSt(); return fail('no rev from Admin API v2 GET /flows. Press [Update from GitHub] again.'); }\n    h['Node-RED-API-Version'] = 'v2';\n    h['Node-RED-Deployment-Type'] = 'full';\n    const postBody = JSON.stringify({ flows: st.merged, rev: st.rev });\n    return [req('POST', adminBase + '/flows', postBody, h, 'deploy'), null,\n            { payload: 'Deploy sent. Flows are restarting - the version widget refreshes after the restart.' }];\n}\n\n// ---- phase: auth token ----\nif (msg.somfyPhase === 'token') {\n    if (msg.statusCode !== 200) return fail('admin login HTTP ' + msg.statusCode);\n    let t; try { t = body(msg.payload, 'token response'); } catch (e) { return fail(e.message); }\n    if (!t.access_token) return fail('no access_token in login response');\n    st.token = t.access_token; st.tokenAt = Date.now(); saveSt();\n    const h = { 'Accept': 'application/json', 'Authorization': 'Bearer ' + st.token, 'Node-RED-API-Version': 'v2' };\n    return [req('GET', adminBase + '/flows', '', h, 'adminflows'), null, { payload: 'Authenticating with the Admin API...' }];\n}\n\n// ---- phase: deploy result ----\nif (msg.somfyPhase === 'deploy') {\n    if (typeof node !== 'undefined' && node.log) node.log('[NR-Somfy] deploy POST response HTTP ' + msg.statusCode);\n    st.pending = null; st.merged = null; saveSt();\n    if (st.rollback) {\n        st.rollback = null; saveSt();\n        if (msg.statusCode === 200 || msg.statusCode === 204) {\n            context.set('lastUpdate', { status: 'rolled back to the pre-update snapshot (ok)', at: new Date().toISOString() }, 'file');\n            return [null,\n                { payload: 'Rollback deployed: pre-update snapshot restored. Flows restart now.', topic: 'NR-Somfy' },\n                { payload: 'Rolled back to the pre-update snapshot (ok).' }];\n        }\n        return fail('rollback HTTP ' + msg.statusCode);\n    }\n    if (msg.statusCode === 200 || msg.statusCode === 204) {\n        const r = st.report || {};\n        context.set('lastUpdate', { status: 'ok: running ' + st.latest.version + ' (' + (r.carried || 0) + ' value(s) kept, ' + (r.funcFilled || 0) + ' code fill(s))', version: st.latest.version, at: new Date().toISOString() }, 'file');\n        let m2 = 'Tab update succeeded: now running ' + st.latest.version + '.';\n        if (r.carried) m2 += ' ' + r.carried + ' local value(s) kept.';\n        if (r.funcFilled) m2 += ' ' + r.funcFilled + ' value(s) filled into code.';\n        if (r.unfilled && r.unfilled.length) {\n            const names = r.unfilled.slice(0, 5).map(u => u.name).join(', ');\n            m2 += ' UNFILLED placeholder(s) in ' + r.unfilled.length + ' node(s) - fill by hand: ' + names + (r.unfilled.length > 5 ? ', ...' : '') + '.';\n        }\n        if (r.dropped && r.dropped.length) {\n            m2 += ' Local-only node(s) removed by this update: ' + r.dropped.slice(0, 5).join(', ') + (r.dropped.length > 5 ? ', ...' : '') + '.';\n        }\n        m2 += ' Fields refresh after the restart. [Rollback last update] undoes this.';\n        return [null,\n            { payload: m2, topic: 'NR-Somfy' },\n            { payload: 'Last update: ' + st.latest.version + ' (ok, ' + (r.carried || 0) + ' value(s) kept, ' + (r.funcFilled || 0) + ' code placeholder(s) filled).' }];\n    }\n    if (msg.statusCode === 409) {\n        return [null,\n            { payload: 'Update failed: flows changed meanwhile (rev conflict). Press [Update from GitHub] again.', topic: 'NR-Somfy error' },\n            { payload: 'Update failed: rev conflict. Press [Update from GitHub] again.' }];\n    }\n    return fail('deploy HTTP ' + msg.statusCode);\n}\n\nreturn null;\n",
+    "func": "// NR-Somfy - GitHub self-updater (v0.7.9), after the HeishamonNR-ha-bridge trust model:\n// loopback-only Admin API, credentials via env vars, pinned raw URLs with\n// cache-busters, and a merge that replaces ONLY this tab's nodes.\n// All HTTP goes through one http-request node (method 'use', ret 'obj').\n// Phases: ver -> flow -> adminflows -> nodes -> deploy.\n// v0.6.0 drop-in model: the instance owns the VALUES, the repo owns the STRUCTURE.\n//  - carry-over: fields the repo ships as ${...} placeholders keep the locally\n//    filled value when a node with the same id already exists (P0).\n//  - v0.6.1: values harvested from carried fields are also substituted into\n//    downloaded func code (house values inside repo code); conflicts are\n//    reported, never guessed.\n//  - snapshot + [Rollback last update]: pre-update flows kept in memory context,\n//    re-deployable after a bad update (backport from ClimateNR v0.4.0).\n//  - palette pre-flight (GET /nodes) before every deploy: the update is refused\n//    if the new tab uses node types the instance does not have installed.\n\nconst REPO = 'MikeyMan83/NR-Somfy';\nconst RAW  = 'https://raw.githubusercontent.com/' + REPO + '/main/';\nconst VERSION = '0.7.9';\nconst TAB_ID = '743a62898f598be4';\nconst UI_TAB = '21daaeaaf5421973';\nconst FLOW_FILE = 'zonneschermen-tab.json';\nconst PINNED_BROKER = '92e5b2c.00a8b5';\nconst PINNED_SERVER = '221b27c7aa8b6e72';\n\nconst st = context.get('st') || {};\nconst saveSt = () => context.set('st', st);\n\nconst adminBase = env.get('SOMFY_ADMIN_BASE') || env.get('WPU_ADMIN_BASE') || 'http://127.0.0.1:1880';\nconst adminUser = env.get('SOMFY_ADMIN_USER') || env.get('WPU_ADMIN_USER') || '';\nconst adminPass = env.get('SOMFY_ADMIN_PASS') || env.get('WPU_ADMIN_PASS') || '';\n\nconst bust = Math.floor(Date.now() / 1000);\n\nfunction semverNewer(a, b) {  // is a newer than b ?\n    const A = String(a).split('.').map(Number), B = String(b).split('.').map(Number);\n    for (let i = 0; i < 3; i++) { const x = A[i] || 0, y = B[i] || 0; if (x > y) return true; if (x < y) return false; }\n    return false;\n}\nfunction body(p, what) {  // http node auto-parses JSON, so accept object or string\n    if (typeof p !== 'string') return p;\n    let o; try { o = JSON.parse(p); } catch (e) { throw new Error(what + ' is not valid JSON'); }\n    return o;\n}\nfunction req(method, url, payload, headers, phase) {\n    return { somfyPhase: phase, method: method, url: url,\n             payload: payload === undefined ? '' : payload, headers: headers || {} };\n}\nfunction fail(t) {\n    if (typeof node !== \"undefined\" && node.log) node.log(\"[NR-Somfy] FAIL: \" + t);\n    st.pending = null; saveSt();\n    context.set('lastUpdate', { status: 'failed: ' + t, at: new Date().toISOString() }, 'file');\n    return [null, { payload: 'Update failed: ' + t + '.', topic: 'NR-Somfy error' }, { payload: 'Update failed: ' + t + '.' }];\n}\n// a downloaded node belongs to this tab iff it sits on the tab, or is the tab /\n// its dashboard page / one of its ui_groups\nfunction owned(n) {\n    return n.id === TAB_ID || n.id === UI_TAB ||\n           n.z === TAB_ID || (n.type === 'ui_group' && n.tab === UI_TAB);\n}\n\n// [carryOver:begin]\n// Drop-in merge helper (P0). The repo ships ${...} placeholders for house-specific\n// values; the instance carries the filled values. carryOverNode copies every local\n// value into its downloaded counterpart whenever the downloaded field is a\n// placeholder and the local field is a filled string. Code fields (func, info,\n// template) are never carried from the local node: code always comes from the repo.\n// v0.6.1: house values can also sit INSIDE repo func code as ${...} placeholders\n// (e.g. entity-id comparisons). While filling fields, carryOverNode records every\n// placeholder name -> local value; carryOverTab then substitutes those values into\n// downloaded func fields (updater nodes excluded), so code keeps the repo's\n// structure with the instance's values. A name carried with two different local\n// values is never guessed: it stays a placeholder and is reported unfilled.\nvar CO_SKIP = { func: 1, info: 1, template: 1 };\nvar CO_RE = /\\$\\{[^}]*\\}/;\nvar CO_NAME = /\\$\\{([^}]*)\\}/;\nvar CO_NAME_G = /\\$\\{([^}]*)\\}/g;\nfunction coIsPh(v) { return typeof v === 'string' && CO_RE.test(v); }\nfunction carryOverNode(down, local, ph) {\n    var carried = 0;\n    if (!down || !local || typeof down !== 'object' || typeof local !== 'object') return 0;\n    for (var k in down) {\n        if (CO_SKIP[k]) continue;\n        var d = down[k], l = local[k];\n        if (coIsPh(d)) {\n            if (typeof l === 'string' && l.length > 0 && !coIsPh(l)) {\n                if (ph) {\n                    var nm = (String(d).match(CO_NAME) || [])[1];\n                    if (nm) {\n                        if (ph.map[nm] === undefined) ph.map[nm] = l;\n                        else if (ph.map[nm] !== l) ph.conflict[nm] = 1;\n                    }\n                }\n                down[k] = l; carried++;\n            }\n        } else if (d && typeof d === 'object' && l && typeof l === 'object') {\n            carried += carryOverNode(d, l, ph);\n        }\n    }\n    return carried;\n}\n// carryOverTab(downloaded, localFlows, ownedFn):\n//  - applies carry-over to every downloaded node that exists locally\n//    (pass 1, building the placeholder-name -> value map)\n//  - substitutes field-derived values into downloaded func code, never on\n//    updater nodes and never for conflicted names (pass 2)\n//  - collects the report (pass 3): carried count, funcFilled count, per-node\n//    list of placeholders that stayed unfilled (fields AND func code), and\n//    local owned nodes that the update would drop (id-stable replace-all merge).\nfunction carryOverTab(downloaded, localFlows, ownedFn) {\n    var localById = {};\n    for (var i = 0; i < localFlows.length; i++) localById[localFlows[i].id] = localFlows[i];\n    var carried = 0, unfilled = [], dropped = [], seen = {};\n    var ph = { map: {}, conflict: {} };\n    function scan(o, acc) {\n        for (var k in o) {\n            if (CO_SKIP[k]) continue;\n            var v = o[k];\n            if (coIsPh(v)) acc.push(k);\n            else if (v && typeof v === 'object') scan(v, acc);\n        }\n    }\n    var j, n;\n    for (j = 0; j < downloaded.length; j++) {\n        n = downloaded[j]; seen[n.id] = 1;\n        var local = localById[n.id];\n        if (local) carried += carryOverNode(n, local, ph);\n    }\n    var funcFilled = 0;\n    for (j = 0; j < downloaded.length; j++) {\n        n = downloaded[j];\n        if (typeof n.func !== 'string' || n.id.indexOf('somfyupd.') === 0) continue;\n        n.func = n.func.replace(CO_NAME_G, function (whole, nm) {\n            if (ph.map[nm] !== undefined && !ph.conflict[nm]) { funcFilled++; return ph.map[nm]; }\n            return whole;\n        });\n    }\n    for (j = 0; j < downloaded.length; j++) {\n        n = downloaded[j];\n        if (!ownedFn(n)) continue;\n        var fields = [];\n        scan(n, fields);\n        if (typeof n.func === 'string' && n.id.indexOf('somfyupd.') !== 0) {\n            var fph = n.func.match(CO_NAME_G) || [];\n            for (var q = 0; q < fph.length; q++) fields.push('func:' + fph[q]);\n        }\n        if (fields.length) unfilled.push({ id: n.id, name: n.name || n.id, fields: fields.slice(0, 6) });\n    }\n    for (var m = 0; m < localFlows.length; m++) {\n        if (ownedFn(localFlows[m]) && !seen[localFlows[m].id]) dropped.push(localFlows[m].name || localFlows[m].id);\n    }\n    return { carried: carried, funcFilled: funcFilled, unfilled: unfilled, dropped: dropped };\n}\n// [carryOver:end]\n\n// [paletteCheck:begin]\n// Palette pre-flight: every node type in the downloaded tab must be installed\n// ('tab' and 'group' are editor constructs, never registered palette types, so\n// they are exempt). Accepts both GET /nodes shapes: a flat list of node sets\n// with .types, or a list of modules with .nodes[].types.\nfunction paletteCheck(newFlow, nodesResponse) {\n    var types = {};\n    for (var i = 0; i < nodesResponse.length; i++) {\n        var m = nodesResponse[i] || {};\n        var ts = m.types || [];\n        for (var j = 0; j < ts.length; j++) types[ts[j]] = 1;\n        if (Array.isArray(m.nodes)) {\n            for (var k = 0; k < m.nodes.length; k++) {\n                var nt = (m.nodes[k] && m.nodes[k].types) || [];\n                for (var l = 0; l < nt.length; l++) types[nt[l]] = 1;\n            }\n        }\n    }\n    var missing = [];\n    for (var n = 0; n < newFlow.length; n++) {\n        var t = newFlow[n].type;\n        if (t === 'tab' || t === 'group') continue;\n        if (!types[t]) missing.push(t + ' (' + (newFlow[n].name || newFlow[n].id) + ')');\n    }\n    return missing;\n}\n// [paletteCheck:end]\n\n// ---- network errors arrive through the catch scope ----\nif (msg.error && msg.statusCode === undefined) {\n    return fail('network error (' + (msg.somfyPhase || '?') + '): ' + (msg.error.message || msg.error));\n}\n\n// ---- buttons: check / update / rollback ----\nif (msg.payload === 'check' || msg.payload === 'update') {\n    if (typeof node !== 'undefined' && node.log) node.log('[NR-Somfy] button: ' + msg.payload);\n    st.pending = msg.payload;\n    saveSt();\n    return [req('GET', RAW + 'version.json?t=' + bust, '', { 'Accept': 'application/json', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }, 'ver'), null, { payload: 'Checking GitHub for updates...' }];\n}\nif (msg.payload === 'rollback') {\n    if (!st.snapshot || !st.snapshot.flows) {\n        st.rollback = null; saveSt();\n        return [null,\n            { payload: 'No rollback snapshot available (Node-RED may have restarted since the last update). Nothing changed.', topic: 'NR-Somfy error' },\n            { payload: 'No rollback snapshot available. Nothing changed.' }];\n    }\n    st.rollback = true; saveSt();\n    const h = { 'Content-Type': 'application/json' };\n    if (st.token) h['Authorization'] = 'Bearer ' + st.token;\n    let postBody;\n    if (st.snapshot.rev !== undefined && st.snapshot.rev !== null) {\n        h['Node-RED-API-Version'] = 'v2';\n        h['Node-RED-Deployment-Type'] = 'full';\n        postBody = JSON.stringify({ flows: st.snapshot.flows, rev: st.snapshot.rev });\n    } else { postBody = JSON.stringify(st.snapshot.flows); }\n    return [req('POST', adminBase + '/flows', postBody, h, 'deploy'), null, { payload: 'Rolling back to the pre-update snapshot...' }];\n}\n\n// ---- phase: version.json ----\nif (msg.somfyPhase === 'ver') {\n    if (typeof node !== 'undefined' && node.log) node.log('[NR-Somfy] ver response HTTP ' + msg.statusCode);\n    if (msg.statusCode !== 200) return fail('version.json HTTP ' + msg.statusCode);\n    let v; try { v = body(msg.payload, 'version.json'); } catch (e) { return fail(e.message); }\n    if (!v.version) return fail('version.json has no version field');\n    let flowUrl = String(v.flowUrl || '');\n    if (flowUrl && flowUrl.indexOf(RAW) !== 0) return fail('flowUrl refused (not pinned to ' + REPO + ')');\n    if (!flowUrl) flowUrl = RAW + FLOW_FILE;\n    st.latest = { version: String(v.version), url: flowUrl, at: Date.now() };\n    saveSt();\n    const newer = semverNewer(st.latest.version, VERSION);\n    const result = newer\n        ? 'Tab update available: ' + st.latest.version + '. Press [Update from GitHub].'\n        : 'Up to date (' + st.latest.version + ').';\n    if (st.pending === 'check') {\n        st.pending = null; saveSt();\n        return [null, { payload: result, topic: 'NR-Somfy' }, { payload: result }];\n    }\n    // [Update from GitHub] is an explicit command: proceed even when the remote\n    // version is not newer (bootstrap: instance values + repo structure converge\n    // on the first press). Safety comes from validation, carry-over and rollback,\n    // not from version gating.\n    if (!newer) {\n        return [req('GET', st.latest.url + '?t=' + bust, '', { 'Accept': 'application/json', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }, 'flow'), null,\n                { payload: 'Already on ' + st.latest.version + ' - re-applying from GitHub anyway...' }];\n    }\n    return [req('GET', st.latest.url + '?t=' + bust, '', { 'Accept': 'application/json', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }, 'flow'), null, { payload: result }];\n}\n\n// ---- phase: flow download ----\nif (msg.somfyPhase === 'flow') {\n    if (typeof node !== 'undefined' && node.log) node.log('[NR-Somfy] flow download HTTP ' + msg.statusCode + ', bytes=' + (typeof msg.payload === 'string' ? msg.payload.length : JSON.stringify(msg.payload).length));\n    if (msg.statusCode !== 200) return fail('flow download HTTP ' + msg.statusCode);\n    let arr; try { arr = body(msg.payload, 'downloaded file'); } catch (e) { return fail(e.message); }\n    if (!Array.isArray(arr) && arr && typeof arr.content === 'string') {\n        try { arr = JSON.parse(Buffer.from(arr.content.replace(/\\s+/g, ''), 'base64').toString('utf8')); }\n        catch (e) { return fail('GitHub API content decode failed: ' + e.message); }\n    }\n    if (!Array.isArray(arr)) return fail('downloaded file is not a flow array');\n    if (new Set(arr.map(n => n.id)).size !== arr.length) return fail('duplicate ids in downloaded file');\n    for (const n of arr) if (!owned(n)) return fail('node outside this tab in downloaded file: ' + n.id);\n    const tab = arr.find(n => n.id === TAB_ID);\n    if (!tab || tab.type !== 'tab') return fail('tab node missing in downloaded file');\n    const m = String(tab.info || '').match(/v(\\d+\\.\\d+\\.\\d+)/);\n    if (!m || m[1] !== st.latest.version) {\n        // raw.githubusercontent can serve version.json and the tab file from different\n        // cache states right after a push (~4 min CDN lag) - retry once with a\n        // fresh cache-buster before giving up\n        if (!st.flowRetries) {\n            st.flowRetries = 1; saveSt();\n            return [req('GET', 'https://api.github.com/repos/' + REPO + '/contents/' + FLOW_FILE, '', { 'Accept': 'application/vnd.github+json', 'Cache-Control': 'no-cache', 'User-Agent': 'NR-Somfy-updater' }, 'flow'), null,\n                    { payload: 'Version skew (file v' + (m ? m[1] : '?') + ' vs version.json v' + st.latest.version + ') - retrying once via the GitHub API...' }];\n        }\n        return fail('file version v' + (m ? m[1] : '?') + ' does not match version.json v' + st.latest.version + ' after a retry - the CDN is serving a stale mix; try again in a few minutes');\n    }\n    st.flowRetries = 0;\n    st.newFlow = arr; saveSt();\n    const h = { 'Accept': 'application/json', 'Node-RED-API-Version': 'v2' };\n    if (st.token) h['Authorization'] = 'Bearer ' + st.token;\n    return [req('GET', adminBase + '/flows', '', h, 'adminflows'), null,\n            { payload: 'Downloaded tab ' + st.latest.version + '. Deploying...' }];\n}\n\n// ---- phase: current flows ----\nif (msg.somfyPhase === 'adminflows') {\n    if (typeof node !== 'undefined' && node.log) node.log('[NR-Somfy] GET /flows HTTP ' + msg.statusCode);\n    if (msg.statusCode === 401) {\n        if (!adminUser || !adminPass) {\n            return fail('Admin login required but no credentials (set SOMFY_ADMIN_USER / SOMFY_ADMIN_PASS env vars)');\n        }\n        return [req('POST', adminBase + '/auth/token',\n                    JSON.stringify({ client_id: 'node-red-admin', grant_type: 'password', username: adminUser, password: adminPass }),\n                    { 'Content-Type': 'application/json' }, 'token'), null, null];\n    }\n    if (msg.statusCode !== 200) return fail('GET /flows HTTP ' + msg.statusCode);\n    let current, rev;\n    try {\n        const o = body(msg.payload, 'current flows');\n        if (!o || Array.isArray(o) || !Array.isArray(o.flows) || o.rev === undefined) {\n            return fail('Admin API returned a legacy /flows array (no {flows, rev}) - expected a Node-RED-API-Version v2 response. Nothing changed.');\n        }\n        current = o.flows; rev = o.rev;\n    } catch (e) { return fail(e.message); }\n    if (!Array.isArray(current)) return fail('current flows not an array');\n\n    // dashboard-family guard: refuse an update that switches dashboard framework\n    // (DB1 ui_tab/ui_* vs DB2 ui-page/ui-*) - the tab would leave the current menu. Nothing changes.\n    const DB1_UI = ['ui_tab', 'ui_group', 'ui_button', 'ui_text', 'ui_text_input', 'ui_numeric', 'ui_dropdown', 'ui_switch', 'ui_slider', 'ui_form', 'ui_toast', 'ui_template', 'ui_ui_control', 'ui_chart', 'ui_gauge', 'ui_audio', 'ui_date_picker', 'ui_colour_picker'];\n    const DB2_UI = ['ui-base', 'ui-page', 'ui-group', 'ui-link', 'ui-theme', 'ui-button', 'ui-text', 'ui-text-input', 'ui-numeric-input', 'ui-dropdown', 'ui-switch', 'ui-slider', 'ui-form', 'ui-notification', 'ui-control', 'ui-template', 'ui-chart', 'ui-gauge'];\n    const dashFam = a => (a.some(n => DB2_UI.indexOf(n.type) !== -1) ? 'db2' : (a.some(n => DB1_UI.indexOf(n.type) !== -1) ? 'db1' : 'none'));\n    const curFam = dashFam(current.filter(owned));\n    const newFam = dashFam(st.newFlow);\n    if (curFam !== 'none' && newFam !== 'none' && curFam !== newFam) {\n        st.newFlow = null; saveSt();\n        return fail('dashboard framework change refused (' + curFam + ' -> ' + newFam + '): this update would move the tab out of the current dashboard menu. Import the file manually instead. Nothing changed.');\n    }\n\n    // snapshot for [Rollback last update] (memory context: survives deploys,\n    // gone after a Node-RED restart)\n    st.snapshot = { rev: rev, flows: current, at: Date.now() };\n    st.rev = rev;\n\n    // carry-over (P0): keep the instance's filled values where the repo ships\n    // ${...} placeholders, and report anything left unfilled or dropped\n    st.report = carryOverTab(st.newFlow, current, owned);\n    saveSt();\n\n    // merge: replace ONLY this tab's nodes, everything else untouched\n    st.merged = current.filter(n => !owned(n)).concat(st.newFlow);\n    st.newFlow = null; saveSt();\n\n    // config rescue: if the pinned broker/server config ids do not exist locally,\n    // point the tab's nodes at the locally most-used ones\n    const counts = {};\n    for (const n of current) {\n        if (typeof n.broker === 'string' && (n.type === 'mqtt in' || n.type === 'mqtt out')) counts[n.broker] = (counts[n.broker] || 0) + 1;\n    }\n    const localBroker = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];\n    const srvCounts = {};\n    for (const n of current) {\n        if (typeof n.server === 'string' && n.server) srvCounts[n.server] = (srvCounts[n.server] || 0) + 1;\n    }\n    const localServer = Object.keys(srvCounts).sort((a, b) => srvCounts[b] - srvCounts[a])[0];\n    const ownNodes = st.merged.filter(owned);\n    if (!current.some(n => n.id === PINNED_BROKER && n.type === 'mqtt-broker') && localBroker) {\n        for (const n of ownNodes) if (n.type === 'mqtt out' || n.type === 'mqtt in') n.broker = localBroker;\n    }\n    if (!current.some(n => n.id === PINNED_SERVER) && localServer) {\n        for (const n of ownNodes) if (typeof n.server === 'string' && n.server === PINNED_SERVER) n.server = localServer;\n    }\n    saveSt();\n\n    // palette pre-flight before touching anything\n    const h = { 'Accept': 'application/json' };\n    if (st.token) h['Authorization'] = 'Bearer ' + st.token;\n    return [req('GET', adminBase + '/nodes', '', h, 'nodes'), null,\n            { payload: 'Merged ' + st.report.carried + ' local value(s). Checking palette...' }];\n}\n\n// ---- phase: palette pre-flight ----\nif (msg.somfyPhase === 'nodes') {\n    if (typeof node !== 'undefined' && node.log) node.log('[NR-Somfy] GET /nodes HTTP ' + msg.statusCode);\n    if (!st.merged) return fail('no merged flow in memory (Node-RED restarted mid-update?). Press [Update from GitHub] again.');\n    if (msg.statusCode !== 200 || !Array.isArray(msg.payload)) {\n        return fail('palette pre-flight failed (GET /nodes HTTP ' + msg.statusCode + ')');\n    }\n    const missing = paletteCheck(st.merged.filter(owned), msg.payload);\n    if (missing.length) {\n        st.merged = null; saveSt();\n        return fail('refused: node type(s) not installed on this instance: ' + missing.join(', ') + '. Nothing changed.');\n    }\n    const h = { 'Content-Type': 'application/json' };\n    if (st.token) h['Authorization'] = 'Bearer ' + st.token;\n    if (st.rev === undefined || st.rev === null) { st.merged = null; saveSt(); return fail('no rev from Admin API v2 GET /flows. Press [Update from GitHub] again.'); }\n    h['Node-RED-API-Version'] = 'v2';\n    h['Node-RED-Deployment-Type'] = 'full';\n    const postBody = JSON.stringify({ flows: st.merged, rev: st.rev });\n    return [req('POST', adminBase + '/flows', postBody, h, 'deploy'), null,\n            { payload: 'Deploy sent. Flows are restarting - the version widget refreshes after the restart.' }];\n}\n\n// ---- phase: auth token ----\nif (msg.somfyPhase === 'token') {\n    if (msg.statusCode !== 200) return fail('admin login HTTP ' + msg.statusCode);\n    let t; try { t = body(msg.payload, 'token response'); } catch (e) { return fail(e.message); }\n    if (!t.access_token) return fail('no access_token in login response');\n    st.token = t.access_token; st.tokenAt = Date.now(); saveSt();\n    const h = { 'Accept': 'application/json', 'Authorization': 'Bearer ' + st.token, 'Node-RED-API-Version': 'v2' };\n    return [req('GET', adminBase + '/flows', '', h, 'adminflows'), null, { payload: 'Authenticating with the Admin API...' }];\n}\n\n// ---- phase: deploy result ----\nif (msg.somfyPhase === 'deploy') {\n    if (typeof node !== 'undefined' && node.log) node.log('[NR-Somfy] deploy POST response HTTP ' + msg.statusCode);\n    st.pending = null; st.merged = null; saveSt();\n    if (st.rollback) {\n        st.rollback = null; saveSt();\n        if (msg.statusCode === 200 || msg.statusCode === 204) {\n            context.set('lastUpdate', { status: 'rolled back to the pre-update snapshot (ok)', at: new Date().toISOString() }, 'file');\n            return [null,\n                { payload: 'Rollback deployed: pre-update snapshot restored. Flows restart now.', topic: 'NR-Somfy' },\n                { payload: 'Rolled back to the pre-update snapshot (ok).' }];\n        }\n        return fail('rollback HTTP ' + msg.statusCode);\n    }\n    if (msg.statusCode === 200 || msg.statusCode === 204) {\n        const r = st.report || {};\n        context.set('lastUpdate', { status: 'ok: running ' + st.latest.version + ' (' + (r.carried || 0) + ' value(s) kept, ' + (r.funcFilled || 0) + ' code fill(s))', version: st.latest.version, at: new Date().toISOString() }, 'file');\n        let m2 = 'Tab update succeeded: now running ' + st.latest.version + '.';\n        if (r.carried) m2 += ' ' + r.carried + ' local value(s) kept.';\n        if (r.funcFilled) m2 += ' ' + r.funcFilled + ' value(s) filled into code.';\n        if (r.unfilled && r.unfilled.length) {\n            const names = r.unfilled.slice(0, 5).map(u => u.name).join(', ');\n            m2 += ' UNFILLED placeholder(s) in ' + r.unfilled.length + ' node(s) - fill by hand: ' + names + (r.unfilled.length > 5 ? ', ...' : '') + '.';\n        }\n        if (r.dropped && r.dropped.length) {\n            m2 += ' Local-only node(s) removed by this update: ' + r.dropped.slice(0, 5).join(', ') + (r.dropped.length > 5 ? ', ...' : '') + '.';\n        }\n        m2 += ' Fields refresh after the restart. [Rollback last update] undoes this.';\n        return [null,\n            { payload: m2, topic: 'NR-Somfy' },\n            { payload: 'Last update: ' + st.latest.version + ' (ok, ' + (r.carried || 0) + ' value(s) kept, ' + (r.funcFilled || 0) + ' code placeholder(s) filled).' }];\n    }\n    if (msg.statusCode === 409) {\n        return [null,\n            { payload: 'Update failed: flows changed meanwhile (rev conflict). Press [Update from GitHub] again.', topic: 'NR-Somfy error' },\n            { payload: 'Update failed: rev conflict. Press [Update from GitHub] again.' }];\n    }\n    return fail('deploy HTTP ' + msg.statusCode);\n}\n\nreturn null;\n",
     "outputs": 3,
     "noerr": 0,
-    "x": 480,
-    "y": 540,
+    "x": 600,
+    "y": 660,
     "wires": [
       [
         "somfyupd.http"
@@ -3699,8 +3701,8 @@
     "ret": "obj",
     "url": "",
     "persist": false,
-    "x": 760,
-    "y": 460,
+    "x": 1320,
+    "y": 480,
     "wires": [
       [
         "somfyupd.brain",
@@ -3718,8 +3720,8 @@
       "somfyupd.http"
     ],
     "uncaught": false,
-    "x": 480,
-    "y": 400,
+    "x": 1080,
+    "y": 390,
     "wires": [
       [
         "somfyupd.brain"
@@ -3734,8 +3736,8 @@
     "displayTime": "5",
     "outputs": 0,
     "name": "Toast",
-    "x": 960,
-    "y": 500,
+    "x": 360,
+    "y": 570,
     "wires": []
   },
   {
@@ -3750,8 +3752,8 @@
     "label": "Update status",
     "format": "{{msg.payload}}",
     "layout": "col-left",
-    "x": 760,
-    "y": 540,
+    "x": 840,
+    "y": 660,
     "wires": []
   },
   {
@@ -3766,8 +3768,8 @@
     "label": "Version",
     "format": "{{msg.payload}}",
     "layout": "col-left",
-    "x": 660,
-    "y": 340,
+    "x": 120,
+    "y": 390,
     "wires": []
   },
   {
@@ -3787,8 +3789,8 @@
     "topic": "",
     "payload": "boot",
     "payloadType": "str",
-    "x": 200,
-    "y": 340,
+    "x": 1560,
+    "y": 300,
     "wires": [
       [
         "somfyupd.verfn"
@@ -3800,11 +3802,11 @@
     "type": "function",
     "z": "743a62898f598be4",
     "name": "Version field",
-    "func": "// Boot: refresh the Version AND Update-status fields (fed by the boot inject).\n// After a self-update the flow restarts; the last update outcome is restored\n// from file context here, because toasts disappear and widgets reset on restart.\nconst VERSION = '0.7.8';\nconst last = context.get('lastUpdate', 'file') || null;\nconst status = (last && last.status)\n    ? ('Last update ' + (last.at || '') + ': ' + last.status)\n    : 'No self-update recorded on this instance yet.';\nreturn [{ payload: 'Running tab version ' + VERSION + '.' }, { payload: status }];\n",
+    "func": "// Boot: refresh the Version AND Update-status fields (fed by the boot inject).\n// After a self-update the flow restarts; the last update outcome is restored\n// from file context here, because toasts disappear and widgets reset on restart.\nconst VERSION = '0.7.9';\nconst last = context.get('lastUpdate', 'file') || null;\nconst status = (last && last.status)\n    ? ('Last update ' + (last.at || '') + ': ' + last.status)\n    : 'No self-update recorded on this instance yet.';\nreturn [{ payload: 'Running tab version ' + VERSION + '.' }, { payload: status }];\n",
     "outputs": 2,
     "noerr": 0,
-    "x": 420,
-    "y": 340,
+    "x": 1800,
+    "y": 300,
     "wires": [
       [
         "somfyupd.ui.version"
@@ -3828,8 +3830,8 @@
     "payload": "rollback",
     "payloadType": "str",
     "topic": "somfyupd",
-    "x": 200,
-    "y": 740,
+    "x": 120,
+    "y": 1020,
     "wires": [
       [
         "somfyupd.brain"
@@ -3848,8 +3850,8 @@
     "complete": "true",
     "statusVal": "",
     "statusType": "auto",
-    "x": 940,
-    "y": 520,
+    "x": 1320,
+    "y": 570,
     "wires": []
   }
 ]
