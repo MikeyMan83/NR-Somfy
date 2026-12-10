@@ -75,6 +75,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - [Check for updates] could still report a stale version ("up to date (0.7.7)") because version.json was fetched from raw.githubusercontent, whose per-PoP edge caches ignore the request-side no-cache header. Both `version.json` and the tab file are now fetched from the **GitHub API contents endpoint** (`api.github.com/repos/MikeyMan83/NR-Somfy/contents/…`, ~60 s cache, base64 envelope decoded in the brain), so version and tab always come from the same fresh source and can never skew across edges. The `flowUrl` pin check accepts both the raw and API prefixes pinned to this repo.
 - Harness 214/214, migration sim 30/30. All four version markers at 0.7.10; bootstrap re-mirrored.
 
+## [0.7.11] - 2026-12-10
+
+### Fixed
+- v0.7.9's grid re-sort destroyed the original logical adjacency (wires criss-crossing). Layout now restores the **original 2026-12-02 baseline coordinates** for every surviving node (140 nodes, matched by id); only the nodes added since (the 13-node `somfyupd.*` updater set + `2fba24c380b607bd`) are placed in their own column at the right edge. Config nodes (tab/ui_tab/ui_group/group) carry no coordinates. Zero overlaps; ids/wires untouched. Harness 214/214, sim 30/30.
+- Markers at 0.7.11. Deploy via [Check for updates] / [Update from GitHub].
+
 ## [Unreleased]
 
 ## [0.6.2] - 2026-12-03
