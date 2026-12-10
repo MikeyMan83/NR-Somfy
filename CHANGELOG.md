@@ -51,6 +51,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Observability for the self-updater (the deploy kept not applying with no visible error): new debug node `somfyupd.debug` ("updater HTTP traffic") fanned out from `somfyupd.http`, so every Admin API/GitHub response (with statusCode) shows in the debug sidebar; the brain now also `node.log`s each phase and every response status (`[NR-Somfy] button/ver/flow/GET /flows/GET /nodes/deploy POST … HTTP <code>`) plus `FAIL:` lines, visible in the Node-RED runtime log.
 - Updater set is now 13 nodes (bootstrap file re-mirrored). Harness 204/204 (debug wiring + log markers), migration sim 28/28 (node mock injected). All four version markers at 0.7.6.
 
+## [0.7.7] - 2026-12-10
+
+### Fixed
+- "No reaction to control buttons" after the v0.7.6 deploy: the six room ui_switches had `topicType: "msg"` (inherited from the original `topic: "topic"` passthrough config), so DB1's `beforeSend` evaluated `msg.<roomkey>` → undefined and emitted **no topic** — the v0.4.0 router's `ROOMS[msg.topic]` lookup then dropped every manual toggle. All six room switches now have `topicType: "str"`, emitting the literal room key (`woonkamer`, `kitchen`, …). Verified against node-red-dashboard DB1 `ui_switch.js` (`evaluateNodeProperty(config.topic, config.topicType || "str", …) || node.topi`).
+- Harness 210/210 (asserts all 6 router switches have topicType str + topic in ROOMS). All four version markers at 0.7.7. Deploy via [Check for updates] / [Update from GitHub] — no bootstrap import needed this time.
+
 ## [Unreleased]
 
 ## [0.6.2] - 2026-12-03

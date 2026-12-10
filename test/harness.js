@@ -189,6 +189,16 @@ check(!!dbgNode && dbgNode.type === 'debug' && dbgNode.tosidebar === true, 'somf
 check(httpNode && JSON.stringify(httpNode.wires) === JSON.stringify([['somfyupd.brain', 'somfyupd.debug']]),
   'somfyupd.http must fan out to brain + debug node');
 check((brainNode && brainNode.func || '').includes('[NR-Somfy] deploy POST response'), 'brain must node.log the deploy POST response');
+// v0.7.7: room switches must emit the literal room key (topicType str), else the
+// router gets msg.<key> (undefined) and drops every manual toggle
+const routerNode = byId.get('84a7abdf50f0331c');
+const roomKeys = routerNode ? Object.keys(JSON.parse(((routerNode.func.match(/const ROOMS = (\{[^}]*\})/) || [])[1] || '{}'))) : [];
+const roomSwitches = nodes.filter(n => n.type === 'ui_switch' && (n.wires || []).flat().includes('84a7abdf50f0331c'));
+check(roomSwitches.length === 6, `expected 6 room switches on the router, got ${roomSwitches.length}`);
+for (const sw of roomSwitches) {
+  check(sw.topicType === 'str' && roomKeys.includes(sw.topic),
+    `switch ${sw.label} must have topicType str + topic in ROOMS (got topicType=${sw.topicType} topic=${sw.topic})`);
+}
 
 // --- bootstrap file (v0.6.2): one-time drop-in for an old-flow instance ---
 const bootPath = path.join(root, 'somfyupd-bootstrap.json');
