@@ -7,6 +7,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 
+## [0.7.15] - 2026-12-10
+
+### Fixed
+- Mobile responsiveness (live-found hours after v0.7.14): DB1 renders an explicit widget width as FIXED pixel units (width 4 = 192px) and never reflows them on narrow screens; only width 0 ("auto") fills the group and adapts. The v0.7.14 redesign sized all 22 settings widgets to width 4, which made the page cramped on phones. All 22 revert to width 0 (auto): Zon 6 numerics, Wind & Ventilatie 3, Control 7 switches, Current State 6 texts. The group split, orders and the page rename stay; the three settings groups become 6-unit columns (width "6") so the desktop packs them side by side; Current State stays 12 (full-width rows), Chart stays 28.
+- Update-group widget orders (live-found): the v0.7.1 order set had Version and [Check for updates] both at order 1 with Update/Rollback at 3/4, inconsistent with Climate's sequence — visible now that both update groups render side by side. Somfy now uses the same sequence as Climate: Version 1, Update status 2, [Check for updates] 3, [Update from GitHub] 4, [Rollback last update] 5.
+- Stale Update status after a successful self-update (live-found on both updaters): the deploy POST restarts the flows before the brain can write the outcome to file context, so the status line kept showing the last RECORDED outcome forever ("No self-update recorded" / the previous failure) while the Version widget already ran the new version. The brain now writes a `deploying <version>` marker to file context BEFORE the deploy POST (update + rollback paths; the update-409 path also persists its outcome now). At boot verfn turns the marker into a verdict: target == running version -> "ok, running <version> (verified at boot)"; "rollback" -> rolled back; anything else -> "did NOT complete". The heal needs the new code on both ends of a deploy, so the 0.7.14 -> 0.7.15 transition itself still shows the old status; one more [Update from GitHub] press on 0.7.15 (equal-version re-apply, bootstrap rule) makes the status line correct.
+- Markers: tab info, brain VERSION, verfn VERSION, version.json -> 0.7.15; `somfyupd-bootstrap.json` re-mirrored (13 nodes, exact copies).
+
+### Verified
+- Harness 256/256 (+17: width-0 revert on all 22 settings widgets, 6-unit settings groups, Update-group 1-5 order, deploying-marker-before-POST on update + rollback, verfn boot self-heal sim with match/rollback/incomplete/plain-restore). Migration sim 31/31 unchanged.
+
 ## [0.7.14] - 2026-12-10
 
 ### Changed

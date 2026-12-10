@@ -537,6 +537,8 @@ if (palApi) {
   r = run({ somfyPhase: 'nodes', statusCode: 200, payload: pal });
   check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'deploy' && r[0].method === 'POST',
     'sim: palette OK should produce the deploy POST');
+  check(store.lastUpdate && String(store.lastUpdate.status).indexOf('deploying ' + repoVersion) === 0,
+    'sim: the deploy POST must be preceded by a deploying marker in lastUpdate (v0.7.15 boot self-heal)');
   let depBody = null;
   try { depBody = JSON.parse(r[0].payload); } catch (e) {}
   check(depBody && !Array.isArray(depBody) && Array.isArray(depBody.flows) && depBody.rev === 'sim-rev-1',
@@ -581,6 +583,8 @@ if (palApi) {
   check(String((r[2] || {}).payload).indexOf('Rolling back') !== -1, 'sim: rollback button status wrong');
   r = run({ somfyPhase: 'rbflows', statusCode: 200, payload: { flows: [], rev: 'sim-rev-2' } });
   check(Array.isArray(r) && r[0] && r[0].method === 'POST', 'sim: rbflows should POST the snapshot');
+  check(store.lastUpdate && String(store.lastUpdate.status).indexOf('deploying rollback') === 0,
+    'sim: the rollback POST must be preceded by a deploying marker (v0.7.15)');
   let rolledBody = null;
   try { rolledBody = JSON.parse(r[0].payload); } catch (e) {}
   check(r[0].headers && r[0].headers['Node-RED-API-Version'] === 'v2' && r[0].headers['Node-RED-Deployment-Type'] === 'full' &&
@@ -618,14 +622,19 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
 // Redesign: page renamed, Input split by concern (Zon / Wind & Ventilatie), master
 // switch joins the room toggles in Control, everything sized to pack 3 per row,
 // update groups at the bottom (Somfy order 6, Climate's clu0066 order 7 side by side).
+// v0.7.15 responsive revert (live-found: DB1 renders an explicit widget width as
+// FIXED pixel units, so the v0.7.14 width-4 packing made every settings widget a
+// cramped 192px box on phones; width 0 = auto = fill the group, which adapts).
+// The group split / orders / page rename stay; the three settings groups become
+// 6-unit columns so the desktop packs them side by side, Current State stays 12.
 (function v0714() {
   const g = byId.get('21daaeaaf5421973');
   check(!!g && g.name === 'Zonwering & Klimaat', 'ui_tab must be renamed "Zonwering & Klimaat" (v0.7.14)');
   const groups = nodes.filter(n => n.type === 'ui_group');
   const expect = [
-    ['11b8876a7b7e5539', 'Zon', 1, '12'],
-    ['somfy.grp.windvent', 'Wind & Ventilatie', 2, '12'],
-    ['a2e65bc36447190d', 'Control', 3, '12'],
+    ['11b8876a7b7e5539', 'Zon', 1, '6'],
+    ['somfy.grp.windvent', 'Wind & Ventilatie', 2, '6'],
+    ['a2e65bc36447190d', 'Control', 3, '6'],
     ['cdd6bc3a70d5012e', 'Current State', 4, '12'],
     ['85e909c93386b7a6', 'Chart', 5, '28'],
     ['somfyupd.grp.update', 'Update', 6, 6],
@@ -639,26 +648,87 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
   const inGroup = (gid) => nodes.filter(n => n.group === gid);
   // Zon: exactly the 6 sun-threshold sliders, packed 3 per row
   const zon = inGroup('11b8876a7b7e5539').sort((a, b) => a.order - b.order);
-  check(zon.length === 6 && zon.every(n => n.type === 'ui_numeric' && n.width === 4) &&
+  check(zon.length === 6 && zon.every(n => n.type === 'ui_numeric' && n.width === 0) &&
         zon.every((n, i) => n.order === i + 1),
-    'v0.7.14 Zon group: 6 numerics width 4, orders 1-6 (Lux Down/Up + 4 Switchtemps)');
+    'Zon group: 6 numerics at width 0 (auto, fills the group; v0.7.15 responsive revert), orders 1-6 (Lux Down/Up + 4 Switchtemps)');
   // Wind & Ventilatie: wind alarm thresholds + WTW humidity delta
   const wv = inGroup('somfy.grp.windvent');
-  check(wv.length === 3 && wv.every(n => n.type === 'ui_numeric' && n.width === 4) &&
+  check(wv.length === 3 && wv.every(n => n.type === 'ui_numeric' && n.width === 0) &&
         wv.map(n => n.label).join('|') === 'Wind Woonkamer|Wind Zipscreens|Humidity Delta',
-    'v0.7.14 Wind & Ventilatie group: the 3 wind/ventilation thresholds at width 4');
+    'Wind & Ventilatie group: the 3 wind/ventilation thresholds at width 0 (v0.7.15 responsive revert)');
   // Control: master switch first, then the 6 room toggles
   const ctl = inGroup('a2e65bc36447190d').sort((a, b) => a.order - b.order);
-  check(ctl.length === 7 && ctl.every(n => n.type === 'ui_switch' && n.width === 4) &&
+  check(ctl.length === 7 && ctl.every(n => n.type === 'ui_switch' && n.width === 0) &&
         ctl[0].label === 'Sturing Aan/uit' && ctl[0].order === 1 &&
         ctl.every((n, i) => n.order === i + 1),
-    'v0.7.14 Control group: Sturing Aan/uit first + 6 room toggles, all width 4');
-  // Current State: texts at width 4, spacer gone
+    'Control group: Sturing Aan/uit first + 6 room toggles, all width 0 (v0.7.15 responsive revert)');
+  // Current State: texts at width 0 (full group rows), spacer gone
   const cs = inGroup('cdd6bc3a70d5012e');
   check(!byId.get('2fba24c380b607bd'), 'v0.7.14: the Current State spacer must be gone');
-  check(cs.length === 6 && cs.every(n => n.type === 'ui_text' && n.width === 4),
-    'v0.7.14 Current State: Somfy texts at width 4 (3 per row)');
+  check(cs.length === 6 && cs.every(n => n.type === 'ui_text' && n.width === 0),
+    'Current State: Somfy texts at width 0 (auto; v0.7.15 responsive revert)');
   check(nodes.every(n => n.type !== 'ui_spacer'), 'v0.7.14: no ui_spacer left on this tab');
+})();
+
+// --- v0.7.15: update-group button order + deploy-restart status self-heal ---
+// Live-found after the 0.7.14 rollout: (a) the Update group's widget orders
+// collided (Version o1 vs Check o1), and now that both update groups sit
+// side by side the Somfy layout no longer matched Climate's; (b) a successful
+// deploy restarts the flows before the brain can persist the outcome, so the
+// Update status kept showing the last RECORDED outcome ("no self-update
+// recorded" / the previous failure) forever while the Version widget showed
+// the new version. Fix: brain writes a 'deploying <version>' marker to file
+// context BEFORE the deploy POST (update + rollback), verfn turns that marker
+// into a verdict at boot (target == running version -> ok).
+(function v0715() {
+  // update-group widget order: Version 1, Update status 2, Check 3, Update 4, Rollback 5
+  const upd = nodes.filter(n => n.group === 'somfyupd.grp.update');
+  const updExpect = { 'somfyupd.ui.version': 1, 'somfyupd.ui.github': 2, 'somfyupd.btn.check': 3, 'somfyupd.btn.update': 4, 'somfyupd.btn.rollback': 5 };
+  check(upd.length === 5, `v0.7.15: Update group must hold exactly 5 widgets, got ${upd.length}`);
+  for (const [id, o] of Object.entries(updExpect)) {
+    check(!!byId.get(id) && byId.get(id).order === o,
+      `v0.7.15: ${id} must sit at order ${o} (same sequence as Climate's clu0066 widgets)`);
+  }
+  // in-flight markers BEFORE both deploy POSTs
+  const bf = brainNode.func;
+  check(bf.indexOf("'deploying ' + st.latest.version") !== -1 &&
+        bf.indexOf("'deploying ' + st.latest.version") < bf.indexOf('const postBody = JSON.stringify({ flows: st.merged, rev: st.rev });'),
+    'v0.7.15: brain must write the deploying marker to file context BEFORE the update deploy POST');
+  check(bf.indexOf("'deploying rollback'") !== -1 &&
+        bf.indexOf("'deploying rollback'") < bf.indexOf("JSON.stringify({ flows: st.snapshot.flows, rev: rev })"),
+    'v0.7.15: brain must write the deploying marker BEFORE the rollback deploy POST');
+  check(bf.indexOf("context.set('lastUpdate', { status: 'failed: rev conflict'") !== -1,
+    'v0.7.15: brain must persist the update 409 outcome (no restart happens on 409, so it can)');
+  check((verfnNode.func || '').indexOf("last.status.indexOf('deploying ') === 0") !== -1 &&
+        verfnNode.func.indexOf('did NOT complete') !== -1,
+    'v0.7.15: verfn boot must turn a deploying marker into a verdict (match / rollback / incomplete)');
+
+  // functional verfn self-heal sim (file-context mock, no restart involved)
+  const store = {};
+  const ctx2 = { get: (k) => store[k], set: (k, v) => { store[k] = v; } };
+  let verfnFn;
+  try { verfnFn = new Function('context', 'env', 'msg', 'node', verfnNode.func + '\n'); }
+  catch (e) { check(false, 'verfn does not parse: ' + e.message); return; }
+  const boot = () => verfnFn(ctx2, { get: () => undefined }, {}, { log: () => {} });
+  store.lastUpdate = { status: 'deploying ' + repoVersion, at: '2026-12-10T12:00:00.000Z' };
+  let rv = boot();
+  check(Array.isArray(rv) && String(rv[1].payload).indexOf(repoVersion) !== -1 &&
+        String(rv[1].payload).indexOf('verified at boot') !== -1,
+    'verfn sim: a deploying marker matching the running version must heal to an ok verdict (v0.7.15)');
+  check(store.lastUpdate && String(store.lastUpdate.status).indexOf('ok') === 0,
+    'verfn sim: the healed verdict must be persisted to the file store (v0.7.15)');
+  store.lastUpdate = { status: 'deploying 9.9.9', at: '2026-12-10T12:00:00.000Z' };
+  rv = boot();
+  check(String(rv[1].payload).indexOf('did NOT complete') !== -1,
+    'verfn sim: a deploying marker naming another version must be flagged incomplete (v0.7.15)');
+  store.lastUpdate = { status: 'deploying rollback', at: '2026-12-10T12:00:00.000Z' };
+  rv = boot();
+  check(String(rv[1].payload).indexOf('Rolled back') !== -1,
+    'verfn sim: the rollback marker must heal to a rolled-back verdict (v0.7.15)');
+  store.lastUpdate = { status: 'ok: running 0.7.14 (2 value(s) kept)', at: 'x' };
+  rv = boot();
+  check(String(rv[1].payload).indexOf('ok: running') !== -1 && String(rv[1].payload).indexOf('deploying') === -1,
+    'verfn sim: a plain recorded outcome must still restore as-is (v0.7.15)');
 })();
 
 console.log(`${CFG.harnessName}: pass=${pass} fail=${fail}`);
