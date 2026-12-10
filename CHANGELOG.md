@@ -24,6 +24,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Raw URL verified correct (`https://raw.githubusercontent.com/MikeyMan83/NR-Somfy/main/`; version.json, zonneschermen-tab.json, somfyupd-bootstrap.json all present on main) — no change needed there.
 - Harness 187/187 (asserts Deployment-Type full on deploy + rollback, sim-level header checks), migration sim 23/23. All four version markers at 0.7.2; somfyupd-bootstrap.json re-mirrored.
 
+## [0.7.3] - 2026-12-10
+
+### Changed
+- Strengthened the update checkup (toasts disappear, dashboard widgets reset on restart):
+  - every updater phase now also writes the persistent **Update status** ui_text (`somfyupd.ui.github`), including button press ("Checking GitHub for updates...") and Admin-API auth;
+  - success, failure and rollback outcomes are persisted to file context as `lastUpdate`;
+  - the boot path (`somfyupd.boot` -> `somfyupd.verfn`, now 2 outputs) restores both the Version field and the last update outcome into the Update status field after every restart, so the result of [Update from GitHub] is always visible, not just a transient toast.
+- Harness 193/193 (verfn 2-output wiring, lastUpdate persistence, sim-level check), migration sim 24/24. All four version markers at 0.7.3; somfyupd-bootstrap.json re-mirrored.
+
 ## [Unreleased]
 
 ## [0.6.2] - 2026-12-03

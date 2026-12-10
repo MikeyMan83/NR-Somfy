@@ -132,6 +132,12 @@ check(brainVersion === repoVersion, `brain VERSION "${brainVersion}" != version.
 const verfnNode = byId.get('somfyupd.verfn');
 const verfnVersion = verfnNode ? ((verfnNode.func || '').match(/const VERSION = '([^']+)'/) || [])[1] : null;
 check(verfnVersion === repoVersion, `verfn VERSION "${verfnVersion}" != version.json "${repoVersion}"`);
+// v0.7.3: boot restores both the Version field and the persistent Update status
+check(verfnNode && verfnNode.outputs === 2, 'verfn must have 2 outputs (version + status)');
+check(verfnNode && JSON.stringify(verfnNode.wires) === JSON.stringify([['somfyupd.ui.version'], ['somfyupd.ui.github']]),
+  'verfn must wire output 1 -> Version, output 2 -> Update status');
+check(verfnNode && verfnNode.func.includes("context.get('lastUpdate', 'file')"), 'verfn must restore lastUpdate from file context');
+check((brainNode && brainNode.func || '').includes("context.set('lastUpdate'"), 'brain must persist lastUpdate to file context on success/failure');
 
 // --- updater: rollback button ---
 const rb = byId.get('somfyupd.btn.rollback');
@@ -515,6 +521,8 @@ if (palApi) {
   r = run({ somfyPhase: 'deploy', statusCode: 200 });
   check(Array.isArray(r) && r[1] && r[1].payload.indexOf('kept') !== -1,
     'sim: success toast should report carried values');
+  check(store.lastUpdate && String(store.lastUpdate.status).indexOf('ok') !== -1,
+    'sim: deploy success must persist lastUpdate (survives restart, unlike the toast)');
   check(String((r[2] || {}).payload).indexOf(String(stNow.report.carried)) !== -1,
     'sim: status field should mention the carried count');
 

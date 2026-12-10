@@ -81,6 +81,7 @@ check(depUrl && /REAL_TAHOMA_HOST/.test(depUrl.url) && /REAL_TAHOMA_DEVICE_COVER
 r = run({ somfyPhase: 'deploy', statusCode: 200 });
 const toast = (r && r[1] && r[1].payload) || '';
 check(toast.includes('24 local value(s) kept'), `toast missing kept count: ${toast}`);
+check(store.lastUpdate && String(store.lastUpdate.status).indexOf('ok') !== -1, 'deploy success persists lastUpdate to file context (v0.7.3)');
 check(toast.includes('8 value(s) filled into code'), `toast missing code fills: ${toast}`);
 check(toast.includes(repoVersion), 'toast mentions the new version');
 
