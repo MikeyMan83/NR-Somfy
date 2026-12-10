@@ -39,6 +39,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - "Update failed: file version does not match version.json" right after a push: raw.githubusercontent can serve `version.json` and `zonneschermen-tab.json` from different cache states during the ~4 min CDN lag, so the integrity check saw a skewed pair. The brain now retries the tab download once with a fresh cache-buster and a legible status line ("Version skew ... retrying download once..."); only a second mismatch fails, with a message that names both versions and points at the stale CDN mix.
 - Harness 194/194 (static flowRetries check), migration sim 28/28 (skew -> exactly one re-download -> clear failure; clean retry proceeds). All four version markers at 0.7.4; somfyupd-bootstrap.json re-mirrored.
 
+## [0.7.5] - 2026-12-10
+
+### Fixed
+- [Check for updates] kept reporting a stale version after a push: raw.githubusercontent.com ignores `?t=` cache-busters (objects are cached per path, max-age=300, and per edge PoP), so the NAS could be served an old version.json from its edge while other PoPs serve the new one. All GitHub raw fetches (version.json, tab download, skew retry) now send `Cache-Control: no-cache` + `Pragma: no-cache`, forcing revalidation against the origin.
+- Harness 195/195 (no-cache header checks, sim-level on the version.json fetch), migration sim 28/28. All four version markers at 0.7.5; somfyupd-bootstrap.json re-mirrored.
+
 ## [Unreleased]
 
 ## [0.6.2] - 2026-12-03
