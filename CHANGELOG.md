@@ -8,6 +8,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 - P3.2: consolidated the 10x identical `Load on boot` functions into one `Load on boot (all widgets)` (`fc59f9630da6600b`, id kept): 10 outputs, one per dashboard widget, driven by a `LOADS` table of [global key, topic]; identical semantics (a widget whose global is undefined gets no message). The single boot inject now wires only to this node. Removed: `e8660d1ec87c96d8`, `53c81259b50a3bc6`, `ce30ea766d1df381`, `6d53be31c0ceac42`, `073a7c176b409c76`, `278b2c8a8ad91b5b`, `83954201d5216263`, `3e5d0dc7cbc14ac7`, `7959359c92833e92` (the latter was also the boot half of the Humidity Delta trio — P3.1 now reduces to moving the ui_numeric + setpoint function to NR-Climate). Node count 168 -> 159 (on-tab 161 -> 152); harness 173/173, migration sim 19/19. Structure-only change: carry-over merge maps values by surviving node id, so migrating instances keep their filled values.
 
+## [0.7.1] - 2026-12-10
+
+### Fixed
+- Self-updater deploy step silently did nothing on NR 5.0.1 (status stuck at "Deploying...", no toast, flows byte-identical after 3 attempts): the brain talked to the Admin API in legacy mode — GET /flows without `Node-RED-API-Version: v2`, so `rev` stayed undefined and the deploy POST fell back to a plain full-flows array without the v2 header/rev. The brain now requests v2 on both GET /flows calls, hard-refuses a legacy plain-array response, and always deploys as `{flows, rev}` with the v2 header (same trust model as the working HeishamonNR-update-tab wpu0010 path). 409 rev-conflict handling unchanged.
+- The shared http node (`somfyupd.http`) now has an explicit 60 s timeout; the catch node scoped to it surfaces a lost/timed-out deploy as an "Update failed: ..." toast + status line, so a dead request can never look like a silent hang again.
+- Before the deploy POST the status line now reads "Deploy sent. Flows are restarting - the version widget refreshes after the restart." so a success whose response dies in the flow restart stays legible.
+- Layout: ui_group `Update` (`somfyupd.grp.update`) order 2 -> 3 (was colliding with `Control`, order 2, on page `21daaeaaf5421973`); applied in both `zonneschermen-tab.json` and `somfyupd-bootstrap.json`.
+- Carry-over model, owned()/tab filtering, snapshot/rollback, and the 12-node updater set unchanged. Harness extended (v2 header + rev on GET/POST, timeout, ui_group order uniqueness, legacy-refusal sim): 185/185; migration sim expects the v2 deploy request: 22/22.
+
 ## [Unreleased]
 
 ## [0.6.2] - 2026-12-03

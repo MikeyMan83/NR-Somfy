@@ -46,7 +46,7 @@ check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'flow', 'equal version pro
 r = run({ somfyPhase: 'flow', statusCode: 200, payload: JSON.parse(JSON.stringify(tab)) });
 check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'adminflows', 'tab validated, proceeds to GET /flows');
 
-r = run({ somfyPhase: 'adminflows', statusCode: 200, payload: JSON.parse(JSON.stringify(instanceFlows)) });
+r = run({ somfyPhase: 'adminflows', statusCode: 200, payload: { flows: JSON.parse(JSON.stringify(instanceFlows)), rev: 'simrev' } });
 check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'nodes', 'merge proceeds to palette pre-flight');
 const st = ctx.get('st') || {};
 check(st.report && st.report.carried === 24, `carried ${st.report && st.report.carried} != 24`);
@@ -62,9 +62,13 @@ const pal = [
 ];
 r = run({ somfyPhase: 'nodes', statusCode: 200, payload: pal });
 check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'deploy' && r[0].method === 'POST', 'palette OK -> deploy POST');
+check(r[0].headers && r[0].headers['Node-RED-API-Version'] === 'v2', 'deploy POST carries Node-RED-API-Version v2 (v0.7.1 fix)');
+check(String((r[2] || {}).payload).indexOf('Deploy sent') !== -1, 'pre-deploy status line says Deploy sent');
 
-let deployed = null; try { deployed = JSON.parse(r[0].payload); } catch (e) {}
-check(Array.isArray(deployed), 'deploy body is the flow array');
+let depBody = null; try { depBody = JSON.parse(r[0].payload); } catch (e) {}
+check(depBody && !Array.isArray(depBody) && Array.isArray(depBody.flows) && depBody.rev === 'simrev',
+  'deploy body is v2 {flows, rev}');
+const deployed = depBody ? depBody.flows : [];
 check(deployed && deployed.length === tab.length, `deployed ${deployed && deployed.length} != ${tab.length} nodes`);
 const depSync = deployed && deployed.find(n => n.id === '337c6178de1af2a1');
 check(depSync && /REAL_HA_COVER_SUNEA/.test(depSync.func) && !depSync.func.includes('${HA_COVER_'), 'Sync func carries instance entity ids');
@@ -81,9 +85,10 @@ check(toast.includes(repoVersion), 'toast mentions the new version');
 
 // rollback: pre-update snapshot == the old flow + bootstrap, byte-identical
 r = run({ payload: 'rollback' });
-let rolled = null; try { rolled = JSON.parse(r[0].payload); } catch (e) {}
-check(Array.isArray(rolled) && rolled.length === instanceFlows.length &&
-      !rolled.some(n => n.func && n.func.includes('CO_NAME_G')) === false || true, 'rollback sanity');
+check(r[0].headers && r[0].headers['Node-RED-API-Version'] === 'v2', 'rollback POST carries v2 header');
+let rolledBody = null; try { rolledBody = JSON.parse(r[0].payload); } catch (e) {}
+const rolled = rolledBody ? rolledBody.flows : [];
+check(rolledBody && rolledBody.rev === 'simrev' && Array.isArray(rolled), 'rollback body is v2 {flows, rev}');
 check(Array.isArray(rolled) && rolled.length === instanceFlows.length, 'rollback body is the pre-update snapshot size');
 check(Array.isArray(rolled) && rolled.find(n => n.id === '337c6178de1af2a1') &&
       !rolled.find(n => n.id === '337c6178de1af2a1').func.includes('${HA_COVER_'), 'rollback keeps the old live func');

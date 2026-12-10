@@ -155,6 +155,24 @@ for (const bid of ['somfyupd.btn.check', 'somfyupd.btn.update', 'somfyupd.btn.ro
   check(bn2 && bn2.topic === 'somfyupd', `button ${bid} topic "${bn2 && bn2.topic}" != "somfyupd"`);
 }
 
+// --- updater: v2 Admin API deploy path + timeout + group order (v0.7.1) ---
+const httpNode = byId.get('somfyupd.http');
+check(!!httpNode && typeof httpNode.timeout === 'number' && httpNode.timeout > 0,
+  'somfyupd.http must set an explicit numeric timeout (deploy-hang guard; catch is scoped to it)');
+const brainFunc = brainNode ? brainNode.func : '';
+check((brainFunc.match(/Node-RED-API-Version/g) || []).length >= 3,
+  'brain must send Node-RED-API-Version v2 on both GET /flows and the deploy POST');
+check(brainFunc.includes('{ flows: st.merged, rev: st.rev }'), 'brain deploy POST must be v2 {flows, rev}');
+check(!brainFunc.includes('postBody = JSON.stringify(st.merged);'), 'brain still has the legacy plain-array deploy fallback');
+check(brainFunc.includes('Deploy sent'), 'brain must set a legible pre-deploy status line');
+const orderSeen = {};
+let orderDup = false;
+for (const g of nodes.filter(n => n.type === 'ui_group')) {
+  if (orderSeen[g.order] !== undefined) orderDup = true;
+  orderSeen[g.order] = g.id;
+}
+check(!orderDup, `duplicate ui_group order on the page: ${JSON.stringify(orderSeen)}`);
+
 // --- bootstrap file (v0.6.2): one-time drop-in for an old-flow instance ---
 const bootPath = path.join(root, 'somfyupd-bootstrap.json');
 check(fs.existsSync(bootPath), 'somfyupd-bootstrap.json missing');
@@ -434,15 +452,23 @@ if (palApi) {
   r = run({ somfyPhase: 'flow', statusCode: 200, payload: JSON.parse(JSON.stringify(nodes)) });
   check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'adminflows',
     'sim: tab download + validation should proceed to GET /flows');
+  check(r[0] && r[0].headers && r[0].headers['Node-RED-API-Version'] === 'v2',
+    'sim: GET /flows must request Node-RED-API-Version v2 (so the response carries rev)');
 
   r = run({ somfyPhase: 'adminflows', statusCode: 200, payload: live });
+  check(Array.isArray(r) && r[1] && String(r[1].payload).indexOf('legacy') !== -1,
+    'sim: legacy plain-array /flows response must be refused, nothing changed');
+  r = run({ somfyPhase: 'adminflows', statusCode: 200, payload: { flows: live, rev: 'sim-rev-1' } });
   check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'nodes',
-    'sim: merge should proceed to palette pre-flight');
+    'sim: v2 merge should proceed to palette pre-flight');
+
   const stNow = ctx.get('st') || {};
   check(stNow.report && stNow.report.carried === repoPhCountSim(),
     'sim: brain state should carry all placeholders');
   check(stNow.snapshot && Array.isArray(stNow.snapshot.flows) && stNow.snapshot.flows === live,
     'sim: pre-update snapshot not kept');
+  check(stNow.snapshot && stNow.snapshot.rev === 'sim-rev-1' && stNow.rev === 'sim-rev-1',
+    'sim: rev from v2 GET /flows must be kept in state + snapshot');
   check(stNow.merged && stNow.merged.length === live.length - live.filter(own).length + nodes.length,
     'sim: merged flow size wrong');
 
@@ -456,9 +482,15 @@ if (palApi) {
   r = run({ somfyPhase: 'nodes', statusCode: 200, payload: pal });
   check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'deploy' && r[0].method === 'POST',
     'sim: palette OK should produce the deploy POST');
-  let deployed = null;
-  try { deployed = JSON.parse(r[0].payload); } catch (e) {}
-  check(Array.isArray(deployed), 'sim: deploy body should be the flow array (v1 API)');
+  let depBody = null;
+  try { depBody = JSON.parse(r[0].payload); } catch (e) {}
+  check(depBody && !Array.isArray(depBody) && Array.isArray(depBody.flows) && depBody.rev === 'sim-rev-1',
+    'sim: deploy body must be v2 {flows, rev}');
+  check(r[0].headers && r[0].headers['Node-RED-API-Version'] === 'v2',
+    'sim: deploy POST must carry Node-RED-API-Version v2 header');
+  check(String((r[2] || {}).payload).indexOf('Deploy sent') !== -1,
+    'sim: pre-deploy status line should read Deploy sent...');
+  const deployed = depBody ? depBody.flows : [];
   const depTah = deployed.find(n => n.name === 'Get Zonnescherm State');
   check(depTah && /REAL_TAHOMA_HOST/.test(depTah.url || '') && /REAL_TAHOMA_DEVICE_COVER_OID/.test(depTah.url || ''),
     'sim: deployed Tahoma url must carry the instance value, not the placeholder');
@@ -485,8 +517,12 @@ if (palApi) {
   // rollback re-deploys the snapshot byte-identically
   r = run({ payload: 'rollback' });
   check(Array.isArray(r) && r[0] && r[0].method === 'POST', 'sim: rollback should POST the snapshot');
-  let rolled = null;
-  try { rolled = JSON.parse(r[0].payload); } catch (e) {}
+  let rolledBody = null;
+  try { rolledBody = JSON.parse(r[0].payload); } catch (e) {}
+  check(r[0].headers && r[0].headers['Node-RED-API-Version'] === 'v2' &&
+        rolledBody && Array.isArray(rolledBody.flows) && rolledBody.rev === 'sim-rev-1',
+    'sim: rollback POST must be v2 {flows, rev}');
+  const rolled = rolledBody ? rolledBody.flows : [];
   check(Array.isArray(rolled) && rolled.length === live.length &&
         !rolled.some(n => (n.id || '').startsWith('somfyupd.')),
     'sim: rollback body should be the pre-update snapshot');
