@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Docs (14 Dec 2026): README node count corrected, 162 -> 161 (151 flow + 2 canvas groups + tab + ui_tab + 6 ui_groups; the file has 161 nodes, as the 0.7.x harness fixtures already asserted).
 
 ## [0.7.20] - 2026-12-10
 

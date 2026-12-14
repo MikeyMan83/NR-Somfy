@@ -2,7 +2,7 @@
 
 Zonwering & Klimaat (Somfy Tahoma) Node-RED flow tab, extracted from a HeishaMoNR-based Node-RED instance (NR 5.0.1, dashboard DB1).
 
-- `zonneschermen-tab.json` - complete flow tab `Somfy Tahoma APIs`: 162 nodes = 154 flow nodes + tab node + dashboard ui_tab `Zonwering & Klimaat` (renamed from `Zonneschermen` in v0.7.14) + 6 ui_groups (Zon, Wind & Ventilatie, Current State, Chart, Control, Update). Baseline v0.1.0 (168 nodes at the 2026-12-02 extraction, byte-verified against the source instance); the structure has evolved id-stably since (see CHANGELOG).
+- `zonneschermen-tab.json` - complete flow tab `Somfy Tahoma APIs`: 161 nodes = 151 flow nodes + 2 canvas groups + tab node + dashboard ui_tab `Zonwering & Klimaat` (renamed from `Zonneschermen` in v0.7.14) + 6 ui_groups (Zon, Wind & Ventilatie, Current State, Chart, Control, Update). Baseline v0.1.0 (168 nodes at the 2026-12-02 extraction, byte-verified against the source instance); the structure has evolved id-stably since (see CHANGELOG).
 - `version.json` - tab version; bump on every change (same protocol as HeishamonNR-update-tab).
 
 ## Contents (what the tab does)
