@@ -1,3 +1,14 @@
+## [0.7.22] - 2026-12-15
+
+### Fixed
+
+- **Legacy spacer-rijen van de pagina geveegd** (Michael: "An extra line was introduced between balkonraam en balkondeur"): de pre-0.6.6-Climate-dashboardherrichting liet twee `ui_spacer`-confignodes achter op de Climate-canvas, in de Somfy-eigende Control-groep op orders 7/8. Geen enkele merge claimde ze ooit (Somfy's owned() kijkt naar de eigen canvas; de Climate-merge deletet nooit local-only nodes), en sinds Balkondeur op order 7 staat (v0.7.14) rendert de order-7-spacer als lege rij tussen Balkonraam en Balkondeur (de order-8 als tweede lege rij eronder). deadSweep (v0.7.18-mechanisme) verwijdert nu ook de twee spacer-id's (e11e395809ffeeaa, f7052620bb07dad8) uit de deploy-set: pure confignodes, nul bedrading, 100% veilig. De eerstvolgende [Update from GitHub] ruimt ze op en bevestigt dat in de toast ("Dead node(s) removed").
+- Versie-markers 0.7.21 -> 0.7.22 (version.json, tab-info, brain VERSION, verfn VERSION; bootstrap gespiegeld).
+
+### Verified
+
+- test/harness.js 279 -> 282 checks (3 nieuw: SPACERS-doelwit in de brain-bron, gedragssweep van de ECHTE deadSweep tegen een fixture met beide legacy spacers plus een onschuldige spacer die moet blijven, removed-rapportage). test/migration-sim.js ongewijzigd groen (34/34; de sim-fixture bevat de spacers niet).
+
 ## [0.7.21] - 2026-12-15
 
 ### Changed

@@ -30,6 +30,9 @@
  * v0.7.21: also asserts the MIN_DAAL widget rename (UI label "Min. daling (%/u)"
  * instead of the internal variable name) and the boot-loader display-default 1.0
  * (matches the NR-Climate Sturing fallback; the widget no longer shows its minimum).
+ * v0.7.22: also asserts the extended dead sweep: the two legacy Control-group
+ * ui_spacer leftovers (pre-0.6.6 Climate dashboard, zero wiring) must be
+ * stripped from the deploy set (they rendered as empty rows on the page).
  */
 const fs = require('fs');
 const path = require('path');
@@ -870,6 +873,29 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
   const bl21 = byId.get('fc59f9630da6600b');
   check(!!bl21 && bl21.func.indexOf('Climate.Ventilation.MIN_DAAL") v = 1.0') !== -1,
     'v0.7.21: the boot loader must default the MIN_DAAL widget to 1.0 when the file store has no value (matches the NR-Climate Sturing fallback)');
+})();
+
+
+// --- v0.7.22: deadSweep also removes the two legacy Control-group spacers ---
+// Live-found 15 Dec: the pre-0.6.6 Climate dashboard left two ui_spacer config
+// nodes on the Climate canvas inside the Somfy-owned Control group (orders 7/8);
+// neither merge ever claimed them, and with Balkondeur at order 7 since v0.7.14
+// the order-7 spacer rendered as an empty row between Balkonraam and Balkondeur.
+(function v0722() {
+  check(brainFunc.includes("var SPACERS = ['e11e395809ffeeaa', 'f7052620bb07dad8'];"),
+    'v0.7.22: deadSweep must target the two legacy spacer ids explicitly');
+  if (coApi && typeof coApi.deadSweep === 'function') {
+    const leg1 = { id: 'e11e395809ffeeaa', type: 'ui_spacer', name: 'spacer', group: 'a2e65bc36447190d', order: 7, width: 6, height: 1, z: '4158a6db1a01f479' };
+    const leg2 = { id: 'f7052620bb07dad8', type: 'ui_spacer', name: 'spacer', group: 'a2e65bc36447190d', order: 8, width: 6, height: 1, z: '4158a6db1a01f479' };
+    const keepSp = { id: 'fixture.other.spacer', type: 'ui_spacer', name: 'innocent', group: 'x', order: 1, width: 1, height: 1 };
+    const keep = { id: 'fn2', type: 'function', z: CFG.tabId, name: 'M', wires: [] };
+    const sw = coApi.deadSweep([keep, keepSp, leg1, leg2]);
+    check(sw.flows.length === 2 && sw.flows[0] === keep && sw.flows[1] === keepSp,
+      'v0.7.22: deadSweep must remove exactly the two legacy spacers, keeping other spacers and nodes');
+    check(sw.removed.length === 2, 'v0.7.22: deadSweep must report the two removed spacers');
+  } else {
+    check(false, 'v0.7.22: deadSweep not exported from the carryOver block');
+  }
 })();
 
 console.log(`${CFG.harnessName}: pass=${pass} fail=${fail}`);
