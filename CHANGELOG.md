@@ -1,3 +1,15 @@
+## [0.7.25] - 2026-12-15
+
+### Changed
+
+- **Update-knoppen + statusregel geroyeerd: FM's Somfy-rij-knop stuurt de machine (bridge-volgorde afgemaakt).** Na HeishamonNR-ha-bridge v1.5.4 (hele Update-groep) en NR-Climate v0.6.19 had alleen deze tab nog dashboard-eigen update-controls. Geroyeerd: [Update from GitHub] (somfyupd.btn.update), [Rollback last update] (somfyupd.btn.rollback) en de [Update status]-tekst (somfyupd.ui.github), uit de tab én de bootstrap (161 -> 158 nodes; 12 -> 9 bootstrap-knopen). De groep somfyupd.grp.update heet nu "Somfy status" en houdt alleen de Version-tekst (somfyupd.ui.version). De machine is onaangeraakt: FM's rij-knop (fm.tpl.upd.somfy) stuurt nog steeds {payload:'update', topic:'somfyupd'} naar somfyupd.brain en de hele fasenketen draait ongewijzigd. Brain out2 en verfn out1 zijn onbedraad (outputs behouden, bridge-patroon); de rollback-chain blijft als beschermde dood-code (snapshots worden nog steeds op elke rit genomen; one-click rollback is van het dashboard, handmatig uit de editor kan nog steeds).
+- Versiemarkers 0.7.24 -> 0.7.25 (version.json, tab-info, brain VERSION, verfn VERSION; bootstrap gespiegeld, 9 knopen).
+- User-facing strings in de brain herwoord: verwijzingen naar de dashboard-knoppen wijzen nu naar de FM Somfy-rij-knop (live pad: no-merged-flow/no-rev/Update-failed-herstarthints + de beschikbaarheidstoast "Tab update available: ... Press the Flow manager Somfy [Update]."), de rollback-hints in dood-code zijn komen te vervallen ("Rollback failed: ...", "Fields refresh after the restart.", "rollback state lost").
+
+### Verified
+
+- test/harness.js 318 -> 300 checks: de rollback-knopsectie is herschreven als retirement-asserts (btn.rollback bestaat niet, brain houdt zijn rollback-dispatch als dood-code), de knop-topic-loop is omgezet naar afwezigheids-asserts voor btn.update/btn.rollback/ui.github plus de FM-dispatch-contracten (check/update/rollback blijven in de brain), verfn out2 onbedraad-maar-2-outputs, de v0.7.14-groepsnaam "Somfy status", de v0.7.15-widgetverwachting nu alleen ui.version op order 1, en de deploy-sim assert: brain aanwezig ZONDER de geroyeerde rollback-knop in de deploy-set. Bootstrap-subsetchecks zijn dynamisch en sluiten de 9-knoop-spiegel automatisch in. test/migration-sim.js ongewijzigd gedrag: 34/34 groen (header-comments aangepast; de sim drukt de brain rechtstreeks met het FM-bericht).
+
 ## [0.7.24] - 2026-12-15
 
 ### Changed

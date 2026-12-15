@@ -52,8 +52,8 @@ const path = require('path');
 const CFG = {
   harnessName: 'SomfyNR harness',
   tabFile: 'zonneschermen-tab.json',
-  totalNodes: 161,
-  tabNodes: 153,               // flow nodes with z == tabId (v0.7.19: check button removed)
+  totalNodes: 158,
+  tabNodes: 150,               // flow nodes with z == tabId (v0.7.25: update buttons + status text retired)
   tabId: '743a62898f598be4',
   tabLabel: 'Somfy Tahoma APIs',
   ownedUiTab: '21daaeaaf5421973',           // ui_tab "Zonneschermen"
@@ -173,10 +173,10 @@ check(brainVersion === repoVersion, `brain VERSION "${brainVersion}" != version.
 const verfnNode = byId.get('somfyupd.verfn');
 const verfnVersion = verfnNode ? ((verfnNode.func || '').match(/const VERSION = '([^']+)'/) || [])[1] : null;
 check(verfnVersion === repoVersion, `verfn VERSION "${verfnVersion}" != version.json "${repoVersion}"`);
-// v0.7.3: boot restores both the Version field and the persistent Update status
-check(verfnNode && verfnNode.outputs === 2, 'verfn must have 2 outputs (version + status)');
-check(verfnNode && JSON.stringify(verfnNode.wires) === JSON.stringify([['somfyupd.ui.version'], ['somfyupd.ui.github']]),
-  'verfn must wire output 1 -> Version, output 2 -> Update status');
+// v0.7.3: boot restores the Version field; v0.7.25 retires the status output (bridge pattern)
+check(verfnNode && verfnNode.outputs === 2, 'verfn must have 2 outputs (version + status, output kept)');
+check(verfnNode && JSON.stringify(verfnNode.wires) === JSON.stringify([['somfyupd.ui.version'], []]),
+  'verfn must wire output 1 -> Version, output 2 unwired (v0.7.25: Update status retired)');
 check(verfnNode && verfnNode.func.includes("flow.get('lastUpdate', 'file')"), 'v0.7.20: verfn must restore lastUpdate from FLOW context (node context is private per node)');
 check((brainNode && brainNode.func || '').includes("flow.set('lastUpdate'"), 'v0.7.20: brain must persist lastUpdate to FLOW context on success/failure');
 check((brainNode && brainNode.func || '').includes('flowRetries'), 'brain must retry the tab download once on version skew (v0.7.4, CDN cache race)');
@@ -186,14 +186,10 @@ check((brainNode && brainNode.func || '').includes("API + 'version.json'"), 'ver
 check((brainNode && brainNode.func || '').includes("'Cache-Control': 'no-cache'"),
   'brain must send Cache-Control: no-cache on GitHub fetches (v0.7.5+; v0.7.10: via APIH on the API fetches)');
 
-// --- updater: rollback button ---
-const rb = byId.get('somfyupd.btn.rollback');
-check(!!rb && rb.type === 'ui_button', 'somfyupd.btn.rollback missing or wrong type');
-if (rb) {
-  check(rb.group === 'somfyupd.grp.update', 'rollback button not in the Update group');
-  check(rb.payload === 'rollback', `rollback button payload "${rb.payload}" != "rollback"`);
-  check(JSON.stringify(rb.wires || []) === JSON.stringify([['somfyupd.brain']]), 'rollback button not wired to somfyupd.brain');
-}
+// --- updater: rollback button (v0.7.25: RETIRED, kept as dead code in the brain) ---
+check(!byId.has('somfyupd.btn.rollback'),
+  'v0.7.25: somfyupd.btn.rollback must NOT exist (dashboard buttons retired; the FM Somfy row button drives the brain)');
+check(brainNode && brainNode.func.includes("msg.payload === 'rollback'"), 'brain must keep its rollback dispatch as dead code (v0.7.25)');
 
 // --- updater: catch node (v0.6.2: must catch THIS updater's http node) ---
 const cn = byId.get('somfyupd.catch');
@@ -204,9 +200,12 @@ if (cn) {
   check(JSON.stringify(cn.wires || []) === JSON.stringify([['somfyupd.brain']]), 'catch node not wired to somfyupd.brain');
 }
 for (const bid of ['somfyupd.btn.update', 'somfyupd.btn.rollback']) {
-  const bn2 = byId.get(bid);
-  check(bn2 && bn2.topic === 'somfyupd', `button ${bid} topic "${bn2 && bn2.topic}" != "somfyupd"`);
+  check(!byId.has(bid), `v0.7.25: ${bid} must NOT exist (dashboard buttons retired)`);
 }
+check(!byId.has('somfyupd.ui.github'), 'v0.7.25: somfyupd.ui.github (Update status) must NOT exist');
+check(brainNode.func.includes("msg.payload === 'check'"), 'brain must keep its check dispatch as dead code (v0.7.19 note)');
+check(brainNode.func.includes("msg.payload === 'update'") && brainNode.func.includes("msg.payload === 'rollback'"),
+  'brain must keep the update + rollback payload dispatches (FM row button contract / dead code)');
 check(!byId.has('somfyupd.btn.check'),
   'v0.7.19: the Somfy check button must be gone (one shared check button, NR-Climate v0.6.10)');
 check(brainNode.func.includes("msg.payload === 'check'"),
@@ -619,8 +618,8 @@ if (palApi) {
   check(depBrain && depBrain.func.indexOf('CO_RE') !== -1 && depBrain.func.indexOf('REAL_HA_COVER') === -1,
     'sim: updater brain must deploy its own code untouched (no substitution on updater nodes)');
   check(stNow.report.funcFilled === 8, `sim: expected 8 func fills in the report, got ${stNow.report.funcFilled}`);
-  check(deployed.some(n => n.id === 'somfyupd.brain') && deployed.some(n => n.id === 'somfyupd.btn.rollback'),
-    'sim: deployed tab must include the updater + rollback button');
+  check(deployed.some(n => n.id === 'somfyupd.brain') && !deployed.some(n => n.id === 'somfyupd.btn.rollback'),
+    'sim: deployed tab must include the updater brain without the retired rollback button (v0.7.25)');
 
   r = run({ somfyPhase: 'deploy', statusCode: 200 });
   check(Array.isArray(r) && r[1] && r[1].payload.indexOf('kept') !== -1,
@@ -692,7 +691,7 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
     ['a2e65bc36447190d', 'Control', 3, '6'],
     ['cdd6bc3a70d5012e', 'Current State', 4, '12'],
     ['85e909c93386b7a6', 'Chart', 5, '28'],
-    ['somfyupd.grp.update', 'Somfy update', 6, 6],
+    ['somfyupd.grp.update', 'Somfy status', 6, 6],
   ];
   check(groups.length === expect.length, 'v0.7.14: group count ' + groups.length + ' != ' + expect.length);
   for (const [id, name, order, width] of expect) {
@@ -736,11 +735,11 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
 // context BEFORE the deploy POST (update + rollback), verfn turns that marker
 // into a verdict at boot (target == running version -> ok).
 (function v0715() {
-  // update-group widget order: Version 1, Update status 2, Update 3, Rollback 4
-  // (v0.7.19: Check gone with the button; the shared check lives above, NR-Climate v0.6.10)
+  // update-group widgets after the v0.7.25 retirement: only the Version text remains
+  // (buttons + status retired bridge-style; the FM Somfy row button drives the brain)
   const upd = nodes.filter(n => n.group === 'somfyupd.grp.update');
-  const updExpect = { 'somfyupd.ui.version': 1, 'somfyupd.ui.github': 2, 'somfyupd.btn.update': 3, 'somfyupd.btn.rollback': 4 };
-  check(upd.length === 4, `v0.7.19: Update group must hold exactly 4 widgets (check button removed), got ${upd.length}`);
+  const updExpect = { 'somfyupd.ui.version': 1 };
+  check(upd.length === 1, `v0.7.25: Somfy status group must hold exactly 1 widget (Version only), got ${upd.length}`);
   for (const [id, o] of Object.entries(updExpect)) {
     check(!!byId.get(id) && byId.get(id).order === o,
       `v0.7.15: ${id} must sit at order ${o} (same sequence as Climate's clu0066 widgets)`);
@@ -980,129 +979,3 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
     'v0.7.23 sim: the boot deploy must carry the swept set with the fresh rev');
   check(r[0].headers['Node-RED-Deployment-Type'] === 'full' && r[0].headers['Node-RED-API-Version'] === 'v2',
     'v0.7.23 sim: the boot deploy must be a full v2 deploy');
-  check(c.flowStore.bsPending && c.flowStore.bsPending.count === 2 && !c.flowStore.bsPending.done,
-    'v0.7.23 sim: the boot deploy must be preceded by the bsPending marker (the response dies in the restart)');
-  check(c.flowStore.lastUpdate === undefined,
-    'v0.7.23 sim: the boot sweep must never touch lastUpdate');
-
-  // response lands anyway: 200 keeps the marker, 409 drops it (nothing deployed)
-  r = run(c, { somfyPhase: 'bsdeploy', statusCode: 200 });
-  check(r === null && c.flowStore.bsPending && c.flowStore.bsPending.count === 2,
-    'v0.7.23 sim: a landed 200 keeps bsPending for the verfn boot verdict');
-  c = mk(); run(c, { payload: 'boot' });
-  run(c, { somfyPhase: 'bsflows', statusCode: 200, payload: { flows: [someTab, spacer1], rev: 'bs-rev-2' } });
-  r = run(c, { somfyPhase: 'bsdeploy', statusCode: 409 });
-  check(r === null && c.flowStore.bsPending === null,
-    'v0.7.23 sim: a 409 deploys nothing - the marker must be dropped for the next boot retry');
-
-  // clean instance: one GET, then complete silence
-  c = mk();
-  run(c, { payload: 'boot' });
-  r = run(c, { somfyPhase: 'bsflows', statusCode: 200, payload: { flows: [someTab, someNode], rev: 'bs-rev-3' } });
-  check(r === null && c.flowStore.bsPending === undefined && c.flowStore.lastUpdate === undefined,
-    'v0.7.23 sim: a clean instance must stay completely silent (no deploy, no markers)');
-
-  // press during the boot sweep: refused with a hint, no version.json fetch
-  c = mk(); run(c, { payload: 'boot' });
-  r = run(c, { payload: 'update' });
-  check(Array.isArray(r) && r[0] === null && String((r[1] || {}).payload).indexOf('press again') !== -1,
-    'v0.7.23 sim: a press during the boot cleanup must be refused with a retry hint');
-  // boot during an in-flight press: the press outranks the cleanup
-  c = mk(); c.store.st = { pending: 'update' };
-  r = run(c, { payload: 'boot' });
-  check(r === null, 'v0.7.23 sim: a boot during an in-flight press must stay quiet (press outranks cleanup)');
-
-  // non-200 GET at boot: silent stop
-  c = mk(); run(c, { payload: 'boot' });
-  r = run(c, { somfyPhase: 'bsflows', statusCode: 500 });
-  check(r === null && !((c.store.st || {}).bs || {}).inFlight, 'v0.7.23 sim: a failed boot GET must stop silently');
-
-  // network error during the boot GET: silent, no lastUpdate pollution
-  c = mk(); run(c, { payload: 'boot' });
-  r = run(c, { somfyPhase: 'bsflows', error: { message: 'ECONNRESET' } });
-  check(r === null && c.flowStore.lastUpdate === undefined,
-    'v0.7.23 sim: a network error in the boot check must not masquerade as an update failure');
-
-  // 401 with credentials: the token dance resumes bsflows
-  c = mk();
-  const envAuth = { get: (k) => (k === 'SOMFY_ADMIN_USER' ? 'u' : (k === 'SOMFY_ADMIN_PASS' ? 'p' : undefined)) };
-  const runAuth = (m) => brainFn(c.ctx, c.flow, envAuth, m, nodeMock);
-  r = runAuth({ payload: 'boot' });
-  r = runAuth({ somfyPhase: 'bsflows', statusCode: 401 });
-  check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'token' && String(r[0].url).indexOf('/auth/token') !== -1,
-    'v0.7.23 sim: a 401 during the boot check must run the token dance');
-  r = runAuth({ somfyPhase: 'token', statusCode: 200, payload: { access_token: 'tk' } });
-  check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'bsflows' && r[0].headers['Authorization'] === 'Bearer tk',
-    'v0.7.23 sim: the token must resume the boot sweep (bsflows) with the bearer header');
-
-  // verfn verdict (v0.7.24 semantics): the cleanup note folds into the
-  // persistent lastUpdate record, so it survives restarts - shown every
-  // boot, never appended twice, overwritten by the next update outcome
-  const vf = mk();
-  vf.flowStore.lastUpdate = { status: 'ok: running 0.7.24 (recovered at boot)', version: '0.7.24', at: '2026-12-15T08:00:00.000Z' };
-  vf.flowStore.bsPending = { count: 2, names: ['ui_spacer spacer', 'ui_spacer spacer'], at: '2026-12-15T00:00:00.000Z' };
-  const verfnFn = new Function('context', 'flow', 'env', 'msg', 'node', verfnNode.func + '\n');
-  const vrun = () => verfnFn({ get: () => undefined, set: () => {} }, vf.flow, { get: () => undefined }, {}, { log: () => {} });
-  let vb = vrun();
-  check(Array.isArray(vb) && String(vb[1].payload).indexOf('boot cleanup removed 2 dead node(s)') !== -1,
-    'v0.7.23/24 sim: verfn must report the boot cleanup on the status line');
-  check(vf.flowStore.lastUpdate && String(vf.flowStore.lastUpdate.status).indexOf('boot cleanup removed 2 dead node(s)') !== -1,
-    'v0.7.24 sim: the cleanup note must be folded into the persistent lastUpdate record');
-  check(vf.flowStore.bsPending && vf.flowStore.bsPending.done === true,
-    'v0.7.23 sim: verfn must mark the verdict done after reporting it');
-  vb = vrun();
-  check(String(vb[1].payload).indexOf('boot cleanup removed 2 dead node(s)') !== -1 &&
-        String(vb[1].payload).split('boot cleanup').length - 1 === 1,
-    'v0.7.24 sim: the note must persist across boots and never be appended twice');
-})();
-
-// --- v0.7.24: durable boot-cleanup logging (status fold + machine-log lines) ---
-// Live finding (15 Dec): the v0.7.23 one-shot verdict lived for exactly one
-// boot - the Climate press minutes later restarted the flows and the only
-// dashboard trace of an automatic full-flow deploy was gone. v0.7.24 folds
-// the outcome into the persistent lastUpdate record and adds node.log /
-// node.warn machine lines so the sweep is auditable.
-(function v0724() {
-  check((verfnNode.func || '').includes("+ boot cleanup removed"),
-    'v0.7.24: verfn must fold the cleanup note into the persistent lastUpdate status');
-  check(brainFunc.includes("[NR-Somfy] boot cleanup: sweeping"),
-    'v0.7.24: the sweep deploy must log a machine line when it removes nodes');
-  check(brainFunc.includes("boot cleanup: skipped"),
-    'v0.7.24: silent sweep failures must leave a node.warn trace');
-})();
-
-// v0.7.24 behavioral: warn on 409, zero log noise on a clean boot
-(function v0724sim() {
-  const mk = () => {
-    const store = {}, flowStore = {};
-    return {
-      ctx: { get: k => store[k], set: (k, v) => { store[k] = v; } },
-      flow: { get: k => flowStore[k], set: (k, v) => { flowStore[k] = v; } },
-      flowStore, store,
-    };
-  };
-  const brainFn = new Function('context', 'flow', 'env', 'msg', 'node', brainNode.func + '\n');
-  const rec = () => { const r = { log: () => { r.logs = (r.logs || 0) + 1; }, warn: (t) => { r.warns = (r.warns = []).concat([t]); }, status: () => {}, error: () => {} }; return r; };
-  const run = (c, r, m) => brainFn(c.ctx, c.flow, { get: () => undefined }, m, r);
-  const someTab = { id: 'other-tab', type: 'tab', label: 'Other' };
-  const spacer1 = { id: 'e11e395809ffeeaa', type: 'ui_spacer', name: 'spacer', group: 'a2e65bc36447190d', order: 7, z: '4158a6db1a01f479' };
-
-  // 409 on the boot deploy: marker dropped AND a warn trace
-  let c = mk(); let r = rec();
-  run(c, r, { payload: 'boot' });
-  run(c, r, { somfyPhase: 'bsflows', statusCode: 200, payload: { flows: [someTab, spacer1], rev: 'r' } });
-  run(c, r, { somfyPhase: 'bsdeploy', statusCode: 409 });
-  check(c.flowStore.bsPending === null && r.warns && r.warns.some(w => String(w).indexOf('retried at the next boot') !== -1),
-    'v0.7.24 sim: a 409 boot deploy must drop the marker and leave a warn trace');
-
-  // clean boot: one GET, zero log/warn lines (no log spam on every restart)
-  c = mk(); r = rec();
-  run(c, r, { payload: 'boot' });
-  run(c, r, { somfyPhase: 'bsflows', statusCode: 200, payload: { flows: [someTab], rev: 'r2' } });
-  check(!r.logs && !(r.warns || []).length,
-    'v0.7.24 sim: a clean boot must stay completely log-silent');
-})();
-
-console.log(`${CFG.harnessName}: pass=${pass} fail=${fail}`);
-for (const f of failures) console.log(`  FAIL: ${f}`);
-process.exit(fail === 0 ? 0 : 1);

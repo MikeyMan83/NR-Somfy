@@ -1,11 +1,11 @@
 'use strict';
 /* Migration-path simulation: exactly what happens on the live instance.
  * - local flows = old flow (repo tab minus updater nodes, every placeholder
- *   filled with a stand-in REAL_ value) + the 13 bootstrap nodes imported
+ *   filled with a stand-in REAL_ value) + the 9 bootstrap nodes imported
  *   from somfyupd-bootstrap.json (nothing removed, nothing else touched)
- * - press [Update from GitHub] -> the REAL brain runs all phases
+ * - press the Flow manager Somfy [Update] row button -> the REAL brain runs all phases
  * - asserts: carry-over fills all 24 field values + 8 func values, the deploy
- *   contains all 162 tab nodes free of the dead Zonnescherm-service subflow
+ *   contains all repo tab nodes free of the dead Zonnescherm-service subflow
  *   (v0.7.18 sweep), the Sync node func carries the instance values,
  *   the toast reports what the real toast will report.
  */
