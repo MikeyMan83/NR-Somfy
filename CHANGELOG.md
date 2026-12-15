@@ -1,3 +1,17 @@
+## [0.7.24] - 2026-12-15
+
+### Changed
+
+- **Duurzame cleanup-logging.** Live-bevinding 15 dec: het v0.7.23-verdict leefde precies één boot; de Climate-press minuten later restarte de flows en het enige dashboard-spoor van de automatische full-flow deploy was weg. Twee wijzigingen:
+  - verfn vouwt de cleanup-uitkomst nu in de persistente lastUpdate-regel: "... + boot cleanup removed N dead node(s) automatically (ui_spacer spacer, ui_spacer spacer)". Overleeft alle herstarts, wordt pas overschreven door de volgende update-uitkomst, en wordt nooit dubbel geappend (bsPending done-marker).
+  - De boot-machine schrijft node.log/node.warn-regels in het Node-RED-systeemlog: "boot cleanup: sweeping N dead node(s): ..." bij de deploy, "boot cleanup: deploy ok (response landed before the restart)" / "connection dropped by the deploy restart - probable success" bij het resultaat, "boot cleanup: skipped (...)" + node.warn op de vier stille faalpaden (401 zonder credentials, GET-fout, legacy /flows-shape, parse-fout), en "boot cleanup: deploy HTTP 409 - nothing deployed, retried at the next boot". Een schone instantie blijft volledig log-stil: nul regels per herstart.
+- Versiemarkers 0.7.23 -> 0.7.24 (version.json, tab-info, brain VERSION, verfn VERSION; bootstrap opnieuw gespiegeld, 12 nodes).
+
+### Verified
+
+- test/harness.js 312 -> 318 checks, alles groen: 3 nieuw structureel (verfn-fold, sweep-log, warn-sporen), 2 nieuw gedragssim (409-warn + schone boot zonder loggeluid), verfn-verdictsim omgezet naar de duurzame semantiek (3 -> 4 checks, incl. exact-eenmaal-persistentie over herstarts), v0.7.20-flowcontext-teller bijgewerkt naar 4 flow.set / 2 flow.get.
+- test/migration-sim.js ongewijzigd: 34/34 groen.
+
 ## [0.7.23] - 2026-12-15
 
 ### Changed

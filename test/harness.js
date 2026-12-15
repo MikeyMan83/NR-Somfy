@@ -41,6 +41,10 @@
  * at boot it lands with the very update that ships it. Silent on clean
  * instances, bsPending outcome marker + verfn verdict, silent failure paths,
  * press/cleanup mutual guard.
+ * v0.7.24: also asserts the durable cleanup logging: the outcome folds into
+ * the persistent lastUpdate record (survives restarts, never appended
+ * twice) and the machine leaves node.log/node.warn traces - while a clean
+ * boot stays completely log-silent.
  */
 const fs = require('fs');
 const path = require('path');
@@ -804,8 +808,8 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
     'v0.7.20: verfn must not touch lastUpdate through node context');
   check(bf2.split("flow.set('lastUpdate'").length - 1 === 7,
     'v0.7.20: brain must write exactly 7 lastUpdate outcomes via flow context (fail / deploying / deploying-rollback / rolled-back / rollback-409 / ok / update-409)');
-  check(vf2.split("flow.set('lastUpdate'").length - 1 === 3 && vf2.split("flow.get('lastUpdate', 'file')").length - 1 === 1,
-    'v0.7.20: verfn must read the marker once from flow file context and persist 3 healed verdicts');
+  check(vf2.split("flow.set('lastUpdate'").length - 1 === 4 && vf2.split("flow.get('lastUpdate', 'file')").length - 1 === 2,
+    'v0.7.20/24: verfn must read the marker via flow file context (3 healed verdicts + the v0.7.24 cleanup fold: 4 flow.set / 2 flow.get)');
 })();
 
 // --- v0.7.17: dead globals fixed + the MIN_DAAL setting widget (NR-Climate v0.6.9 companion) ---
@@ -1031,19 +1035,72 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
   check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'bsflows' && r[0].headers['Authorization'] === 'Bearer tk',
     'v0.7.23 sim: the token must resume the boot sweep (bsflows) with the bearer header');
 
-  // verfn verdict: bsPending reports once on the status line, then goes quiet
+  // verfn verdict (v0.7.24 semantics): the cleanup note folds into the
+  // persistent lastUpdate record, so it survives restarts - shown every
+  // boot, never appended twice, overwritten by the next update outcome
   const vf = mk();
+  vf.flowStore.lastUpdate = { status: 'ok: running 0.7.24 (recovered at boot)', version: '0.7.24', at: '2026-12-15T08:00:00.000Z' };
   vf.flowStore.bsPending = { count: 2, names: ['ui_spacer spacer', 'ui_spacer spacer'], at: '2026-12-15T00:00:00.000Z' };
   const verfnFn = new Function('context', 'flow', 'env', 'msg', 'node', verfnNode.func + '\n');
   const vrun = () => verfnFn({ get: () => undefined, set: () => {} }, vf.flow, { get: () => undefined }, {}, { log: () => {} });
   let vb = vrun();
-  check(Array.isArray(vb) && String(vb[1].payload).indexOf('Boot cleanup: removed 2 dead node(s)') !== -1,
-    'v0.7.23 sim: verfn must report the boot cleanup on the status line');
+  check(Array.isArray(vb) && String(vb[1].payload).indexOf('boot cleanup removed 2 dead node(s)') !== -1,
+    'v0.7.23/24 sim: verfn must report the boot cleanup on the status line');
+  check(vf.flowStore.lastUpdate && String(vf.flowStore.lastUpdate.status).indexOf('boot cleanup removed 2 dead node(s)') !== -1,
+    'v0.7.24 sim: the cleanup note must be folded into the persistent lastUpdate record');
   check(vf.flowStore.bsPending && vf.flowStore.bsPending.done === true,
     'v0.7.23 sim: verfn must mark the verdict done after reporting it');
   vb = vrun();
-  check(String(vb[1].payload).indexOf('Boot cleanup') === -1,
-    'v0.7.23 sim: the verdict must not repeat on later boots');
+  check(String(vb[1].payload).indexOf('boot cleanup removed 2 dead node(s)') !== -1 &&
+        String(vb[1].payload).split('boot cleanup').length - 1 === 1,
+    'v0.7.24 sim: the note must persist across boots and never be appended twice');
+})();
+
+// --- v0.7.24: durable boot-cleanup logging (status fold + machine-log lines) ---
+// Live finding (15 Dec): the v0.7.23 one-shot verdict lived for exactly one
+// boot - the Climate press minutes later restarted the flows and the only
+// dashboard trace of an automatic full-flow deploy was gone. v0.7.24 folds
+// the outcome into the persistent lastUpdate record and adds node.log /
+// node.warn machine lines so the sweep is auditable.
+(function v0724() {
+  check((verfnNode.func || '').includes("+ boot cleanup removed"),
+    'v0.7.24: verfn must fold the cleanup note into the persistent lastUpdate status');
+  check(brainFunc.includes("[NR-Somfy] boot cleanup: sweeping"),
+    'v0.7.24: the sweep deploy must log a machine line when it removes nodes');
+  check(brainFunc.includes("boot cleanup: skipped"),
+    'v0.7.24: silent sweep failures must leave a node.warn trace');
+})();
+
+// v0.7.24 behavioral: warn on 409, zero log noise on a clean boot
+(function v0724sim() {
+  const mk = () => {
+    const store = {}, flowStore = {};
+    return {
+      ctx: { get: k => store[k], set: (k, v) => { store[k] = v; } },
+      flow: { get: k => flowStore[k], set: (k, v) => { flowStore[k] = v; } },
+      flowStore, store,
+    };
+  };
+  const brainFn = new Function('context', 'flow', 'env', 'msg', 'node', brainNode.func + '\n');
+  const rec = () => { const r = { log: () => { r.logs = (r.logs || 0) + 1; }, warn: (t) => { r.warns = (r.warns = []).concat([t]); }, status: () => {}, error: () => {} }; return r; };
+  const run = (c, r, m) => brainFn(c.ctx, c.flow, { get: () => undefined }, m, r);
+  const someTab = { id: 'other-tab', type: 'tab', label: 'Other' };
+  const spacer1 = { id: 'e11e395809ffeeaa', type: 'ui_spacer', name: 'spacer', group: 'a2e65bc36447190d', order: 7, z: '4158a6db1a01f479' };
+
+  // 409 on the boot deploy: marker dropped AND a warn trace
+  let c = mk(); let r = rec();
+  run(c, r, { payload: 'boot' });
+  run(c, r, { somfyPhase: 'bsflows', statusCode: 200, payload: { flows: [someTab, spacer1], rev: 'r' } });
+  run(c, r, { somfyPhase: 'bsdeploy', statusCode: 409 });
+  check(c.flowStore.bsPending === null && r.warns && r.warns.some(w => String(w).indexOf('retried at the next boot') !== -1),
+    'v0.7.24 sim: a 409 boot deploy must drop the marker and leave a warn trace');
+
+  // clean boot: one GET, zero log/warn lines (no log spam on every restart)
+  c = mk(); r = rec();
+  run(c, r, { payload: 'boot' });
+  run(c, r, { somfyPhase: 'bsflows', statusCode: 200, payload: { flows: [someTab], rev: 'r2' } });
+  check(!r.logs && !(r.warns || []).length,
+    'v0.7.24 sim: a clean boot must stay completely log-silent');
 })();
 
 console.log(`${CFG.harnessName}: pass=${pass} fail=${fail}`);
