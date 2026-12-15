@@ -27,6 +27,9 @@
  * button (NR-Climate v0.6.10 clu0001, full-width group above the update groups)
  * feeds both updaters; this brain keeps its payload 'check' dispatch so the
  * shared button press still lands here, but owns no check widget itself.
+ * v0.7.21: also asserts the MIN_DAAL widget rename (UI label "Min. daling (%/u)"
+ * instead of the internal variable name) and the boot-loader display-default 1.0
+ * (matches the NR-Climate Sturing fallback; the widget no longer shows its minimum).
  */
 const fs = require('fs');
 const path = require('path');
@@ -691,7 +694,7 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
   // Wind & Ventilatie: wind alarm thresholds + WTW humidity delta
   const wv = inGroup('somfy.grp.windvent');
   check(wv.length === 4 && wv.every(n => n.type === 'ui_numeric' && n.width === 0) &&
-        wv.map(n => n.label).join('|') === 'Wind Woonkamer|Wind Zipscreens|Humidity Delta|MIN_DAAL',
+        wv.map(n => n.label).join('|') === 'Wind Woonkamer|Wind Zipscreens|Humidity Delta|Min. daling (%/u)',
     'Wind & Ventilatie group: the 4 wind/ventilation thresholds at width 0 (v0.7.15 responsive revert; v0.7.17 adds MIN_DAAL)');
   // Control: master switch first, then the 6 room toggles
   const ctl = inGroup('a2e65bc36447190d').sort((a, b) => a.order - b.order);
@@ -813,7 +816,7 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
   const mn = byId.get('a3f5d81c27b4e690');
   check(!!mn && mn.type === 'ui_numeric' && mn.group === 'somfy.grp.windvent' && mn.order === 4 &&
         mn.width === 0 && String(mn.min) === '0.2' && String(mn.max) === '3' && String(mn.step) === '0.1' &&
-        mn.label === 'MIN_DAAL',
+        mn.label === 'Min. daling (%/u)',
     'v0.7.17: the MIN_DAAL numeric must sit in Wind & Ventilatie at order 4 (0.2-3.0, step 0.1, width 0)');
   check(!!mn && JSON.stringify(mn.wires) === JSON.stringify([['b7c9e21d4f8a6350']]),
     'v0.7.17: the MIN_DAAL numeric must feed its setpoint function');
@@ -856,6 +859,17 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
   } else {
     check(false, 'v0.7.18: deadSweep not exported from the carryOver block');
   }
+})();
+
+
+// --- v0.7.21: MIN_DAAL widget rename + boot display-default ---
+(function v0721() {
+  const mn21 = byId.get('a3f5d81c27b4e690');
+  check(!!mn21 && mn21.label === 'Min. daling (%/u)',
+    'v0.7.21: the MIN_DAAL numeric must be labeled Min. daling (%/u) - not the internal variable name');
+  const bl21 = byId.get('fc59f9630da6600b');
+  check(!!bl21 && bl21.func.indexOf('Climate.Ventilation.MIN_DAAL") v = 1.0') !== -1,
+    'v0.7.21: the boot loader must default the MIN_DAAL widget to 1.0 when the file store has no value (matches the NR-Climate Sturing fallback)');
 })();
 
 console.log(`${CFG.harnessName}: pass=${pass} fail=${fail}`);

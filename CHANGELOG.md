@@ -1,3 +1,15 @@
+## [0.7.21] - 2026-12-15
+
+### Changed
+
+- **MIN_DAAL-widget leesbaar gemaakt** (Michael: "waarom heet dit MIN_DAAL in de UI? Ziet er niet uit"): het dashboard-label wordt `Min. daling (%/u)` (interne key `Climate.Ventilation.MIN_DAAL` en alle bedrading ongewijzigd; de tooltip stond al goed).
+- **Boot-display-default 1,0**: de boot-loader geeft de MIN_DAAL-widget 1,0 mee als er nog geen waarde in de file store staat (enige uitzondering op de "undefined = geen bericht"-regel). Eerder toonde de widget dan zijn minimum 0,2, wat niet de actieve waarde was (de NR-Climate-Sturing valt terug op 1,0). Via passthru schrijft de boot-waarde nu ook naar de file store, dus widget en Sturing kunnen niet meer uit de pas lopen.
+- Versie-markers 0.7.20 -> 0.7.21 (version.json, tab-info, brain VERSION, verfn VERSION; bootstrap gespiegeld).
+
+### Verified
+
+- test/harness.js 277 -> 279 checks (2 nieuw: label-check + boot-default-check; de groepslabel-assert en de v0.7.17 widget-check zijn bijgewerkt naar het nieuwe label). test/migration-sim.js ongewijzigd groen.
+
 # Changelog
 
 All notable changes to the `Somfy Tahoma APIs` tab are documented here.
