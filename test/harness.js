@@ -33,6 +33,14 @@
  * v0.7.22: also asserts the extended dead sweep: the two legacy Control-group
  * ui_spacer leftovers (pre-0.6.6 Climate dashboard, zero wiring) must be
  * stripped from the deploy set (they rendered as empty rows on the page).
+ * v0.7.23: also asserts the boot dead-node sweep (the boot inject feeds the
+ * brain too; bsflows/bsdeploy phases GET /flows at every flow start and
+ * deploy the swept set only when deadSweep finds something): the press that
+ * installs new sweep code always runs the OLD brain (catch-22), so a sweep
+ * inside the update machine needed a second, equal-version press before -
+ * at boot it lands with the very update that ships it. Silent on clean
+ * instances, bsPending outcome marker + verfn verdict, silent failure paths,
+ * press/cleanup mutual guard.
  */
 const fs = require('fs');
 const path = require('path');
@@ -896,6 +904,146 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
   } else {
     check(false, 'v0.7.22: deadSweep not exported from the carryOver block');
   }
+})();
+
+// --- v0.7.23: boot dead-node sweep (one press, no equal-version re-press) ---
+// Live UX finding (15 Dec): the press that installs new sweep code always
+// runs the OLD brain (catch-22), so a sweep that only fires inside the
+// update machine needs a SECOND, equal-version press to ever run. v0.7.23
+// moves the check to boot: the boot inject feeds the brain too, the brain
+// GETs /flows on every flow start and deploys the swept set only when
+// deadSweep actually finds something (a clean instance stays silent: no
+// deploy, no toast, no status noise; after a cleanup deploy the restart
+// re-runs the check, finds nothing, and stops).
+(function v0723() {
+  const bi = byId.get('somfyupd.boot');
+  check(!!bi && bi.payload === 'boot' && bi.once === true,
+    'v0.7.23: the boot trigger must stay the payload-boot once-inject');
+  check(!!bi && Array.isArray(bi.wires[0]) &&
+        bi.wires[0].indexOf('somfyupd.verfn') !== -1 && bi.wires[0].indexOf('somfyupd.brain') !== -1,
+    'v0.7.23: the boot inject must feed BOTH verfn and the brain (boot-sweep trigger)');
+  check(brainFunc.includes("msg.payload === 'boot' && !msg.somfyPhase"),
+    'v0.7.23: the brain must run the dead-node check on the boot inject message');
+  check(brainFunc.includes("msg.somfyPhase === 'bsflows'") && brainFunc.includes("msg.somfyPhase === 'bsdeploy'"),
+    'v0.7.23: the brain must own the bsflows + bsdeploy phases');
+  check(brainFunc.indexOf("flow.set('bsPending'") !== -1 &&
+        brainFunc.indexOf("flow.set('bsPending'") < brainFunc.indexOf("h, 'bsdeploy'"),
+    'v0.7.23: the boot sweep must write the bsPending outcome marker BEFORE the deploy POST (v0.7.15 pattern)');
+  check(brainFunc.indexOf('if (st.bs && st.bs.inFlight)') !== -1,
+    'v0.7.23: a press during the boot cleanup must be refused, not interleaved');
+  check(brainFunc.includes("const resume = bsLive ? 'bsflows'"),
+    'v0.7.23: a 401 from the boot sweep must resume bsflows after the token, not the press');
+  check((verfnNode.func || '').includes("flow.get('bsPending', 'file')"),
+    'v0.7.23: verfn must report the boot-cleanup outcome from the bsPending marker');
+  check((verfnNode.func || '').includes('done: true'),
+    'v0.7.23: verfn must mark the verdict done so it reports once, not on every boot');
+})();
+
+// v0.7.23 behavioral: the REAL brain + verfn through the boot-sweep cycle
+(function v0723sim() {
+  const mk = () => {
+    const store = {}, flowStore = {};
+    return {
+      ctx: { get: k => store[k], set: (k, v) => { store[k] = v; } },
+      flow: { get: k => flowStore[k], set: (k, v) => { flowStore[k] = v; } },
+      flowStore, store,
+    };
+  };
+  const brainFn = new Function('context', 'flow', 'env', 'msg', 'node', brainNode.func + '\n');
+  const nodeMock = { log: () => {}, status: () => {}, warn: () => {}, error: () => {} };
+  const run = (c, m) => brainFn(c.ctx, c.flow, { get: () => undefined }, m, nodeMock);
+  const spacer1 = { id: 'e11e395809ffeeaa', type: 'ui_spacer', name: 'spacer', group: 'a2e65bc36447190d', order: 7, z: '4158a6db1a01f479' };
+  const spacer2 = { id: 'f7052620bb07dad8', type: 'ui_spacer', name: 'spacer', group: 'a2e65bc36447190d', order: 8, z: '4158a6db1a01f479' };
+  const someTab = { id: 'other-tab', type: 'tab', label: 'Other' };
+  const someNode = { id: 'n1', type: 'function', z: 'other-tab', name: 'F', wires: [] };
+
+  // dirty instance: boot -> GET -> swept deploy, silent on toast + status
+  let c = mk();
+  let r = run(c, { payload: 'boot' });
+  check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'bsflows' && r[0].method === 'GET' &&
+        String(r[0].url).indexOf('/flows') !== -1,
+    'v0.7.23 sim: boot must GET /flows (bsflows phase)');
+  check(r[0] && r[0].headers['Node-RED-API-Version'] === 'v2',
+    'v0.7.23 sim: the boot GET /flows must request API v2 (rev in the response)');
+  check(r[1] === null && r[2] === null,
+    'v0.7.23 sim: the boot check itself must be silent (no toast, no status overwrite)');
+  r = run(c, { somfyPhase: 'bsflows', statusCode: 200, payload: { flows: [someTab, someNode, spacer1, spacer2], rev: 'bs-rev-1' } });
+  check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'bsdeploy' && r[0].method === 'POST',
+    'v0.7.23 sim: dead nodes at boot must produce the swept deploy POST');
+  let bsBody = null; try { bsBody = JSON.parse(r[0].payload); } catch (e) {}
+  check(bsBody && bsBody.rev === 'bs-rev-1' && Array.isArray(bsBody.flows) &&
+        bsBody.flows.length === 2 && !bsBody.flows.some(n => n.type === 'ui_spacer'),
+    'v0.7.23 sim: the boot deploy must carry the swept set with the fresh rev');
+  check(r[0].headers['Node-RED-Deployment-Type'] === 'full' && r[0].headers['Node-RED-API-Version'] === 'v2',
+    'v0.7.23 sim: the boot deploy must be a full v2 deploy');
+  check(c.flowStore.bsPending && c.flowStore.bsPending.count === 2 && !c.flowStore.bsPending.done,
+    'v0.7.23 sim: the boot deploy must be preceded by the bsPending marker (the response dies in the restart)');
+  check(c.flowStore.lastUpdate === undefined,
+    'v0.7.23 sim: the boot sweep must never touch lastUpdate');
+
+  // response lands anyway: 200 keeps the marker, 409 drops it (nothing deployed)
+  r = run(c, { somfyPhase: 'bsdeploy', statusCode: 200 });
+  check(r === null && c.flowStore.bsPending && c.flowStore.bsPending.count === 2,
+    'v0.7.23 sim: a landed 200 keeps bsPending for the verfn boot verdict');
+  c = mk(); run(c, { payload: 'boot' });
+  run(c, { somfyPhase: 'bsflows', statusCode: 200, payload: { flows: [someTab, spacer1], rev: 'bs-rev-2' } });
+  r = run(c, { somfyPhase: 'bsdeploy', statusCode: 409 });
+  check(r === null && c.flowStore.bsPending === null,
+    'v0.7.23 sim: a 409 deploys nothing - the marker must be dropped for the next boot retry');
+
+  // clean instance: one GET, then complete silence
+  c = mk();
+  run(c, { payload: 'boot' });
+  r = run(c, { somfyPhase: 'bsflows', statusCode: 200, payload: { flows: [someTab, someNode], rev: 'bs-rev-3' } });
+  check(r === null && c.flowStore.bsPending === undefined && c.flowStore.lastUpdate === undefined,
+    'v0.7.23 sim: a clean instance must stay completely silent (no deploy, no markers)');
+
+  // press during the boot sweep: refused with a hint, no version.json fetch
+  c = mk(); run(c, { payload: 'boot' });
+  r = run(c, { payload: 'update' });
+  check(Array.isArray(r) && r[0] === null && String((r[1] || {}).payload).indexOf('press again') !== -1,
+    'v0.7.23 sim: a press during the boot cleanup must be refused with a retry hint');
+  // boot during an in-flight press: the press outranks the cleanup
+  c = mk(); c.store.st = { pending: 'update' };
+  r = run(c, { payload: 'boot' });
+  check(r === null, 'v0.7.23 sim: a boot during an in-flight press must stay quiet (press outranks cleanup)');
+
+  // non-200 GET at boot: silent stop
+  c = mk(); run(c, { payload: 'boot' });
+  r = run(c, { somfyPhase: 'bsflows', statusCode: 500 });
+  check(r === null && !((c.store.st || {}).bs || {}).inFlight, 'v0.7.23 sim: a failed boot GET must stop silently');
+
+  // network error during the boot GET: silent, no lastUpdate pollution
+  c = mk(); run(c, { payload: 'boot' });
+  r = run(c, { somfyPhase: 'bsflows', error: { message: 'ECONNRESET' } });
+  check(r === null && c.flowStore.lastUpdate === undefined,
+    'v0.7.23 sim: a network error in the boot check must not masquerade as an update failure');
+
+  // 401 with credentials: the token dance resumes bsflows
+  c = mk();
+  const envAuth = { get: (k) => (k === 'SOMFY_ADMIN_USER' ? 'u' : (k === 'SOMFY_ADMIN_PASS' ? 'p' : undefined)) };
+  const runAuth = (m) => brainFn(c.ctx, c.flow, envAuth, m, nodeMock);
+  r = runAuth({ payload: 'boot' });
+  r = runAuth({ somfyPhase: 'bsflows', statusCode: 401 });
+  check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'token' && String(r[0].url).indexOf('/auth/token') !== -1,
+    'v0.7.23 sim: a 401 during the boot check must run the token dance');
+  r = runAuth({ somfyPhase: 'token', statusCode: 200, payload: { access_token: 'tk' } });
+  check(Array.isArray(r) && r[0] && r[0].somfyPhase === 'bsflows' && r[0].headers['Authorization'] === 'Bearer tk',
+    'v0.7.23 sim: the token must resume the boot sweep (bsflows) with the bearer header');
+
+  // verfn verdict: bsPending reports once on the status line, then goes quiet
+  const vf = mk();
+  vf.flowStore.bsPending = { count: 2, names: ['ui_spacer spacer', 'ui_spacer spacer'], at: '2026-12-15T00:00:00.000Z' };
+  const verfnFn = new Function('context', 'flow', 'env', 'msg', 'node', verfnNode.func + '\n');
+  const vrun = () => verfnFn({ get: () => undefined, set: () => {} }, vf.flow, { get: () => undefined }, {}, { log: () => {} });
+  let vb = vrun();
+  check(Array.isArray(vb) && String(vb[1].payload).indexOf('Boot cleanup: removed 2 dead node(s)') !== -1,
+    'v0.7.23 sim: verfn must report the boot cleanup on the status line');
+  check(vf.flowStore.bsPending && vf.flowStore.bsPending.done === true,
+    'v0.7.23 sim: verfn must mark the verdict done after reporting it');
+  vb = vrun();
+  check(String(vb[1].payload).indexOf('Boot cleanup') === -1,
+    'v0.7.23 sim: the verdict must not repeat on later boots');
 })();
 
 console.log(`${CFG.harnessName}: pass=${pass} fail=${fail}`);

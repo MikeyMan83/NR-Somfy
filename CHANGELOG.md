@@ -1,3 +1,14 @@
+## [0.7.23] - 2026-12-15
+
+### Changed
+
+- **Boot dead-node sweep: opruimen zonder tweede press** (Michael: "2x update is voor de gebruiker helemaal ruk"): de press die nieuwe sweep-code installeert draait altijd de OUDE brain (catch-22), dus een sweep die alléén in de update-machine vuurt kan pas op de eerstvolgende press draaien - een gelijke-versie re-press als vaste rollout-stap. v0.7.23 verhuist de check naar de boot: de bestaende boot-inject (payload 'boot', 8 s na elke flow-start) voedt nu ook somfyupd.brain, die via de Admin API GET /flows doet en alléén wanneer deadSweep iets vindt de geveegde set direct deploy't (volledige v2 full-deploy met verse rev). Schone instance: één loopback GET, géén deploy, géén toast, géén status-ruis; na een cleanup-deploy herhaalt de restart de check, vindt niets en stopt (convergeert per constructie). De uitkomst staat via de bsPending-marker (vóór de POST geschreven, v0.7.15-patroon) op de Update-statusregel bij de volgende boot ("Boot cleanup: removed N dead node(s) automatically"); 409/netwerkfouten zijn stil (de volgende boot retry't). Een press tijdens de luttele seconden dat de sweep loopt wordt geweigerd met een retry-hint; een boot tijdens een press doet niets (press gaat voor). Nul nieuwe nodes: alleen de inject-bedrading en de brain/verfn-funcs zijn gegroeid, dus geen layout- of palette-risico. Rollout: één [Update from GitHub], vanuit élke vertrekversie - het 0.7.22-brein ruimt de spacers al in de press-merge op, en het 0.7.23-brein ruimt automatisch op bij de boot erna.
+- Versie-markers 0.7.22 -> 0.7.23 (version.json, tab-info, brain VERSION, verfn VERSION; bootstrap gespiegeld).
+
+### Verified
+
+- test/harness.js 282 -> 312 checks (30 nieuw: 9 structureel - boot-inject-trigger en -bedrading naar verfn + brain, bsflows/bsdeploy-fasen, bsPending-marker vóór de deploy-POST, press-guard, token-resume, verfn-verdict met done-marker - en 21 gedragssimulaties van de ECHTE brain + verfn: vuile instance boot -> GET -> geveegde POST met verse rev en full/v2-headers, gelande 200 behoudt de marker, 409 dropt hem, schone instance blijft volledig stil, press-weigering met retry-hint, boot zwijgt bij een lopende press, stille faalpaden (HTTP 500, ECONNRESET, geen lastUpdate-vervuiling), 401 -> token -> bsflows-resume met Bearer-header, verfn rapporteert eenmalig en markeert daarna done). test/migration-sim.js ongewijzigd groen (34/34; de press-path is onaangetast - de boot-entry is een nieuw, los berichtenpad).
+
 ## [0.7.22] - 2026-12-15
 
 ### Fixed
