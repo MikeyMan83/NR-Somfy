@@ -45,6 +45,14 @@
  * the persistent lastUpdate record (survives restarts, never appended
  * twice) and the machine leaves node.log/node.warn traces - while a clean
  * boot stays completely log-silent.
+ * v0.7.26: also asserts the restored wind retraction (the legacy Tahoma flow
+ * retracted the screens in strong wind; the v0.6.x extraction had kept only
+ * the hold branch): at/above the wind setpoint every room function retracts
+ * its covers as the FIRST branch inside the OnOff guard, with per-family
+ * polarity (awnings close_cover, zipscreens open_cover) - plus the
+ * retirement of the MIN_DAAL widget (dead since NR-Climate v0.6.28) and of
+ * the Kantoor/Garage chart feeders (their temperature sources are never
+ * written anywhere).
  */
 const fs = require('fs');
 const path = require('path');
@@ -52,8 +60,8 @@ const path = require('path');
 const CFG = {
   harnessName: 'SomfyNR harness',
   tabFile: 'zonneschermen-tab.json',
-  totalNodes: 158,
-  tabNodes: 150,               // flow nodes with z == tabId (v0.7.25: update buttons + status text retired)
+  totalNodes: 150,
+  tabNodes: 142,               // flow nodes with z == tabId (v0.7.26: MIN_DAAL + Kantoor/Garage nodes retired)
   tabId: '743a62898f598be4',
   tabLabel: 'Somfy Tahoma APIs',
   ownedUiTab: '21daaeaaf5421973',           // ui_tab "Zonneschermen"
@@ -707,9 +715,9 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
     'Zon group: 6 numerics at width 0 (auto, fills the group; v0.7.15 responsive revert), orders 1-6 (Lux Down/Up + 4 Switchtemps)');
   // Wind & Ventilatie: wind alarm thresholds + WTW humidity delta
   const wv = inGroup('somfy.grp.windvent');
-  check(wv.length === 4 && wv.every(n => n.type === 'ui_numeric' && n.width === 0) &&
-        wv.map(n => n.label).join('|') === 'Wind Woonkamer|Wind Zipscreens|Humidity Delta|Min. daling (%/u)',
-    'Wind & Ventilatie group: the 4 wind/ventilation thresholds at width 0 (v0.7.15 responsive revert; v0.7.17 adds MIN_DAAL)');
+  check(wv.length === 3 && wv.every(n => n.type === 'ui_numeric' && n.width === 0) &&
+        wv.map(n => n.label).join('|') === 'Wind Woonkamer|Wind Zipscreens|Humidity Delta',
+    'Wind & Ventilatie group: the 3 live wind/ventilation thresholds at width 0 (v0.7.15 responsive revert; v0.7.26 retires MIN_DAAL)');
   // Control: master switch first, then the 6 room toggles
   const ctl = inGroup('a2e65bc36447190d').sort((a, b) => a.order - b.order);
   check(ctl.length === 7 && ctl.every(n => n.type === 'ui_switch' && n.width === 0) &&
@@ -827,24 +835,13 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
     'v0.7.17: no node may read the never-written Wind.* globals');
   check(!!wt && wt.func.indexOf('msg.payload <= windZipscreens)\n{\n    msg3.wind') !== -1,
     'v0.7.17: the zipscreens output must use the Zipscreens setpoint (was a windScreens copy-paste)');
-  const mn = byId.get('a3f5d81c27b4e690');
-  check(!!mn && mn.type === 'ui_numeric' && mn.group === 'somfy.grp.windvent' && mn.order === 4 &&
-        mn.width === 0 && String(mn.min) === '0.2' && String(mn.max) === '3' && String(mn.step) === '0.1' &&
-        mn.label === 'Min. daling (%/u)',
-    'v0.7.17: the MIN_DAAL numeric must sit in Wind & Ventilatie at order 4 (0.2-3.0, step 0.1, width 0)');
-  check(!!mn && JSON.stringify(mn.wires) === JSON.stringify([['b7c9e21d4f8a6350']]),
-    'v0.7.17: the MIN_DAAL numeric must feed its setpoint function');
-  const ms = byId.get('b7c9e21d4f8a6350');
-  check(!!ms && ms.type === 'function' &&
-        ms.func.indexOf("global.set('Climate.Ventilation.MIN_DAAL'") !== -1 &&
-        ms.func.indexOf('"file"') !== -1,
-    'v0.7.17: the MIN_DAAL setpoint function must write Climate.Ventilation.MIN_DAAL to the file store');
-  const bl = byId.get('fc59f9630da6600b');
-  check(!!bl && bl.outputs === 11 && (bl.outputLabels || [])[10] === 'MIN_DAAL' &&
-        JSON.stringify((bl.wires || [])[10]) === JSON.stringify(['a3f5d81c27b4e690']),
-    'v0.7.17: the boot loader must have 11 outputs, the last restoring MIN_DAAL');
-  check(!!bl && bl.func.indexOf('["Climate.Ventilation.MIN_DAAL","Climate.Ventilation.MIN_DAAL"]') !== -1,
-    'v0.7.17: the boot LOADS table must carry the MIN_DAAL row');
+  // v0.7.26: the MIN_DAAL setting is retired (NR-Climate v0.6.28 no longer reads it)
+  check(!byId.has('a3f5d81c27b4e690'),
+    'v0.7.26: the MIN_DAAL numeric must NOT exist (retired with NR-Climate v0.6.28)');
+  check(!byId.has('b7c9e21d4f8a6350'),
+    'v0.7.26: the MIN_DAAL setpoint function must NOT exist');
+  check(nodes.every(n => !String(n.func || '').includes('Climate.Ventilation.MIN_DAAL')),
+    'v0.7.26: no node may read or write the retired Climate.Ventilation.MIN_DAAL global');
 })();
 
 // --- v0.7.18: dead-node sweep unblocks full-flow deploys (HA bridge v1.5.x) ---
@@ -878,12 +875,11 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
 
 // --- v0.7.21: MIN_DAAL widget rename + boot display-default ---
 (function v0721() {
-  const mn21 = byId.get('a3f5d81c27b4e690');
-  check(!!mn21 && mn21.label === 'Min. daling (%/u)',
-    'v0.7.21: the MIN_DAAL numeric must be labeled Min. daling (%/u) - not the internal variable name');
+  check(!byId.has('a3f5d81c27b4e690'),
+    'v0.7.26: the MIN_DAAL numeric is retired (the v0.7.21 rename is history)');
   const bl21 = byId.get('fc59f9630da6600b');
-  check(!!bl21 && bl21.func.indexOf('Climate.Ventilation.MIN_DAAL") v = 1.0') !== -1,
-    'v0.7.21: the boot loader must default the MIN_DAAL widget to 1.0 when the file store has no value (matches the NR-Climate Sturing fallback)');
+  check(!!bl21 && bl21.func.indexOf('Climate.Ventilation.MIN_DAAL") v = 1.0') === -1,
+    'v0.7.26: the v0.7.21 boot display-default for MIN_DAAL must be gone with the widget');
 })();
 
 
@@ -1100,6 +1096,118 @@ function repoPhCountSim() { return nodes.reduce((a, n) => a + countPlaceholders(
   run(c, r, { somfyPhase: 'bsflows', statusCode: 200, payload: { flows: [someTab], rev: 'r2' } });
   check(!r.logs && !(r.warns || []).length,
     'v0.7.24 sim: a clean boot must stay completely log-silent');
+})();
+
+
+// --- v0.7.26: wind retraction restored + MIN_DAAL/Kantoor/Garage retirement ---
+// Cross-repo audit finding (26 Dec): the legacy Tahoma flow retracted the
+// screens in strong wind (its final-else fallback branch); the extraction kept
+// only the hold branch, so with sun + heat + too much wind nothing retracted.
+// v0.7.26 puts the wind branch back as the FIRST branch inside the OnOff
+// guard: gust protection outranks shading, per-family polarity (awnings
+// retract with close_cover, zipscreens with open_cover), and the wind branch
+// is the only branch that physically commands non-kitchen covers (the sun
+// branches stay display-only, exactly as before).
+(function v0726() {
+  const WIND_ROOMS = [
+    { id: 'd166203d735fae5f', name: 'Woonkamer', tempKey: 'Climate.Livingroom.Temperature',
+      spKey: 'Sunscreen.Livingroom.Temp_setpoint',
+      src: "[{ payload: true, topic: 'woonkamer' }, { payload: true, topic: 'kitchen' }]",
+      windMsg: [{ payload: true, topic: 'woonkamer' }, { payload: true, topic: 'kitchen' }],
+      sunMsg: { payload: false, topic: 'kitchen' }, coldMsg: { payload: true, topic: 'kitchen' } },
+    { id: '1eaab033f68f4aeb', name: '2e Verdieping', tempKey: 'Climate.2ndfloor.Temperature',
+      spKey: 'Sunscreen.2ndfloor.Temp_setpoint',
+      src: "[{ payload: false, topic: 'balkondeur' }, { payload: false, topic: 'balkonraam' }]",
+      windMsg: [{ payload: false, topic: 'balkondeur' }, { payload: false, topic: 'balkonraam' }],
+      sunMsg: { payload: true }, coldMsg: { payload: false } },
+    { id: '2dc60a25e7b4e180', name: 'Slaapkamer', tempKey: 'Climate.Bedroom.Temperature',
+      spKey: 'Sunscreen.Bedroom.Temp_setpoint',
+      src: "{ payload: false, topic: 'slaapkamer' }",
+      windMsg: { payload: false, topic: 'slaapkamer' },
+      sunMsg: { payload: true }, coldMsg: { payload: false } },
+    { id: '10505c1f6d64de38', name: 'Gym', tempKey: 'Climate.Gym.Temperature',
+      spKey: 'Sunscreen.Gym.Temp_setpoint',
+      src: "{ payload: false, topic: 'gym' }",
+      windMsg: { payload: false, topic: 'gym' },
+      sunMsg: { payload: true }, coldMsg: { payload: false } },
+  ];
+  const deepEq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  for (const room of WIND_ROOMS) {
+    const n = byId.get(room.id);
+    check(!!n, 'v0.7.26: ' + room.name + ' function must exist');
+    if (!n) continue;
+    const f = n.func;
+    const onOff = f.indexOf('if (OnOff == true) {');
+    const wind = f.indexOf('if (Wind_PV >= Wind_SP) {');
+    const sun = f.indexOf('else if (Lichtsensor > LuxDown');
+    check(onOff !== -1 && wind > onOff && sun > wind,
+      'v0.7.26: ' + room.name + ' wind branch must be the first branch inside the OnOff guard');
+    check(f.indexOf(room.src) !== -1,
+      'v0.7.26: ' + room.name + ' wind branch must command the room covers with the right polarity');
+    const runReal = (over, licht) => {
+      const store = Object.assign({
+        'Sunscreen.Light_Down': 300, 'Sunscreen.Light_Up': 100, 'TahomaSwitch': true,
+        'Sunscreen.Wind_PV': 3, 'Sunscreen.Wind_Setpoint.Awning': 5, 'Sunscreen.Wind_Setpoint.Zipscreens': 5,
+        'Zolder_dT': 0, 'Gym_dT': 0,
+        [room.tempKey]: 30, [room.spKey]: 25,
+      }, over);
+      const fn = new Function('msg', 'global', 'node', f);
+      return fn({ payload: licht }, { get: (k) => store[k] }, { warn: () => {} });
+    };
+    // windy + sunny + hot -> wind retraction, not the sun deploy
+    let out = runReal({ 'Sunscreen.Wind_PV': 7 }, 900);
+    check(deepEq(out[0], room.windMsg) && String(out[1].payload).startsWith(String.fromCodePoint(0x1F4A8)),
+      'v0.7.26 sim: ' + room.name + ' windy+sunny+hot must take the wind branch (' + JSON.stringify(out[0]) + ')');
+    check(String(out[1].payload).indexOf('7/5') !== -1,
+      'v0.7.26 sim: ' + room.name + ' wind status must show the wind value and setpoint');
+    // calm + sunny + hot -> the existing sun deploy
+    out = runReal({}, 900);
+    check(deepEq(out[0], room.sunMsg), 'v0.7.26 sim: ' + room.name + ' calm+sunny+hot must keep the sun deploy');
+    // windy + dark + cold -> wind retraction outranks the dark/cold retract
+    out = runReal({ 'Sunscreen.Wind_PV': 7, [room.tempKey]: 15 }, 50);
+    check(deepEq(out[0], room.windMsg) && String(out[1].payload).startsWith(String.fromCodePoint(0x1F4A8)),
+      'v0.7.26 sim: ' + room.name + ' windy+dark+cold must take the wind branch');
+    // calm + dark + cold -> the existing retract, no wind status
+    out = runReal({ [room.tempKey]: 15 }, 50);
+    check(deepEq(out[0], room.coldMsg) && !String(out[1].payload).startsWith(String.fromCodePoint(0x1F4A8)),
+      'v0.7.26 sim: ' + room.name + ' calm+dark+cold must keep the existing retract');
+    // undefined wind reading -> NaN-safe fallthrough to the existing chain
+    out = runReal({ 'Sunscreen.Wind_PV': undefined, [room.tempKey]: 15 }, 50);
+    check(deepEq(out[0], room.coldMsg),
+      'v0.7.26 sim: ' + room.name + ' an undefined wind reading must fall through to the existing branches');
+    // master switch off -> silent
+    out = runReal({ 'Sunscreen.Wind_PV': 7, 'TahomaSwitch': false }, 900);
+    check(out[0] === null, 'v0.7.26 sim: ' + room.name + ' master off must stay silent');
+    // msg3 keeps feeding the chart
+    out = runReal({ 'Sunscreen.Wind_PV': 7 }, 900);
+    check(!!out[2] && out[2].payload === 30, 'v0.7.26 sim: ' + room.name + ' msg3 must keep feeding the chart');
+  }
+  // Kantoor + Garage retirement: dead chart feeders (sources never written)
+  for (const id of ['482b3afc4f077d5d', 'd62959753d58aee5', '824811daae60ad75',
+                    'd3339474a6baeef1', 'a4c7ca9492226a94', 'd2aa842a933bd081'])
+    check(!byId.has(id), 'v0.7.26: retired Kantoor/Garage node ' + id + ' must NOT exist');
+  check(nodes.every(n => !String(n.func || '').includes('Climate.Office.Temperature')),
+    'v0.7.26: no node may read the never-written Climate.Office.Temperature');
+  check(nodes.every(n => !String(n.func || '').includes('EvoHome.Garage')),
+    'v0.7.26: no node may read the never-written EvoHome.Garage_* globals');
+  const feeders = nodes.filter(n => (n.wires || []).some(w => (w || []).includes('566546da77f190ca')));
+  const topics = feeders.map(n => (n.rules || []).map(r => r.to).join(',')).sort().join('|');
+  check(feeders.length === 5 && topics === 'PV_2eVerdieping|PV_Babykamer|PV_Gym|PV_Slaapkamer|PV_Woonkamer',
+    'v0.7.26: the room chart must keep exactly the five live PV feeders, got: ' + topics);
+  const smooth = byId.get('04421a302892d6b4');
+  check(!!smooth && smooth.wires[0].length === 7 &&
+        !smooth.wires[0].includes('482b3afc4f077d5d') && !smooth.wires[0].includes('d3339474a6baeef1'),
+    'v0.7.26: the smoothing node must feed the 7 live room functions (Kantoor/Garage pruned)');
+  // boot loader: 10 outputs, the MIN_DAAL row and its v0.7.21 default gone
+  const bl26 = byId.get('fc59f9630da6600b');
+  check(!!bl26 && bl26.outputs === 10 && (bl26.outputLabels || [])[9] === 'Humidity Delta' &&
+        bl26.wires.length === 10 && !JSON.stringify(bl26.wires).includes('a3f5d81c27b4e690'),
+    'v0.7.26: the boot loader must have 10 outputs, the last restoring Humidity Delta');
+  check(!!bl26 && bl26.func.includes('"Climate.Humidity.Delta"') &&
+        !bl26.func.includes('Climate.Ventilation.MIN_DAAL'),
+    'v0.7.26: the boot LOADS table must carry the 10 live rows without the retired MIN_DAAL global');
+  check(!!bl26 && bl26.func.indexOf('v = 1.0') === -1,
+    'v0.7.26: the v0.7.21 MIN_DAAL display-default exception must be gone from the boot loader');
 })();
 
 console.log(`${CFG.harnessName}: pass=${pass} fail=${fail}`);

@@ -1,3 +1,19 @@
+## [0.7.26] - 2026-12-26
+
+### Fixed
+
+- **Wind-retractie teruggeplaatst (regressie uit de v0.6.x-extractie).** Bevinding uit de cross-repo-audit (26 dec): de oude Tahoma-flow trok de schermen bij te veel wind automatisch in (zijn final-else fallback stuurde retract); bij de extractie naar NR-Somfy is alleen de hold-tak overgezet, dus met zon + warmte + te veel wind bleef alles staan en werd er nooit een commando gestuurd. v0.7.26 zet de wind-tak terug als EERSTE tak binnen de OnOff-guard van alle vier de kamertakken (Functie Woonkamer, 2e Verdieping, Slaapkamer, Gym): bij Wind_PV >= Wind_SP trekken de schermen van die kamer in, wat zon en warmte ook zeggen (windbeveiliging gaat voor schaduw). Per familie de juiste polariteit: awnings (woonkamer + keuken, Sunea-familie) intrekken met close_cover (HA open = uitgezet), zipscreens (balkondeur/-raam, gym, slaapkamer) met open_cover (HA closed = uitgezet). De wind-tak is de enige tak die niet-keuken-covers fysiek aanstuurt: de zon-takken blijven display-only (kitchen via de topic-router, zoals altijd), maar bij wind commanderen alle kamers hun covers via de topic-router (woonkamer + kitchen, balkondeur + balkonraam, slaapkamer, gym). Wind_PV/Wind_SP undefined (geen OWM-reading) valt NaN-safe door naar de bestaande takken; TahomaSwitch uit blijft stil; msg2 krijgt het wind-statusformaat "\u{1F4A8} <PV>/<SP> | <temp>\u00B0\u2192<setp>\u00B0". Bekende beperking (geldt ook voor de zon-logica): OWM wordt elke ~10 min gepold, dus de reactietijd op een windstoot is de poll-cadans.
+- **Dode MIN_DAAL-widget geroyeerd.** Sinds NR-Climate v0.6.28 (delta-only WTW-regime) leest niets meer `Climate.Ventilation.MIN_DAAL`. Geroyeerd: de ui_numeric "Min. daling (%/u)" (a3f5d81c27b4e690), de setpoint-func (b7c9e21d4f8a6350) en boot-loader-rij 11 (outputs 11 -> 10; de LOADS-rij en de v0.7.21 display-default 1.0 zijn mee weg). Wind & Ventilatie houdt 3 widgets (Wind Woonkamer, Wind Zipscreens, Humidity Delta).
+
+### Changed
+
+- **Dode Kantoor/Garage-chart-feeders geroyeerd.** Functie Kantoor las het nergens geschreven `Climate.Office.Temperature`, Functie Garage het nergens geschreven `EvoHome.Garage_PV`: zes dode knopen (functie + change + debug per kamer) weg, de smoothing-node (04421a302892d6b4) voedt nu de 7 live kamertakken, de canvas-groep-ledenlijst is bijgewerkt en de Roomtemperature-chart houdt exact de 5 live PV-feeders (Slaapkamer, Woonkamer, Gym, 2eVerdieping, Babykamer). 158 -> 150 nodes (150 -> 142 op de tab).
+- Versiemarkers 0.7.25 -> 0.7.26 (version.json, tab-info, brain VERSION, verfn VERSION; bootstrap gespiegeld, 9 knopen).
+
+### Verified
+
+- test/harness.js 300 -> 355 checks, alles groen. Nieuwe v0.7.26-sectie: structurele pins (wind-tak is per kamer de eerste tak binnen de OnOff-guard, per-familie msg1-polariteit) + gedragssims van de ECHTE kamertakken (windig+zon+heet -> intrekken in plaats van uit; kalm+zon+heet -> zon-deploy ongewijzigd; windig+donker+koud -> wind-tak; kalm+donker+koud -> bestaande retract; undefined wind -> NaN-safe fallthrough; TahomaSwitch uit -> stil; msg3 voedt altijd de chart). Retirement-asserts voor MIN_DAAL (widget/setpoint/boot-rij/default weg; geen node raakt het global nog aan) en Kantoor/Garage (6 knopen weg; geen Climate.Office/EvoHome.Garage-lezers; 5 live chart-feeders; smoothing 7 draden; canvas-groep-leden referentie-klaar). De v0.7.17/v0.7.21-MIN_DAAL-secties zijn omgezet naar retirement-asserts; de windvent-groepscheck pinnt 3 widgets. test/migration-sim.js ongewijzigd: 34/34 groen.
+
 ## [0.7.25] - 2026-12-15
 
 ### Changed
