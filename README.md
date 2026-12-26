@@ -22,7 +22,7 @@ Zonwering & Klimaat (Somfy Tahoma) Node-RED flow tab, extracted from a HeishaMoN
 - Tahoma local API reachable at `${TAHOMA_HOST}:8443` (deploy-time value, see "Deploy-time configuration").
 
 ## Global context written
-`Sunscreen.*`, `Tahoma.*` (informational `Wind_*` state writes from the Wind Test debug chain; no reader), `Climate.Humidity.Delta` and `Climate.Ventilation.MIN_DAAL` (via the Humidity Delta / MIN_DAAL duos, consumed by NR-Climate's WTW logic).
+`Sunscreen.*`, `Tahoma.*` (informational `Wind_*` state writes from the Wind Test debug chain; no reader) and `Climate.Humidity.Delta` (the Humidity Delta input, consumed by NR-Climate's WTW logic; the `Climate.Ventilation.MIN_DAAL` duo was retired in v0.7.26 together with NR-Climate v0.6.28's regime change).
 
 ## Deploy-time configuration
 
